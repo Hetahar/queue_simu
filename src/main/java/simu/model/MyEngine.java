@@ -1,5 +1,6 @@
 package simu.model;
 
+import controls.IControllerForModel;
 import simu.framework.*;
 import eduni.distributions.Normal;
 import eduni.distributions.RandomGenerator;
@@ -15,7 +16,10 @@ public class MyEngine extends Engine {
     private final ServicePoint[] servicePoints;
 
     // Lopulliseen versioon tähän parametrinä pöytien määrä. Pöytien määrä määrittää, kuinka monta joitan tiettyjä service pointteja on.
-    public MyEngine() {
+    public MyEngine(IControllerForModel controller) {
+        super(controller);
+
+
         servicePoints = new ServicePoint[10]; //käsittelee asiakas ja order olioita
 
         servicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään saapumisen jälkeen
@@ -125,5 +129,6 @@ public class MyEngine extends Engine {
 	protected void results() {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
 		System.out.println("Results ... are still missing");
+        controller.showEndTime(Clock.getInstance().getTime());
 	}
 }
