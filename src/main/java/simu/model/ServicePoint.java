@@ -1,0 +1,91 @@
+package simu.model;
+
+import simu.framework.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import eduni.distributions.ContinuousGenerator;
+import simu.model.customerTypes.AbstractCustomer;
+
+// TODO:
+// Palvelupistekohtaiset toiminnallisuudet, laskutoimitukset (+ tarvittavat muuttujat) ja raportointi koodattava
+public class ServicePoint {
+	/* Lopullisessa versiossa voi olla useampia samoja servicepointteja (koska monta pöytää)
+	* Aina, kun servicepointin (joka vaatii tarjoilijan) käyttö aloitetaan, niin siihen liitetään tarjoilija.
+	* Tarjoilijalistasta tarkastetaan, että onko vapaita tarjoilijoita sen lisäksi/sen sijaan, että tarkistetaan että onko servicepoint vapaa.
+	* */
+	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Tietorakennetoteutus
+    private final LinkedList<Pizza> pizzaqueue = new LinkedList<>();
+	private final ContinuousGenerator generator;
+	private final EventList eventList;
+	private final EventType typeToBeScheduled;
+	private static final ArrayList<Waiter> waiterList = Waiter.getWaiterList();
+	private Waiter waiter;
+	private boolean occupied = false;
+	
+	//JonoStartegia strategia; //optio: asiakkaiden järjestys
+
+
+	public ServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
+		this.eventList = eventList;
+		this.generator = generator;
+		this.typeToBeScheduled = type;
+	}
+
+
+	public void addToQueue(AbstractCustomer c){   // Jonon 1. asiakas aina palvelussa
+		queue.add(c);
+	}
+
+
+	public AbstractCustomer pullFromQueue(){  // Poistetaan palvelussa ollut
+		occupied = false;
+		return queue.poll();
+	}
+
+	public void startService() {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+
+		assert queue.peek() != null;
+		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
+
+		occupied = true;
+		double servicetime = generator.sample();
+		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime));
+	}
+
+	public boolean isOccupied(){
+		return occupied;
+	}
+
+
+	public boolean isInQueue() {
+		return !queue.isEmpty();
+	}
+
+	private boolean assignWaiter() { //aseta waiter servicepointin käyttöön
+			waiter = Waiter.getAvailableWaiter(waiterList);
+			if (waiter != null) {
+				waiter.setOccupied(true);
+				return true; //tarjoilija löytyi ja asetettu
+			}
+			return false; //ei vapaata tarjoilijaa
+	}
+
+	public void releaseWaiter() { //vapauta tarjoilija
+		if (waiter != null) {
+			waiter.setOccupied(false);
+			waiter = null;
+		}
+	}
+
+
+	public void report() {
+		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Tehtävä ennen asiakkaan pollaamista(?)
+	}
+
+	public void addOrderToQueue(Order p) {
+	}
+
+	public Order pullOrderFromQueue() {
+		return null;
+	}
+}
