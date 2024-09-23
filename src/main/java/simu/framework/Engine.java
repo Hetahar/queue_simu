@@ -4,7 +4,7 @@ import controls.IControllerForModel;
 
 import static java.lang.Thread.sleep;
 
-public abstract class Engine implements IEngine{
+public abstract class Engine extends Thread implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
 	
