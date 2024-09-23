@@ -2,6 +2,8 @@ package simu.framework;
 
 import controls.IControllerForModel;
 
+import static java.lang.Thread.sleep;
+
 public abstract class Engine implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
@@ -67,7 +69,17 @@ public abstract class Engine implements IEngine{
 	}
 	
 	private boolean simulating(){
+		Trace.out(Trace.Level.INFO, "Kello on: " + clock.getTime());
 		return clock.getTime() < simuTime;
+	}
+
+	private void delay() { // UUSI
+		Trace.out(Trace.Level.INFO, "Viive " + delay);
+		try {
+			sleep(delay);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
 	}
 
 	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa

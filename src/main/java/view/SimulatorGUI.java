@@ -2,7 +2,6 @@ package view;
 
 
 import java.text.DecimalFormat;
-import controller.*;
 import controls.Controller;
 import controls.IControllerForView;
 import javafx.application.Application;
