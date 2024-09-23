@@ -1,5 +1,6 @@
 package test;
 
+import controls.Controller;
 import controls.IControllerForModel;
 import simu.framework.*;
 import simu.framework.Trace;

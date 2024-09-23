@@ -2,7 +2,7 @@ package simu.framework;
 
 import controls.IControllerForModel;
 
-public abstract class Engine {
+public abstract class Engine implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
 	
