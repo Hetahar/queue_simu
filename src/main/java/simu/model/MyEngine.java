@@ -53,10 +53,12 @@ public class MyEngine extends Engine {
             case ARR1:
                 servicePoints[0].addToQueue(new Customer());
                 arrivalProcess.generateNext();
+                controller.visualizeCustomer();
                 break;
             case ARR2:
                 servicePoints[1].addToQueue(new TakeAway());
                 arrivalProcess.generateNext();
+                controller.visualizeCustomer();
                 break;
             // Customer sits down
             case SEAT:
