@@ -3,12 +3,18 @@ package simu.framework;
 public class Event implements Comparable<Event> {
 	private IEventType type;
 	private double time;
+	private final int id;
 	
-	public Event(IEventType type, double time){
+	public Event(IEventType type, double time, int id){
 		this.type = type;
 		this.time = time;
+		this.id = id;
 	}
-	
+
+	public int getId() {
+		return id;
+	}
+
 	public void setType(IEventType type) {
 		this.type = type;
 	}

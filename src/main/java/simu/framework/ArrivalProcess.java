@@ -29,12 +29,12 @@ public class ArrivalProcess {
 	public void generateNext(){
 		double choice = Math.random() * 100;
         IEventType type;
-        if (choice <= 60*rushHour()) {
+        if (choice <= 0*rushHour()) {
 			type = EventType.ARR2; // noutotilaus (noutotilauksia tulee 3 kertaa vähemmän suhteessa asiakkaisiin ruuhka-aikoina).
 		} else {
 			type = EventType.ARR1; // Asiakas saapuu
 		} // ruuhka-aikoina saapumisia luodaan 3 kertaa enemmän.
-		Event e = new Event(type, Clock.getInstance().getTime()+(generator.sample()*rushHour()));
+		Event e = new Event(type, Clock.getInstance().getTime()+(generator.sample()*rushHour()), 0);
 		eventList.add(e);
 	}
 

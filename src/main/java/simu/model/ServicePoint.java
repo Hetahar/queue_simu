@@ -21,6 +21,8 @@ public class ServicePoint {
 	private static final ArrayList<Waiter> waiterList = Waiter.getWaiterList();
 	private Waiter waiter;
 	private boolean occupied = false;
+	private static int i = 0;
+	private final int id;
 	
 	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
@@ -29,39 +31,50 @@ public class ServicePoint {
 		this.eventList = eventList;
 		this.generator = generator;
 		this.typeToBeScheduled = type;
+		id = i++;
 	}
-
 
 	public void addToQueue(AbstractCustomer c){   // Jonon 1. asiakas aina palvelussa
 		queue.add(c);
 	}
 
-
 	public AbstractCustomer pullFromQueue(){  // Poistetaan palvelussa ollut
 		occupied = false;
+		releaseWaiter();
 		return queue.poll();
 	}
 
-	public void startService() {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+	public int getId() {
+		return id;
+	}
+
+	public void startService(int i) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
 
 		assert queue.peek() != null;
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
-
 		occupied = true;
 		double servicetime = generator.sample();
-		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime));
+		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 
 	public boolean isOccupied(){
-		return occupied;
-	}
+        return !isWaiterAvailable() || occupied;
+    }
 
 
 	public boolean isInQueue() {
 		return !queue.isEmpty();
 	}
 
-	private boolean assignWaiter() { //aseta waiter servicepointin käyttöön
+	public int getQueueSize() {
+		return queue.size();
+	}
+
+	public boolean isWaiterAvailable() {
+        return Waiter.getAvailableWaiter(waiterList) != null;
+    }
+
+	public boolean assignWaiter() { //aseta waiter servicepointin käyttöön
 			waiter = Waiter.getAvailableWaiter(waiterList);
 			if (waiter != null) {
 				waiter.setOccupied(true);

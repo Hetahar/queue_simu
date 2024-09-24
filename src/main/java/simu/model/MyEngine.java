@@ -12,26 +12,39 @@ public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
-
-    private final ServicePoint[] servicePoints;
+    private final ServicePoint[][] servicePoints;
 
     // Lopulliseen versioon tähän parametrinä pöytien määrä. Pöytien määrä määrittää, kuinka monta joitan tiettyjä service pointteja on.
-    public MyEngine(IControllerForModel controller) {
+    public MyEngine(IControllerForModel controller, int tables, int chefs, int waiters) {
         super(controller);
+        servicePoints = new ServicePoint[tables + 2][];
+        ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
+        ServicePoint[] takeAwayServicePoints = new ServicePoint[3];
+        servicePoints[0] = kitchenServicePoints;
+        servicePoints[1] = takeAwayServicePoints;
+        for (int i = 0; i < tables; i++) {
+            ServicePoint[] tableServicePoints = new ServicePoint[5];
+            tableServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään saapumisen jälkeen
+            tableServicePoints[1] = new ServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
+            tableServicePoints[2] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); // Pizza tarjoillaan
+            tableServicePoints[3] = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
+            tableServicePoints[4] = new ServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); // Asiakas maksaa ja poistuu
+            servicePoints[i+2] = tableServicePoints;
+        }
 
+        takeAwayServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.READ); // Noutotilaus luetaan saapumisen jälkeen
+        takeAwayServicePoints[1] = new PizzaServicePoint(new Normal(2, 2), eventList, EventType.PACK); // Pizza pakataan noutotilaukseen
+        takeAwayServicePoints[2] = new ServicePoint(new Normal(1, 1), eventList, EventType.READY); // Noutotilaus valmis noudettavaksi (poistuu simusta)
 
-        servicePoints = new ServicePoint[10]; //käsittelee asiakas ja order olioita
+        kitchenServicePoints[0] = new PizzaServicePoint(new Normal(3, 2), eventList, EventType.OVEN); // Pizza siirtyy uuniin
+        for (int i = 0; i < chefs; i++) {
+            kitchenServicePoints[i+1] = new PizzaServicePoint(new Normal(5, 3), eventList, EventType.PREP); // Pizzatilaus siirtyy keittiön käsittelyyn
+        }
 
-        servicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään saapumisen jälkeen
-        servicePoints[1] = new ServicePoint(new Normal(1, 2), eventList, EventType.READ); // Noutotilaus luetaan saapumisen jälkeen
-        servicePoints[2] = new ServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
-        servicePoints[3] = new PizzaServicePoint(new Normal(5, 3), eventList, EventType.PREP); // Pizzatilaus siirtyy keittiön käsittelyyn
-        servicePoints[4] = new PizzaServicePoint(new Normal(3, 2), eventList, EventType.OVEN); // Pizza siirtyy uuniin
-        servicePoints[5] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); // Pizza tarjoillaan
-        servicePoints[6] = new PizzaServicePoint(new Normal(2, 2), eventList, EventType.PACK); // Pizza pakataan noutotilaukseen
-        servicePoints[7] = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
-        servicePoints[8] = new ServicePoint(new Normal(1, 1), eventList, EventType.READY); // Noutotilaus valmis noudettavaksi (poistuu simusta)
-        servicePoints[9] = new ServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); // Asiakas maksaa ja poistuu
+        for (int i = 0; i < waiters; i++) {
+            Waiter waiter = new Waiter();
+            Waiter.addToWaiterList(waiter);
+        }
 
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
         orderRandomizer = new OrderRandomizer(new RandomGenerator());
@@ -48,72 +61,107 @@ public class MyEngine extends Engine {
 
 		AbstractCustomer c;
         Order o;
+        int shortestQueue = 0;
+        int currentQueue;
+        int shortest = 0;
+        int tableEventId;
+        int chefEventId;
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                servicePoints[0].addToQueue(new Customer());
-                arrivalProcess.generateNext();
-                controller.visualizeCustomer();
+                // Adds customer to first free table
+                currentQueue = servicePoints[2][0].getQueueSize();
+                for (int i = 2; i < servicePoints.length; i++) {
+                    if (servicePoints[i][0].getQueueSize() <= shortestQueue) {
+                        servicePoints[i][0].addToQueue(new Customer(i));
+                        arrivalProcess.generateNext();
+                        controller.visualizeCustomer();
+                        break;
+                    } else if (servicePoints[i][0].getQueueSize() < currentQueue) {
+                        currentQueue = servicePoints[i][0].getQueueSize();
+                        shortest = i;
+                    }
+                } // If no free tables, adds customer to table with shortest queue.
+                if (currentQueue > shortestQueue) {
+                    servicePoints[shortest][0].addToQueue(new Customer(shortest));
+                    arrivalProcess.generateNext();
+                    controller.visualizeCustomer();
+                }
                 break;
             case ARR2:
-                servicePoints[1].addToQueue(new TakeAway());
+                servicePoints[1][0].addToQueue(new TakeAway());
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
                 break;
             // Customer sits down
             case SEAT:
-                c = servicePoints[0].pullFromQueue();
-                servicePoints[2].addToQueue(c);
+                tableEventId = e.getId();
+                c = servicePoints[tableEventId][0].pullFromQueue();
+                servicePoints[tableEventId][1].addToQueue(c);
                 break;
             // Waiter takes order from customer
             case ORDER:
-                c = servicePoints[2].pullFromQueue();
+                tableEventId = e.getId();
+                c = servicePoints[tableEventId][1].pullFromQueue();
+                servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
-                servicePoints[3].addOrderToQueue(o);
+                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
+                    servicePoints[0][1].addOrderToQueue(o);
+                } else {
+                    servicePoints[0][2].addOrderToQueue(o);
+                }
                 break;
             // Waiter reads takeaway order
             case READ:
-                c = servicePoints[1].pullFromQueue();
+                c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
-                servicePoints[3].addOrderToQueue(o);
+                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
+                    servicePoints[0][1].addOrderToQueue(o);
+                } else {
+                    servicePoints[0][2].addOrderToQueue(o);
+                }
                 break;
             // Pizza preparation servicepoints
             case PREP:
-                o = servicePoints[3].pullOrderFromQueue();
-                servicePoints[4].addOrderToQueue(o);
+                chefEventId = e.getId();
+                o = servicePoints[0][chefEventId].pullOrderFromQueue();
+                servicePoints[0][0].addOrderToQueue(o);
                 break;
             case OVEN:
-                o = servicePoints[4].pullOrderFromQueue();
+                o = servicePoints[0][0].pullOrderFromQueue();
                 if (o.getCustomer().getType().equals("Customer")) {
-                    servicePoints[5].addOrderToQueue(o);
+                    servicePoints[o.getCustomer().getTable()][2].addOrderToQueue(o);
                 } else {
-                    servicePoints[6].addOrderToQueue(o);
+                    servicePoints[1][1].addOrderToQueue(o);
                 }
                 break;
             // Waiter serves pizza to customer
             case SERVE:
-                o = servicePoints[5].pullOrderFromQueue();
+                tableEventId = e.getId();
+                o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
-                servicePoints[7].addToQueue(c);
+                servicePoints[tableEventId][3].addToQueue(c);
                 break;
             // Customer eats followed by payment
             case EAT:
-                c = servicePoints[7].pullFromQueue();
-                servicePoints[9].addToQueue(c);
+                tableEventId = e.getId();
+                c = servicePoints[tableEventId][3].pullFromQueue();
+                servicePoints[tableEventId][4].addToQueue(c);
                 break;
             case PAY:
-                c = servicePoints[9].pullFromQueue();
+                tableEventId = e.getId();
+                c = servicePoints[tableEventId][4].pullFromQueue();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
             // Takeaway order packing and readying
             case PACK:
-                o = servicePoints[6].pullOrderFromQueue();
+                o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
-                servicePoints[8].addToQueue(c);
+                servicePoints[1][2].addToQueue(c);
                 break;
             case READY:
-                c = servicePoints[8].pullFromQueue();
+                c = servicePoints[1][2].pullFromQueue();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
@@ -121,11 +169,23 @@ public class MyEngine extends Engine {
     }
 
 	protected void tryCEvents(){
-		for (ServicePoint s: servicePoints){
-			if (!s.isOccupied() && s.isInQueue()){
-				s.startService();
-			}
-		}
+        for (int i = 0; i < servicePoints[0].length; i++) {
+            if (!servicePoints[0][i].isOccupied() && servicePoints[0][i].isInQueue()) {
+                servicePoints[0][i].startService(i);
+            }
+        }
+        for (int i = 0; i < servicePoints[1].length; i++) {
+            if (!servicePoints[1][i].isOccupied() && servicePoints[1][i].isInQueue()) {
+                servicePoints[1][i].startService(i);
+            }
+        }
+        for (int i = 2; i < servicePoints.length; i++) {
+            for (int j = 0; j < servicePoints[i].length; j++) {
+                if (!servicePoints[i][j].isOccupied() && servicePoints[i][j].isInQueue()) {
+                    servicePoints[i][j].startService(i);
+                }
+            }
+        }
 	}
 
 	protected void results() {

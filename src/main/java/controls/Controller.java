@@ -20,7 +20,7 @@ public class Controller implements IControllerForModel, IControllerForView{   //
 		
 	@Override
 	public void startSimu() {
-		engine = new MyEngine(this); // luodaan uusi moottorisäie jokaista simulointia varten
+		engine = new MyEngine(this, 6, 2, 2); // luodaan uusi moottorisäie jokaista simulointia varten
 		engine.setSimuTime(ui.getTime());
 		engine.setDelay(ui.getDelay());
 		ui.getVisu().emptyScreen();
