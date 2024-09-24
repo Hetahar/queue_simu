@@ -12,4 +12,9 @@ public interface ISimuUI {
 	// Kontrolleri tarvitsee  
 	public IVisualization getVisu();
 
+	void updateRevenue(double totalRevenue);
+
+	void updateExpenses(double totalExpenses);
+
+	void updateNetProfit(double netProfit);
 }

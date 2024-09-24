@@ -5,59 +5,61 @@ import simu.framework.*;
 import simu.model.*;
 import view.*;
 
-public class Controller implements IControllerForModel, IControllerForView{   // UUSI
-	
+public class Controller implements IControllerForModel, IControllerForView {
+
 	private IEngine engine;
 	private ISimuUI ui;
-	
+	private Finance finance;
+
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
-		
+		this.finance = new Finance();
 	}
 
-	
-	// Moottorin ohjausta:
-		
 	@Override
 	public void startSimu() {
-		engine = new MyEngine(this); // luodaan uusi moottorisäie jokaista simulointia varten
+		engine = new MyEngine(this);
 		engine.setSimuTime(ui.getTime());
 		engine.setDelay(ui.getDelay());
 		ui.getVisu().emptyScreen();
-		((Thread)engine).start();
-		//((Thread)moottori).run(); // Ei missään tapauksessa näin. Miksi?		
-	}
-	
-	@Override
-	public void slowDown() { // hidastetaan moottorisäiettä
-		engine.setDelay((long)(engine.getDelay()*1.10));
+		((Thread) engine).start();
 	}
 
 	@Override
-	public void addSpeed() { // nopeutetaan moottorisäiettä
-		engine.setDelay((long)(engine.getDelay()*0.9));
-	}
-	
-	
-	
-	// Simulointitulosten välittämistä käyttöliittymään.
-	// Koska FX-ui:n päivitykset tulevat moottorisäikeestä, ne pitää ohjata JavaFX-säikeeseen:
-		
-	@Override
-	public void showEndTime(double time) {
-		Platform.runLater(()->ui.setEndTime(time));
+	public void slowDown() {
+		engine.setDelay((long) (engine.getDelay() * 1.10));
 	}
 
-	
 	@Override
-	public void visualizeCustomer() {
-		Platform.runLater(new Runnable(){
-			public void run(){
-				ui.getVisu().newCustomer();
-			}
+	public void addSpeed() {
+		engine.setDelay((long) (engine.getDelay() * 0.9));
+	}
+
+	public void handleOrderCompletion(Order order) {
+		// calculate revenue and expenses for the order
+		finance.getOrderRev(order);
+		finance.addOrderExp(order);
+
+		// update the UI with the finance data
+		updateFinanceUI();
+	}
+
+	// updates the finance display in the UI
+	private void updateFinanceUI() {
+		Platform.runLater(() -> {
+			ui.updateRevenue(finance.getTotalRevenue());
+			ui.updateExpenses(finance.getTotalExpenses());
+			ui.updateNetProfit(finance.getNetProfit());
 		});
 	}
 
+	@Override
+	public void showEndTime(double time) {
+		Platform.runLater(() -> ui.setEndTime(time));
+	}
 
-
+	@Override
+	public void visualizeCustomer() {
+		Platform.runLater(() -> ui.getVisu().newCustomer());
+	}
 }
