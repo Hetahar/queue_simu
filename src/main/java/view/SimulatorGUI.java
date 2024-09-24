@@ -7,10 +7,10 @@ import controls.Controller;
 import controls.IControllerForView;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import simu.framework.Trace;
@@ -19,17 +19,22 @@ import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.scene.text.*;
 
 public class SimulatorGUI extends Application implements ISimuUI {
     private IControllerForView controller;
 
     private TextField time;
     private TextField delay;
+    private TextField tableAmount;
+    private TextField waiterAmount;
+    private TextField chefAmount;
     private Label result;
     private Label timeLabel;
     private Label delayLabel;
     private Label resultLabel;
+    private Label tableLabel;
+    private Label waiterLabel;
+    private Label chefLabel;
     private Label revenueLabel;
     private Label expensesLabel;
     private Label netProfitLabel;
@@ -63,13 +68,10 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             startButton = new Button();
             startButton.setText("Start Simulation");
-            startButton.setOnAction(new EventHandler<ActionEvent>() {
-                @Override
-                public void handle(ActionEvent event) {
-                    controller.startSimu();
-                    startButton.setDisable(true);
-                    addEventToLog("Simulation started.");
-                }
+            startButton.setOnAction(event -> {
+                controller.startSimu();
+                startButton.setDisable(true);
+                addEventToLog("Simulation started.");
             });
 
             slowDownButton = new Button();
@@ -86,33 +88,45 @@ public class SimulatorGUI extends Application implements ISimuUI {
                 addEventToLog("Simulation speed increased.");
             });
 
-            timeLabel = new Label("Simulation Time:");
-            timeLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
-            time = new TextField("Give Time");
-            time.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
+            timeLabel = new Label("Simulation Time (in days):");
+            time = new TextField();
+            time.setPromptText("Give Time");
             time.setPrefWidth(150);
 
             delayLabel = new Label("Delay:");
-            delayLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
-            delay = new TextField("Give Delay");
-            delay.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
+            delay = new TextField();
+            delay.setPromptText("Give Delay");
             delay.setPrefWidth(150);
 
+            // inputs for table, waiter and chef numbers
+
+            tableLabel = new Label("Tables:");
+            tableAmount = new TextField();
+            tableAmount.setPromptText("Table Amount");
+            tableAmount.setPrefWidth(150);
+
+            waiterLabel = new Label("Waiters:");
+            waiterAmount = new TextField();
+            waiterAmount.setPromptText("Waiter Amount");
+            waiterAmount.setPrefWidth(150);
+
+            chefLabel = new Label("Chefs:");
+            chefAmount = new TextField();
+            chefAmount.setPromptText("Chef Amount");
+            chefAmount.setPrefWidth(150);
+
+            // result label to display total time
+
             resultLabel = new Label("Total Time:");
-            resultLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
             result = new Label();
-            result.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
             result.setPrefWidth(150);
 
             // labels to display financial information
-            revenueLabel = new Label("Revenue: $0.00");
-            revenueLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
+            revenueLabel = new Label("Revenue: 0.00€");
 
-            expensesLabel = new Label("Expenses: $0.00");
-            expensesLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
+            expensesLabel = new Label("Expenses: 0.00€");
 
-            netProfitLabel = new Label("Net Profit: $0.00");
-            netProfitLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
+            netProfitLabel = new Label("Net Profit: 0.00€");
 
             // event Log area with scroll
             eventLog = new TextArea();
@@ -134,23 +148,37 @@ public class SimulatorGUI extends Application implements ISimuUI {
             grid.add(time, 1, 0);
             grid.add(delayLabel, 0, 1);
             grid.add(delay, 1, 1);
-            grid.add(resultLabel, 0, 2);
-            grid.add(result, 1, 2);
-            grid.add(startButton, 0, 3);
-            grid.add(addSpeedButton, 0, 4);
-            grid.add(slowDownButton, 1, 4);
-            grid.add(revenueLabel, 0, 5);
-            grid.add(expensesLabel, 0, 6);
-            grid.add(netProfitLabel, 0, 7);
+            grid.add(tableLabel, 0, 2);
+            grid.add(tableAmount, 1, 2);
+            grid.add(waiterLabel, 0, 3);
+            grid.add(waiterAmount, 1, 3);
+            grid.add(chefLabel, 0, 4);
+            grid.add(chefAmount, 1, 4);
+            grid.add(resultLabel, 0, 5);
+            grid.add(result, 1, 5);
+            grid.add(startButton, 0, 6);
+            grid.add(addSpeedButton, 0, 7);
+            grid.add(slowDownButton, 1, 7);
+            grid.add(revenueLabel, 0, 8);
+            grid.add(expensesLabel, 0, 9);
+            grid.add(netProfitLabel, 0, 10);
 
             screen = new Visualization(400, 200);
 
             // adding event log to layout
             VBox logBox = new VBox(eventLog);
+            logBox.setPrefWidth(400);
             logBox.setPadding(new Insets(10, 10, 10, 10));
             hBox.getChildren().addAll(grid, (Canvas) screen, logBox);
 
             Scene scene = new Scene(hBox);
+
+            Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+            ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
+            scene.setCursor(pizzaCursor);
+
+            scene.getStylesheets().add(this.getClass().getResource("/style.css").toExternalForm());
+
             primaryStage.setScene(scene);
             primaryStage.show();
 
@@ -190,10 +218,31 @@ public class SimulatorGUI extends Application implements ISimuUI {
     }
 
     @Override
+    public int getTableAmount() {
+        return Integer.parseInt(tableAmount.getText());
+    }
+
+    @Override
+    public int getWaiterAmount() {
+        return Integer.parseInt(waiterAmount.getText());
+    }
+
+    @Override
+    public int getChefAmount() {
+        return Integer.parseInt(chefAmount.getText());
+    }
+
+    @Override
     public void setEndTime(double time) {
         DecimalFormat formatter = new DecimalFormat("#0.00");
         this.result.setText(formatter.format(time));
+        disableSpeedButtons();
         addEventToLog("Simulation ended.");
+    }
+
+    public void disableSpeedButtons() {
+        addSpeedButton.setDisable(true);
+        slowDownButton.setDisable(true);
     }
 
     @Override

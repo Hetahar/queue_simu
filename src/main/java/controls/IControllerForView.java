@@ -4,7 +4,8 @@ public interface IControllerForView {
 
     // Rajapinta, joka tarjotaan  käyttöliittymälle:
 
-    public void startSimu();
-    public void addSpeed();
-    public void slowDown();
+    void startSimu();
+    void addSpeed();
+    void slowDown();
+    double convertTime(double time);
 }

@@ -10,6 +10,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private IEngine engine;
 	private ISimuUI ui;
 	private Finance finance;
+	private static final int MINUTES_IN_DAY = 720;
 
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
@@ -19,10 +20,18 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void startSimu() {
 		engine = new MyEngine(this);
-		engine.setSimuTime(ui.getTime());
+		engine.setSimuTime(convertTime(ui.getTime())); // converts time to minutes
 		engine.setDelay(ui.getDelay());
+		engine.setTableAmount(ui.getTableAmount());
+		engine.setWaiterAmount(ui.getWaiterAmount());
+		engine.setChefAmount(ui.getChefAmount());
 		ui.getVisu().emptyScreen();
 		((Thread) engine).start();
+	}
+
+	@Override
+	public double convertTime(double time) {
+        return time * MINUTES_IN_DAY;
 	}
 
 	@Override

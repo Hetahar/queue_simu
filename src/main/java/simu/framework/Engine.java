@@ -7,6 +7,9 @@ import static java.lang.Thread.sleep;
 public abstract class Engine extends Thread implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
+	private int tableAmount = 0;
+	private int waiterAmount = 0;
+	private int chefAmount = 0;
 	
 	private Clock clock;
 	
@@ -39,6 +42,17 @@ public abstract class Engine extends Thread implements IEngine{
 	public long getDelay() {
 		return delay;
 	}
+
+	// not yet implemented as parameters
+
+	@Override
+	public void setTableAmount(int amount) { this.tableAmount = amount; }
+
+	@Override
+	public void setWaiterAmount(int amount) { this.waiterAmount = amount; }
+
+	@Override
+	public void setChefAmount(int amount) { this.chefAmount = amount; }
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
