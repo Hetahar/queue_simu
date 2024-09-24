@@ -37,7 +37,7 @@ public class Waiter {
 
     public static Waiter getAvailableWaiter(ArrayList<Waiter> waiters) { //metodi tarjoilijan hakuun
         for (Waiter waiter : waiters) {
-            if (!waiter.isOccupied) {
+            if (!waiter.isOccupied()) {
                 return waiter;
             }
         }

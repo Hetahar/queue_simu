@@ -43,9 +43,8 @@ public class PizzaServicePoint extends ServicePoint{
     }
 
     @Override
-    public void startService(int i){  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+    public void startService(int i, int j){  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
         assert queue.peek() != null;
-
         occupied = true;
         double servicetime = generator.sample();
         eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));

@@ -48,11 +48,13 @@ public class ServicePoint {
 		return id;
 	}
 
-	public void startService(int i) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
-
+	public void startService(int i, int j) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
 		assert queue.peek() != null;
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
 		occupied = true;
+		if (j != 3) { // j is 3 if customer event is eat.
+			assignWaiter();
+		}
 		double servicetime = generator.sample();
 		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
@@ -74,17 +76,17 @@ public class ServicePoint {
         return Waiter.getAvailableWaiter(waiterList) != null;
     }
 
-	public boolean assignWaiter() { //aseta waiter servicepointin käyttöön
+	private void assignWaiter() { //aseta waiter servicepointin käyttöön
 			waiter = Waiter.getAvailableWaiter(waiterList);
 			if (waiter != null) {
 				waiter.setOccupied(true);
-				return true; //tarjoilija löytyi ja asetettu
+				System.out.println("Assigned waiter " + waiter.getId());
 			}
-			return false; //ei vapaata tarjoilijaa
 	}
 
-	public void releaseWaiter() { //vapauta tarjoilija
+	private void releaseWaiter() { //vapauta tarjoilija
 		if (waiter != null) {
+			System.out.println("Released waiter: " + waiter.getId());
 			waiter.setOccupied(false);
 			waiter = null;
 		}
