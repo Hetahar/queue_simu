@@ -9,10 +9,11 @@ public class Controller implements IControllerForModel, IControllerForView{   //
 	
 	private IEngine engine;
 	private ISimuUI ui;
+	private final Finance finance;
 	
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
-		
+		this.finance = new Finance();
 	}
 
 	

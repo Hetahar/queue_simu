@@ -13,6 +13,7 @@ public class MyEngine extends Engine {
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
     private final ServicePoint[][] servicePoints;
+    private final Finance finance;
 
     // Lopulliseen versioon tähän parametrinä pöytien määrä. Pöytien määrä määrittää, kuinka monta joitan tiettyjä service pointteja on.
     public MyEngine(IControllerForModel controller, int tables, int chefs, int waiters) {
@@ -48,6 +49,7 @@ public class MyEngine extends Engine {
 
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
         orderRandomizer = new OrderRandomizer(new RandomGenerator());
+        finance = new Finance();
     }
 
 
@@ -105,6 +107,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[tableEventId][1].pullFromQueue();
                 servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
+                c.setOrder(o);
                 if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
                     servicePoints[0][1].addOrderToQueue(o);
                 } else {
@@ -115,6 +118,7 @@ public class MyEngine extends Engine {
             case READ:
                 c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
+                c.setOrder(o);
                 if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
                     servicePoints[0][1].addOrderToQueue(o);
                 } else {
@@ -125,7 +129,9 @@ public class MyEngine extends Engine {
             case PREP:
                 chefEventId = e.getId();
                 o = servicePoints[0][chefEventId].pullOrderFromQueue();
+                finance.addOrderExp(o);
                 servicePoints[0][0].addOrderToQueue(o);
+
                 break;
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
@@ -151,6 +157,8 @@ public class MyEngine extends Engine {
             case PAY:
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][4].pullFromQueue();
+                o = c.getOrder();
+                finance.addOrderRev(o);
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
@@ -162,6 +170,8 @@ public class MyEngine extends Engine {
                 break;
             case READY:
                 c = servicePoints[1][2].pullFromQueue();
+                o = c.getOrder();
+                finance.addOrderRev(o);
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
