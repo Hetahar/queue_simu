@@ -19,8 +19,8 @@ public class Controller implements IControllerForModel, IControllerForView{   //
 	// Moottorin ohjausta:
 		
 	@Override
-	public void startSimu() {
-		engine = new MyEngine(this, 6, 2, 2); // luodaan uusi moottorisäie jokaista simulointia varten
+	public void startSimu(int tables, int chefs, int waiters) {
+		engine = new MyEngine(this, tables, chefs, waiters); // luodaan uusi moottorisäie jokaista simulointia varten
 		engine.setSimuTime(ui.getTime());
 		engine.setDelay(ui.getDelay());
 		ui.getVisu().emptyScreen();

@@ -71,7 +71,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
             startButton.setOnAction(new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent event) {
-                    controller.startSimu();
+                    controller.startSimu(); // Tähän tarvitaan table, chef, waiter parametrit
                     startButton.setDisable(true);
                 }
             });
