@@ -22,6 +22,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.*;
 
 public class SimulatorGUI extends Application implements ISimuUI {
+
     private IControllerForView controller;
 
     private TextField time;
@@ -33,7 +34,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Label revenueLabel;
     private Label expensesLabel;
     private Label netProfitLabel;
-    private TextArea eventLog;
 
     private Button startButton;
     private Button slowDownButton;
@@ -45,7 +45,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void init() {
         Trace.setTraceLevel(Level.INFO);
         controller = new Controller(this);
-        redirectConsoleOutput();
     }
 
     @Override
@@ -68,7 +67,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
                 public void handle(ActionEvent event) {
                     controller.startSimu();
                     startButton.setDisable(true);
-                    addEventToLog("Simulation started.");
                 }
             });
 
@@ -76,14 +74,12 @@ public class SimulatorGUI extends Application implements ISimuUI {
             slowDownButton.setText("Slow Down");
             slowDownButton.setOnAction(e -> {
                 controller.slowDown();
-                addEventToLog("Simulation slowed down.");
             });
 
             addSpeedButton = new Button();
             addSpeedButton.setText("Add Speed");
             addSpeedButton.setOnAction(e -> {
                 controller.addSpeed();
-                addEventToLog("Simulation speed increased.");
             });
 
             timeLabel = new Label("Simulation Time:");
@@ -104,7 +100,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
             result.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
             result.setPrefWidth(150);
 
-            // labels to display financial information
             revenueLabel = new Label("Revenue: $0.00");
             revenueLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
 
@@ -113,13 +108,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             netProfitLabel = new Label("Net Profit: $0.00");
             netProfitLabel.setFont(Font.font("Tahoma", FontWeight.NORMAL, 20));
-
-            // event Log area with scroll
-            eventLog = new TextArea();
-            eventLog.setEditable(false);
-            eventLog.setWrapText(true);
-            eventLog.setPrefHeight(200);
-            eventLog.setScrollTop(Double.MAX_VALUE);
 
             HBox hBox = new HBox();
             hBox.setPadding(new Insets(15, 12, 15, 12));
@@ -145,8 +133,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             screen = new Visualization(400, 200);
 
-            // adding event log to layout
-            VBox logBox = new VBox(eventLog);
+            VBox logBox = new VBox();
             logBox.setPadding(new Insets(10, 10, 10, 10));
             hBox.getChildren().addAll(grid, (Canvas) screen, logBox);
 
@@ -159,26 +146,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
         }
     }
 
-    // system.out prints to the event log
-    private void redirectConsoleOutput() {
-        OutputStream out = new OutputStream() {
-            @Override
-            public void write(int b) {
-                Platform.runLater(() -> eventLog.appendText(String.valueOf((char) b)));
-            }
-        };
-        System.setOut(new PrintStream(out, true));
-    }
-
-    // method to add events to the event log
-    private void addEventToLog(String message) {
-        Platform.runLater(() -> {
-            eventLog.appendText(message + "\n");
-            eventLog.setScrollTop(Double.MAX_VALUE); // keep scroll at the bottom when new text is added
-        });
-    }
-
-    // controller methods to update the View
     @Override
     public double getTime() {
         return Double.parseDouble(time.getText());
@@ -193,7 +160,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void setEndTime(double time) {
         DecimalFormat formatter = new DecimalFormat("#0.00");
         this.result.setText(formatter.format(time));
-        addEventToLog("Simulation ended.");
     }
 
     @Override
@@ -201,22 +167,18 @@ public class SimulatorGUI extends Application implements ISimuUI {
         return screen;
     }
 
-    // methods to update the financial display
     @Override
     public void updateRevenue(double revenue) {
         revenueLabel.setText("Revenue: $" + String.format("%.2f", revenue));
-        addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
     }
 
     @Override
     public void updateExpenses(double expenses) {
         expensesLabel.setText("Expenses: $" + String.format("%.2f", expenses));
-        addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
     }
 
     @Override
     public void updateNetProfit(double netProfit) {
         netProfitLabel.setText("Net Profit: $" + String.format("%.2f", netProfit));
-        addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
     }
 }

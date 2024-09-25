@@ -12,7 +12,7 @@ public class Customer extends AbstractCustomer {
 		type = "Customer";
 		customerAmount++;
 		arrivalTime = Clock.getInstance().getTime();
-		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at "+arrivalTime);
+		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at " + arrivalTime);
 	}
     @Override
 	public double getExitTime() {
@@ -33,10 +33,10 @@ public class Customer extends AbstractCustomer {
 
 	@Override
 	public void report(){
-		Trace.out(Trace.Level.INFO, "\nCustomer "+id+ " ready! ");
-		Trace.out(Trace.Level.INFO, "Customer "+id+ " arrived: " +arrivalTime);
-		Trace.out(Trace.Level.INFO,"Customer "+id+ " exited: " +exitTime);
-		Trace.out(Trace.Level.INFO,"Customer "+id+ " stayed for: " +(exitTime-arrivalTime));
+		Trace.out(Trace.Level.INFO, "\nCustomer " + id + " ready! ");
+		Trace.out(Trace.Level.INFO, "Customer "+ id + " arrived: " + arrivalTime);
+		Trace.out(Trace.Level.INFO,"Customer "+ id + " exited: " + exitTime);
+		Trace.out(Trace.Level.INFO,"Customer "+ id + " stayed for: " + (exitTime-arrivalTime));
 		sum += (long)(exitTime-arrivalTime);
 		double average = (double)sum/customerAmount;
 		System.out.println("The average throughput time of customers so far "+ average);

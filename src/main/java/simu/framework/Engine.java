@@ -69,12 +69,12 @@ public abstract class Engine extends Thread implements IEngine{
 	}
 	
 	private boolean simulating(){
-		Trace.out(Trace.Level.INFO, "Kello on: " + clock.getTime());
+		Trace.out(Trace.Level.INFO, "Clock time: " + clock.getTime());
 		return clock.getTime() < simuTime;
 	}
 
 	private void delay() { // UUSI
-		Trace.out(Trace.Level.INFO, "Viive " + delay);
+		Trace.out(Trace.Level.INFO, "Delay " + delay);
 		try {
 			sleep(delay);
 		} catch (InterruptedException e) {
