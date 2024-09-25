@@ -18,6 +18,7 @@ public class Finance {
         put(PizzaNames.VEGAN, 10.0);
     }};
     public static final HashMap<PizzaSizes, Double> pizzaSizeRev = new HashMap<>() {{
+        put(PizzaSizes.SMALL, 0.7);
         put(PizzaSizes.MEDIUM, 1.0);
         put(PizzaSizes.LARGE, 1.5);
     }};
@@ -34,6 +35,7 @@ public class Finance {
         put(PizzaNames.VEGAN, 4.50);
     }};
     public static final HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>() {{
+        put(PizzaSizes.SMALL, 0.7);
         put(PizzaSizes.MEDIUM, 1.0);
         put(PizzaSizes.LARGE, 1.5);
     }};
