@@ -6,6 +6,5 @@ public interface IVisualization{
 	public void emptyScreen();
 	
 	public void newCustomer();
-		
 }
 

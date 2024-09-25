@@ -1,5 +1,7 @@
 package controls;
 
+import simu.model.Order;
+
 public interface IControllerForView {
 
     // Rajapinta, joka tarjotaan  käyttöliittymälle:
@@ -7,5 +9,6 @@ public interface IControllerForView {
     void startSimu();
     void addSpeed();
     void slowDown();
-    double convertTime(double time);
+    void handleOrderCompletion(Order order);
+    void updateFinanceUI();
 }

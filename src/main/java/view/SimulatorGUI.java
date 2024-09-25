@@ -31,6 +31,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Label result;
     private Label timeLabel;
     private Label delayLabel;
+    private Label errorLabel;
     private Label resultLabel;
     private Label tableLabel;
     private Label waiterLabel;
@@ -68,10 +69,17 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             startButton = new Button();
             startButton.setText("Start Simulation");
+
+            // button event handler
             startButton.setOnAction(event -> {
+                errorLabel.setText("");
+                try {
                 controller.startSimu();
                 startButton.setDisable(true);
                 addEventToLog("Simulation started.");
+                } catch (Exception e) {
+                    errorLabel.setText(e.getMessage());
+                }
             });
 
             slowDownButton = new Button();
@@ -115,6 +123,10 @@ public class SimulatorGUI extends Application implements ISimuUI {
             chefAmount.setPromptText("Chef Amount");
             chefAmount.setPrefWidth(150);
 
+            // label to display errors
+            errorLabel = new Label();
+            errorLabel.getStyleClass().add("error");
+
             // result label to display total time
 
             resultLabel = new Label("Total Time:");
@@ -157,6 +169,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
             grid.add(resultLabel, 0, 5);
             grid.add(result, 1, 5);
             grid.add(startButton, 0, 6);
+            grid.add(errorLabel, 1, 6);
             grid.add(addSpeedButton, 0, 7);
             grid.add(slowDownButton, 1, 7);
             grid.add(revenueLabel, 0, 8);
@@ -169,6 +182,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
             VBox logBox = new VBox(eventLog);
             logBox.setPrefWidth(400);
             logBox.setPadding(new Insets(10, 10, 10, 10));
+
             hBox.getChildren().addAll(grid, (Canvas) screen, logBox);
 
             Scene scene = new Scene(hBox);

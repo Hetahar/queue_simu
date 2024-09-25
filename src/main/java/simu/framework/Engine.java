@@ -10,6 +10,8 @@ public abstract class Engine extends Thread implements IEngine{
 	private int tableAmount = 0;
 	private int waiterAmount = 0;
 	private int chefAmount = 0;
+
+	private static final int MINUTES_IN_DAY = 720;
 	
 	private Clock clock;
 	
@@ -24,13 +26,18 @@ public abstract class Engine extends Thread implements IEngine{
 		
 		eventList = new EventList();
 		
-		// Palvelupisteet luodaan simu.model-pakkauksessa Moottorin aliluokassa 
-		
-		
+		// Palvelupisteet luodaan simu.model-pakkauksessa Moottorin aliluokassa
 	}
 
+	@Override
 	public void setSimuTime(double time) {
-		simuTime = time;
+		simuTime = convertTime(time);
+	}
+
+	// Converts the time from days to minutes
+	@Override
+	public double convertTime(double time) {
+		return time * MINUTES_IN_DAY;
 	}
 
 	@Override //UUSI
