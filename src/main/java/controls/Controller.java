@@ -47,7 +47,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	public void handleOrderCompletion(Order order) {
 		// calculate revenue and expenses for the order
-		finance.getOrderRev(order);
+		finance.addOrderRev(order);
 		finance.addOrderExp(order);
 
 		// update the UI with the finance data
