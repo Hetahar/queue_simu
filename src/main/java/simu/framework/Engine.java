@@ -7,9 +7,9 @@ import static java.lang.Thread.sleep;
 public abstract class Engine extends Thread implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
-	private int tableAmount = 0;
-	private int waiterAmount = 0;
-	private int chefAmount = 0;
+	protected int tableAmount = 0;
+	protected int waiterAmount = 0;
+	protected int chefAmount = 0;
 
 	private static final int MINUTES_IN_DAY = 720;
 	
@@ -50,16 +50,23 @@ public abstract class Engine extends Thread implements IEngine{
 		return delay;
 	}
 
-	// not yet implemented as parameters
-
 	@Override
 	public void setTableAmount(int amount) { this.tableAmount = amount; }
+
+	@Override
+	public int getTableAmount() { return tableAmount; }
 
 	@Override
 	public void setWaiterAmount(int amount) { this.waiterAmount = amount; }
 
 	@Override
+	public int getWaiterAmount() { return waiterAmount; }
+
+	@Override
 	public void setChefAmount(int amount) { this.chefAmount = amount; }
+
+	@Override
+	public int getChefAmount() { return chefAmount; }
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
@@ -104,9 +111,12 @@ public abstract class Engine extends Thread implements IEngine{
 	}
 
 	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+
 	protected abstract void tryCEvents();	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void presets(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void results(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+
+	protected abstract void setupServicePoints();
 }

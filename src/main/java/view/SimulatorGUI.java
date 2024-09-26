@@ -65,15 +65,10 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void start(Stage primaryStage) {
         // Käyttöliittymän rakentaminen
         try {
-
-            primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
-                @Override
-                public void handle(WindowEvent t) {
-                    Platform.exit();
-                    System.exit(0);
-                }
+            primaryStage.setOnCloseRequest(t -> {
+                Platform.exit();
+                System.exit(0);
             });
-
 
             primaryStage.setTitle("Simulator");
 
@@ -283,7 +278,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public IVisualization getVisu() {
         return screen;
     }
-}
 
     // methods to update the financial display
     @Override
