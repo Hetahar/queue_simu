@@ -39,7 +39,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Label revenueLabel;
     private Label expensesLabel;
     private Label netProfitLabel;
-    private TextArea eventLog;
+    //private TextArea eventLog;
 
     private Button startButton;
     private Button slowDownButton;
@@ -51,7 +51,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void init() {
         Trace.setTraceLevel(Level.INFO);
         controller = new Controller(this);
-        redirectConsoleOutput();
+        //redirectConsoleOutput();
     }
 
     @Override
@@ -76,7 +76,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
                 try {
                 controller.startSimu();
                 startButton.setDisable(true);
-                addEventToLog("Simulation started.");
+                //addEventToLog("Simulation started.");
                 } catch (Exception e) {
                     errorLabel.setText(e.getMessage());
                 }
@@ -86,14 +86,14 @@ public class SimulatorGUI extends Application implements ISimuUI {
             slowDownButton.setText("Slow Down");
             slowDownButton.setOnAction(e -> {
                 controller.slowDown();
-                addEventToLog("Simulation slowed down.");
+                //addEventToLog("Simulation slowed down.");
             });
 
             addSpeedButton = new Button();
             addSpeedButton.setText("Add Speed");
             addSpeedButton.setOnAction(e -> {
                 controller.addSpeed();
-                addEventToLog("Simulation speed increased.");
+                //addEventToLog("Simulation speed increased.");
             });
 
             timeLabel = new Label("Simulation Time (in days):");
@@ -140,12 +140,14 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             netProfitLabel = new Label("Net Profit: 0.00€");
 
+            /*
             // event Log area with scroll
             eventLog = new TextArea();
             eventLog.setEditable(false);
             eventLog.setWrapText(true);
             eventLog.setPrefHeight(200);
             eventLog.setScrollTop(Double.MAX_VALUE);
+             */
 
             HBox hBox = new HBox();
             hBox.setPadding(new Insets(15, 12, 15, 12));
@@ -178,12 +180,14 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             screen = new Visualization(400, 200);
 
+            /*
             // adding event log to layout
             VBox logBox = new VBox(eventLog);
             logBox.setPrefWidth(400);
             logBox.setPadding(new Insets(10, 10, 10, 10));
+             */
 
-            hBox.getChildren().addAll(grid, (Canvas) screen, logBox);
+            hBox.getChildren().addAll(grid, (Canvas) screen); // logbox removed
 
             Scene scene = new Scene(hBox);
 
@@ -201,6 +205,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
         }
     }
 
+    /*
     // system.out prints to the event log
     private void redirectConsoleOutput() {
         OutputStream out = new OutputStream() {
@@ -212,6 +217,9 @@ public class SimulatorGUI extends Application implements ISimuUI {
         System.setOut(new PrintStream(out, true));
     }
 
+     */
+
+    /*
     // method to add events to the event log
     private void addEventToLog(String message) {
         Platform.runLater(() -> {
@@ -219,6 +227,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
             eventLog.setScrollTop(Double.MAX_VALUE); // keep scroll at the bottom when new text is added
         });
     }
+     */
 
     // controller methods to update the View
     @Override
@@ -251,7 +260,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
         DecimalFormat formatter = new DecimalFormat("#0.00");
         this.result.setText(formatter.format(time));
         disableSpeedButtons();
-        addEventToLog("Simulation ended.");
+        //addEventToLog("Simulation ended.");
     }
 
     public void disableSpeedButtons() {
@@ -268,18 +277,18 @@ public class SimulatorGUI extends Application implements ISimuUI {
     @Override
     public void updateRevenue(double revenue) {
         revenueLabel.setText("Revenue: $" + String.format("%.2f", revenue));
-        addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
+        //addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
     }
 
     @Override
     public void updateExpenses(double expenses) {
         expensesLabel.setText("Expenses: $" + String.format("%.2f", expenses));
-        addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
+        //addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
     }
 
     @Override
     public void updateNetProfit(double netProfit) {
         netProfitLabel.setText("Net Profit: $" + String.format("%.2f", netProfit));
-        addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
+        //addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
     }
 }
