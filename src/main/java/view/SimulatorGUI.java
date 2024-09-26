@@ -9,6 +9,7 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
@@ -30,11 +31,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private IControllerForView controller;
 
     // Käyttöliittymäkomponentit:
-    private TextField time;
-    private TextField delay;
-    private TextField tableAmount;
-    private TextField waiterAmount;
-    private TextField chefAmount;
     private Label result;
     private Label timeLabel;
     private Label delayLabel;
@@ -48,10 +44,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Label netProfitLabel;
     //private TextArea eventLog;
 
-    private Button startButton;
-    private Button slowDownButton;
-    private Button addSpeedButton;
-
     private IVisualization screen;
 
     @Override
@@ -60,6 +52,42 @@ public class SimulatorGUI extends Application implements ISimuUI {
         controller = new Controller(this);
         //redirectConsoleOutput();
     }
+
+    @FXML
+    public Button startButton;
+
+    @FXML
+    public Button addSpeedButton;
+
+    @FXML
+    public Button slowDownButton;
+
+    @FXML
+    private TextField delay;
+
+    @FXML
+    private TextField time;
+
+    @FXML
+    private TextField tableAmount;
+
+    @FXML
+    private TextField waiterAmount;
+
+    @FXML
+    private TextField chefAmount;
+
+    @FXML
+    private TextField result;
+
+    @FXML
+    private TextField revenueAmount;
+
+    @FXML
+    private TextField expensesAmount;
+
+    @FXML
+    private TextField netProfitAmount;
 
     @Override
     public void start(Stage primaryStage) {
@@ -72,7 +100,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             primaryStage.setTitle("Simulator");
 
-            startButton = new Button();
             startButton.setText("Start Simulation");
 
             // button event handler
@@ -87,72 +114,20 @@ public class SimulatorGUI extends Application implements ISimuUI {
                 }
             });
 
-            slowDownButton = new Button();
-            slowDownButton.setText("Slow Down");
             slowDownButton.setOnAction(e -> {
                 controller.slowDown();
                 //addEventToLog("Simulation slowed down.");
             });
 
-            addSpeedButton = new Button();
-            addSpeedButton.setText("Add Speed");
             addSpeedButton.setOnAction(e -> {
                 controller.addSpeed();
                 //addEventToLog("Simulation speed increased.");
             });
 
-            timeLabel = new Label("Simulation Time (in days):");
-            time = new TextField();
-            time.setPromptText("Give Time");
-            time.setPrefWidth(150);
-
-            delayLabel = new Label("Delay:");
-            delay = new TextField();
-            delay.setPromptText("Give Delay");
-            delay.setPrefWidth(150);
-
-            // inputs for table, waiter and chef numbers
-
-            tableLabel = new Label("Tables:");
-            tableAmount = new TextField();
-            tableAmount.setPromptText("Table Amount");
-            tableAmount.setPrefWidth(150);
-
-            waiterLabel = new Label("Waiters:");
-            waiterAmount = new TextField();
-            waiterAmount.setPromptText("Waiter Amount");
-            waiterAmount.setPrefWidth(150);
-
-            chefLabel = new Label("Chefs:");
-            chefAmount = new TextField();
-            chefAmount.setPromptText("Chef Amount");
-            chefAmount.setPrefWidth(150);
-
             // label to display errors
             errorLabel = new Label();
             errorLabel.getStyleClass().add("error");
 
-            // result label to display total time
-
-            resultLabel = new Label("Total Time:");
-            result = new Label();
-            result.setPrefWidth(150);
-
-            // labels to display financial information
-            revenueLabel = new Label("Revenue: 0.00€");
-
-            expensesLabel = new Label("Expenses: 0.00€");
-
-            netProfitLabel = new Label("Net Profit: 0.00€");
-
-            /*
-            // event Log area with scroll
-            eventLog = new TextArea();
-            eventLog.setEditable(false);
-            eventLog.setWrapText(true);
-            eventLog.setPrefHeight(200);
-            eventLog.setScrollTop(Double.MAX_VALUE);
-             */
 
             HBox hBox = new HBox();
             hBox.setPadding(new Insets(15, 12, 15, 12)); // marginaalit ylÃ¤, oikea, ala, vasen
@@ -282,19 +257,19 @@ public class SimulatorGUI extends Application implements ISimuUI {
     // methods to update the financial display
     @Override
     public void updateRevenue(double revenue) {
-        revenueLabel.setText("Revenue: $" + String.format("%.2f", revenue));
+        revenueAmount.setText(String.format("%.2f", revenue));
         //addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
     }
 
     @Override
     public void updateExpenses(double expenses) {
-        expensesLabel.setText("Expenses: $" + String.format("%.2f", expenses));
+        expensesAmount.setText(String.format("%.2f", expenses));
         //addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
     }
 
     @Override
     public void updateNetProfit(double netProfit) {
-        netProfitLabel.setText("Net Profit: $" + String.format("%.2f", netProfit));
+        netProfitAmount.setText(String.format("%.2f", netProfit));
         //addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
     }
 }
