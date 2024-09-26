@@ -15,12 +15,15 @@ public class PizzaServicePoint extends ServicePoint{
     private static final ArrayList<Waiter> waiterList = Waiter.getWaiterList();
     private Waiter waiter;
     private boolean occupied = false;
+    private static int i = 0;
+    private final int id;
 
     public PizzaServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
         super(generator, eventList, type);
         this.generator = generator;
         this.eventList = eventList;
         this.typeToBeScheduled = type;
+        id = i++;
     }
 
     @Override
@@ -35,12 +38,16 @@ public class PizzaServicePoint extends ServicePoint{
     }
 
     @Override
-    public void startService(){  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
-        assert queue.peek() != null;
+    public int getId() {
+        return id;
+    }
 
+    @Override
+    public void startService(int i, int j){  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+        assert queue.peek() != null;
         occupied = true;
         double servicetime = generator.sample();
-        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime));
+        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
     }
 
     @Override

@@ -16,6 +16,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 		this.finance = new Finance();
 	}
 
+	
+	// Moottorin ohjausta:
+		
 	@Override
 	public void startSimu() {
 		engine = new MyEngine(this);
@@ -31,15 +34,15 @@ public class Controller implements IControllerForModel, IControllerForView {
 		ui.getVisu().emptyScreen();
 		((Thread) engine).start();
 	}
-
+	
 	@Override
-	public void slowDown() {
-		engine.setDelay((long) (engine.getDelay() * 1.10));
+	public void slowDown() { // hidastetaan moottorisäiettä
+		engine.setDelay((long)(engine.getDelay()*1.10));
 	}
 
 	@Override
-	public void addSpeed() {
-		engine.setDelay((long) (engine.getDelay() * 0.9));
+	public void addSpeed() { // nopeutetaan moottorisäiettä
+		engine.setDelay((long)(engine.getDelay()*0.9));
 	}
 
 	public void handleOrderCompletion(Order order) {
@@ -66,8 +69,12 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> ui.setEndTime(time));
 	}
 
+	
 	@Override
 	public void visualizeCustomer() {
 		Platform.runLater(() -> ui.getVisu().newCustomer());
 	}
+
+
+
 }

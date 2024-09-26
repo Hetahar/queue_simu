@@ -12,7 +12,6 @@ public class Waiter {
         i++;
         id = i;
         isOccupied = false;
-        waiterList.add(this);
     }
 
     public int getId() {
@@ -21,6 +20,10 @@ public class Waiter {
 
     public boolean isOccupied() {
         return isOccupied;
+    }
+
+    public static void addToWaiterList(Waiter waiter) {
+        waiterList.add(waiter);
     }
 
     //asettaa halutun tilan
@@ -34,7 +37,7 @@ public class Waiter {
 
     public static Waiter getAvailableWaiter(ArrayList<Waiter> waiters) { //metodi tarjoilijan hakuun
         for (Waiter waiter : waiters) {
-            if (!waiter.isOccupied) {
+            if (!waiter.isOccupied()) {
                 return waiter;
             }
         }

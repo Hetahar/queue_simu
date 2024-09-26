@@ -1,4 +1,4 @@
-package view;
+import view.SimulatorGUI;
 
 public class Main {
     // JavaFX-sovelluksen (käyttöliittymän) käynnistäminen

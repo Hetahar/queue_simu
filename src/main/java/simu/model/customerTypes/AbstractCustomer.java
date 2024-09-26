@@ -9,6 +9,7 @@ public abstract class AbstractCustomer {
     protected final int id;
     private static int i = 1;
     protected static long sum = 0;
+    private int table = 0;
 
     public AbstractCustomer(){
         id = i++;
@@ -43,4 +44,7 @@ public abstract class AbstractCustomer {
 
     public abstract String getType();
 
+    public int getTable() {
+        return table;
+    }
 }

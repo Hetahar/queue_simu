@@ -7,6 +7,7 @@ import controls.Controller;
 import controls.IControllerForView;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -19,10 +20,16 @@ import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.*;
+
+
 
 public class SimulatorGUI extends Application implements ISimuUI {
+
+    //Kontrollerin esittely (tarvitaan käyttöliittymässä)
     private IControllerForView controller;
 
+    // Käyttöliittymäkomponentit:
     private TextField time;
     private TextField delay;
     private TextField tableAmount;
@@ -56,7 +63,9 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
     @Override
     public void start(Stage primaryStage) {
+        // Käyttöliittymän rakentaminen
         try {
+
             primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
                 @Override
                 public void handle(WindowEvent t) {
@@ -64,6 +73,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
                     System.exit(0);
                 }
             });
+
 
             primaryStage.setTitle("Simulator");
 
@@ -150,8 +160,8 @@ public class SimulatorGUI extends Application implements ISimuUI {
              */
 
             HBox hBox = new HBox();
-            hBox.setPadding(new Insets(15, 12, 15, 12));
-            hBox.setSpacing(10);
+            hBox.setPadding(new Insets(15, 12, 15, 12)); // marginaalit ylÃ¤, oikea, ala, vasen
+            hBox.setSpacing(10);   // noodien välimatka 10 pikseliä
 
             GridPane grid = new GridPane();
             grid.setAlignment(Pos.CENTER);
@@ -199,6 +209,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             primaryStage.setScene(scene);
             primaryStage.show();
+
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -272,6 +283,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public IVisualization getVisu() {
         return screen;
     }
+}
 
     // methods to update the financial display
     @Override
