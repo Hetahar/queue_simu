@@ -12,12 +12,24 @@ public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
-    private final ServicePoint[][] servicePoints;
+    private ServicePoint[][] servicePoints;
     private final Finance finance;
 
-    // Lopulliseen versioon tähän parametrinä pöytien määrä. Pöytien määrä määrittää, kuinka monta joitan tiettyjä service pointteja on.
-    public MyEngine(IControllerForModel controller, int tables, int chefs, int waiters) {
+    public MyEngine(IControllerForModel controller) {
         super(controller);
+        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
+        orderRandomizer = new OrderRandomizer(new RandomGenerator());
+        finance = new Finance();
+    }
+
+    // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
+    @Override
+    public void setupServicePoints() {
+        // gets the amount of tables, waiters and chefs from the super class
+        int tables = getTableAmount();
+        int waiters = getWaiterAmount();
+        int chefs = getChefAmount();
+
         servicePoints = new ServicePoint[tables + 2][];
         ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
         ServicePoint[] takeAwayServicePoints = new ServicePoint[3];
@@ -47,15 +59,14 @@ public class MyEngine extends Engine {
             Waiter.addToWaiterList(waiter);
         }
 
-        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
-        orderRandomizer = new OrderRandomizer(new RandomGenerator());
-        finance = new Finance();
+        // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
 
 	@Override
 	protected void presets() {
-		arrivalProcess.generateNext(); // Ensimmäinen saapuminen järjestelmään
+		setupServicePoints();
+        arrivalProcess.generateNext(); // Ensimmäinen saapuminen järjestelmään
 	}
 
 	@Override
@@ -83,7 +94,7 @@ public class MyEngine extends Engine {
                         currentQueue = servicePoints[i][0].getQueueSize();
                         shortest = i;
                     }
-                } // If no free tables, adds customer to table with shortest queue.
+                } // If no free tables, adds customer to table with the shortest queue.
                 if (currentQueue > shortestQueue) {
                     servicePoints[shortest][0].addToQueue(new Customer(shortest));
                     arrivalProcess.generateNext();

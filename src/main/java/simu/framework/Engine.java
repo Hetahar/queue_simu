@@ -7,6 +7,11 @@ import static java.lang.Thread.sleep;
 public abstract class Engine extends Thread implements IEngine{
 	private double simuTime = 0;
 	private long delay = 0; //UUSI
+	protected int tableAmount = 0;
+	protected int waiterAmount = 0;
+	protected int chefAmount = 0;
+
+	private static final int MINUTES_IN_DAY = 720;
 	
 	private Clock clock;
 	
@@ -21,13 +26,18 @@ public abstract class Engine extends Thread implements IEngine{
 		
 		eventList = new EventList();
 		
-		// Palvelupisteet luodaan simu.model-pakkauksessa Moottorin aliluokassa 
-		
-		
+		// Palvelupisteet luodaan simu.model-pakkauksessa Moottorin aliluokassa
 	}
 
+	@Override
 	public void setSimuTime(double time) {
-		simuTime = time;
+		simuTime = convertTime(time);
+	}
+
+	// Converts the time from days to minutes
+	@Override
+	public double convertTime(double time) {
+		return time * MINUTES_IN_DAY;
 	}
 
 	@Override //UUSI
@@ -39,6 +49,24 @@ public abstract class Engine extends Thread implements IEngine{
 	public long getDelay() {
 		return delay;
 	}
+
+	@Override
+	public void setTableAmount(int amount) { this.tableAmount = amount; }
+
+	@Override
+	public int getTableAmount() { return tableAmount; }
+
+	@Override
+	public void setWaiterAmount(int amount) { this.waiterAmount = amount; }
+
+	@Override
+	public int getWaiterAmount() { return waiterAmount; }
+
+	@Override
+	public void setChefAmount(int amount) { this.chefAmount = amount; }
+
+	@Override
+	public int getChefAmount() { return chefAmount; }
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
@@ -83,9 +111,12 @@ public abstract class Engine extends Thread implements IEngine{
 	}
 
 	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+
 	protected abstract void tryCEvents();	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void presets(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void results(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+
+	protected abstract void setupServicePoints();
 }

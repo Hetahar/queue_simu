@@ -5,12 +5,12 @@ import simu.framework.*;
 import simu.model.*;
 import view.*;
 
-public class Controller implements IControllerForModel, IControllerForView{   // UUSI
-	
+public class Controller implements IControllerForModel, IControllerForView {
+
 	private IEngine engine;
 	private ISimuUI ui;
 	private final Finance finance;
-	
+
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
 		this.finance = new Finance();
@@ -20,13 +20,19 @@ public class Controller implements IControllerForModel, IControllerForView{   //
 	// Moottorin ohjausta:
 		
 	@Override
-	public void startSimu(int tables, int chefs, int waiters) {
-		engine = new MyEngine(this, tables, chefs, waiters); // luodaan uusi moottorisäie jokaista simulointia varten
-		engine.setSimuTime(ui.getTime());
-		engine.setDelay(ui.getDelay());
+	public void startSimu() {
+		engine = new MyEngine(this);
+		try {
+			engine.setSimuTime(ui.getTime());
+			engine.setDelay(ui.getDelay());
+			engine.setTableAmount(ui.getTableAmount());
+			engine.setWaiterAmount(ui.getWaiterAmount());
+			engine.setChefAmount(ui.getChefAmount());
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("Input must be a number");
+		}
 		ui.getVisu().emptyScreen();
-		((Thread)engine).start();
-		//((Thread)moottori).run(); // Ei missään tapauksessa näin. Miksi?		
+		((Thread) engine).start();
 	}
 	
 	@Override
@@ -38,25 +44,35 @@ public class Controller implements IControllerForModel, IControllerForView{   //
 	public void addSpeed() { // nopeutetaan moottorisäiettä
 		engine.setDelay((long)(engine.getDelay()*0.9));
 	}
-	
-	
-	
-	// Simulointitulosten välittämistä käyttöliittymään.
-	// Koska FX-ui:n päivitykset tulevat moottorisäikeestä, ne pitää ohjata JavaFX-säikeeseen:
-		
+
+	public void handleOrderCompletion(Order order) {
+		// calculate revenue and expenses for the order
+		finance.getOrderRev(order);
+		finance.addOrderExp(order);
+
+		// update the UI with the finance data
+		updateFinanceUI();
+	}
+
+	// updates the finance display in the UI
+	@Override
+	public void updateFinanceUI() {
+		Platform.runLater(() -> {
+			ui.updateRevenue(finance.getTotalRevenue());
+			ui.updateExpenses(finance.getTotalExpenses());
+			ui.updateNetProfit(finance.getNetProfit());
+		});
+	}
+
 	@Override
 	public void showEndTime(double time) {
-		Platform.runLater(()->ui.setEndTime(time));
+		Platform.runLater(() -> ui.setEndTime(time));
 	}
 
 	
 	@Override
 	public void visualizeCustomer() {
-		Platform.runLater(new Runnable(){
-			public void run(){
-				ui.getVisu().newCustomer();
-			}
-		});
+		Platform.runLater(() -> ui.getVisu().newCustomer());
 	}
 
 
