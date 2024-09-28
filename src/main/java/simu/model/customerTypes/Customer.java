@@ -6,9 +6,11 @@ import simu.model.customerTypes.AbstractCustomer;
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
 	private final String type;
+	private final int table;
 
-	public Customer(){
+	public Customer(int table){
 		super();
+		this.table = table;
 		type = "Customer";
 		customerAmount++;
 		arrivalTime = Clock.getInstance().getTime();
@@ -49,4 +51,10 @@ public class Customer extends AbstractCustomer {
 	public int getId() {
 		return super.getId();
 	}
+
+	@Override
+	public int getTable() {
+		return table;
+	}
+
 }

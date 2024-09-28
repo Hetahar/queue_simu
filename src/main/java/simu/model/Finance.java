@@ -8,8 +8,8 @@ public class Finance {
     private final double CHEF_WAGE = 12.0;
     private final double PROPERTY_EXP = 55; // daily expense
 
-    private double totalRevenue = 0;
-    private double totalExpenses = 0;
+    private static double totalRevenue = 0;
+    private static double totalExpenses = 0;
 
     // cost of customer order (revenue for restaurant)
     public static final HashMap<PizzaNames, Double> pizzaTypeRev = new HashMap<>() {{
@@ -18,6 +18,7 @@ public class Finance {
         put(PizzaNames.VEGAN, 10.0);
     }};
     public static final HashMap<PizzaSizes, Double> pizzaSizeRev = new HashMap<>() {{
+        put(PizzaSizes.SMALL, 0.7);
         put(PizzaSizes.MEDIUM, 1.0);
         put(PizzaSizes.LARGE, 1.5);
     }};
@@ -34,6 +35,7 @@ public class Finance {
         put(PizzaNames.VEGAN, 4.50);
     }};
     public static final HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>() {{
+        put(PizzaSizes.SMALL, 0.7);
         put(PizzaSizes.MEDIUM, 1.0);
         put(PizzaSizes.LARGE, 1.5);
     }};
@@ -63,7 +65,7 @@ public class Finance {
         return totalExpenses;
     }
 
-    public void getOrderRev(Order order) {
+    public void addOrderRev(Order order) {
         double revenue = pizzaTypeRev.get(order.getPizza().getName()) * pizzaSizeRev.get(order.getPizza().getSize()) + drinkTypeRev.get(order.getDrink());
         addRevenue(revenue);
     }

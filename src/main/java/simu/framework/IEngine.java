@@ -2,7 +2,14 @@ package simu.framework;
 
 public interface IEngine {
 
-    public void setSimuTime(double time);
-    public void setDelay(long time);
-    public long getDelay();
+    void setSimuTime(double time);
+    double convertTime(double time);
+    void setDelay(long time);
+    void setTableAmount(int amount);
+    int getTableAmount();
+    void setWaiterAmount(int amount);
+    int getWaiterAmount();
+    void setChefAmount(int amount);
+    int getChefAmount();
+    long getDelay();
 }

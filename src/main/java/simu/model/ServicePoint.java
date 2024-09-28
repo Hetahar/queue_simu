@@ -21,6 +21,10 @@ public class ServicePoint {
 	private static final ArrayList<Waiter> waiterList = Waiter.getWaiterList();
 	private Waiter waiter;
 	private boolean occupied = false;
+	private static int i = 0;
+	private final int id;
+
+	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
 	// variables to track performance metrics
 	private int arrivalCount = 0; // A, arrived clients count
@@ -34,10 +38,11 @@ public class ServicePoint {
 		this.eventList = eventList;
 		this.generator = generator;
 		this.typeToBeScheduled = type;
+		id = i++;
 	}
 
 	// add a customer to the queue
-	public void addToQueue(AbstractCustomer c) {
+	public void addToQueue(AbstractCustomer c) { // first customer from the queue is in service
 		queue.add(c);
 		arrivalCount++; // Increment arrival count when a customer arrives
 	}
@@ -45,43 +50,59 @@ public class ServicePoint {
 	// remove the customer who was being served
 	public AbstractCustomer pullFromQueue() {
 		occupied = false;
+		releaseWaiter();
 		return queue.poll();
 	}
 
-	// start a new service; the customer is in the queue during service
-	public void startService() {
+	public int getId() {
+		return id;
+	}
+
+    // start a new service; the customer is in the queue during service
+	public void startService(int i, int j) {
 		assert queue.peek() != null;
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
 
 		occupied = true;
-		double serviceTime = generator.sample();
-		busyTime += serviceTime; // add service time to busy time
-		eventList.add(new Event(typeToBeScheduled, Clock.getInstance().getTime() + serviceTime));
+		if (j != 3) { // j is 3 if customer event is eat.
+			assignWaiter();
+		}
+		double servicetime = generator.sample();
+        busyTime += servicetime; // add service time to busy time
+        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 
-	// check if the service point is occupied
-	public boolean isOccupied() {
-		return occupied;
-	}
+    // check if the service point is occupied
+	public boolean isOccupied(){
+        return !isWaiterAvailable() || occupied;
+    }
 
 	// check if there are customers in the queue
 	public boolean isInQueue() {
 		return !queue.isEmpty();
 	}
 
-	// assign a waiter to the service point
-	private boolean assignWaiter() {
-		waiter = Waiter.getAvailableWaiter(waiterList);
-		if (waiter != null) {
-			waiter.setOccupied(true);
-			return true; // waiter found and assigned
-		}
-		return false; // no available waiter
+	public int getQueueSize() {
+		return queue.size();
+	}
+
+	public boolean isWaiterAvailable() {
+        return Waiter.getAvailableWaiter(waiterList) != null;
+    }
+
+    // assign a waiter to the service point
+	private void assignWaiter() {
+			waiter = Waiter.getAvailableWaiter(waiterList);
+			if (waiter != null) {
+				waiter.setOccupied(true);
+				System.out.println("Assigned waiter " + waiter.getId());
+			}
 	}
 
 	// release the waiter when done
 	public void releaseWaiter() {
 		if (waiter != null) {
+			System.out.println("Released waiter: " + waiter.getId());
 			waiter.setOccupied(false);
 			waiter = null;
 		}
@@ -131,7 +152,6 @@ public class ServicePoint {
 
 	// additional methods for handling pizza orders if needed
 	public void addOrderToQueue(Order p) {
-		pizzaqueue.add(p);
 	}
 
 	public Order pullOrderFromQueue() {

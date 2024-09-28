@@ -34,7 +34,7 @@ public class ArrivalProcess {
 		} else {
 			type = EventType.ARR1; // Asiakas saapuu
 		} // ruuhka-aikoina saapumisia luodaan 3 kertaa enemmän.
-		Event e = new Event(type, Clock.getInstance().getTime()+(generator.sample()*rushHour()));
+		Event e = new Event(type, Clock.getInstance().getTime()+(generator.sample()*rushHour()), 0);
 		eventList.add(e);
 	}
 

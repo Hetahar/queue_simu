@@ -9,6 +9,8 @@ public abstract class AbstractCustomer {
     protected final int id;
     private static int i = 1;
     protected static long sum = 0;
+    private int table = 0;
+    private Order order;
 
     public AbstractCustomer(){
         id = i++;
@@ -43,4 +45,15 @@ public abstract class AbstractCustomer {
 
     public abstract String getType();
 
+    public int getTable() {
+        return table;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
 }

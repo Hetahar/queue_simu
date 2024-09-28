@@ -9,35 +9,45 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
 	private ISimuUI ui;
-	private Finance finance;
+	private final Finance finance;
 
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
 		this.finance = new Finance();
 	}
 
+	
+	// Moottorin ohjausta:
+		
 	@Override
 	public void startSimu() {
 		engine = new MyEngine(this);
-		engine.setSimuTime(ui.getTime());
-		engine.setDelay(ui.getDelay());
+		try {
+			engine.setSimuTime(ui.getTime());
+			engine.setDelay(ui.getDelay());
+			engine.setTableAmount(ui.getTableAmount());
+			engine.setWaiterAmount(ui.getWaiterAmount());
+			engine.setChefAmount(ui.getChefAmount());
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("Input must be a number");
+		}
 		ui.getVisu().emptyScreen();
 		((Thread) engine).start();
 	}
-
+	
 	@Override
-	public void slowDown() {
-		engine.setDelay((long) (engine.getDelay() * 1.10));
+	public void slowDown() { // hidastetaan moottorisäiettä
+		engine.setDelay((long)(engine.getDelay()*1.10));
 	}
 
 	@Override
-	public void addSpeed() {
-		engine.setDelay((long) (engine.getDelay() * 0.9));
+	public void addSpeed() { // nopeutetaan moottorisäiettä
+		engine.setDelay((long)(engine.getDelay()*0.9));
 	}
 
 	public void handleOrderCompletion(Order order) {
 		// calculate revenue and expenses for the order
-		finance.getOrderRev(order);
+		finance.addOrderRev(order);
 		finance.addOrderExp(order);
 
 		// update the UI with the finance data
@@ -45,7 +55,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 	}
 
 	// updates the finance display in the UI
-	private void updateFinanceUI() {
+	@Override
+	public void updateFinanceUI() {
 		Platform.runLater(() -> {
 			ui.updateRevenue(finance.getTotalRevenue());
 			ui.updateExpenses(finance.getTotalExpenses());
@@ -58,8 +69,12 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> ui.setEndTime(time));
 	}
 
+	
 	@Override
 	public void visualizeCustomer() {
 		Platform.runLater(() -> ui.getVisu().newCustomer());
 	}
+
+
+
 }
