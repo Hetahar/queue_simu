@@ -123,7 +123,7 @@ public class ServicePoint {
 
 	// update total simulation time
 	public void updateTime(double time) {
-		totalTime = time;
+		totalTime += time;
 	}
 
 	public int getArrivalCount() {
