@@ -112,11 +112,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 		screen = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
 		screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
-
 	}
 
 
-	
 	// Moottorin ohjausta:
 		
 	@Override

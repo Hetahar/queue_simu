@@ -45,6 +45,7 @@ public class SimulatorGUI extends Application {
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
             Parent root = fxmlLoader.load();
+            Trace.setTraceLevel(Level.INFO);
 
             primaryStage.setOnCloseRequest(t -> {
                 Platform.exit();
