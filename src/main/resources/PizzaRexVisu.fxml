@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
    <children>
       <Label layoutX="23.0" layoutY="22.0" text="Pizza Rex">
          <font>
@@ -101,8 +101,8 @@
       </Button>
       <Button fx:id="addSpeedButton" layoutX="33.0" layoutY="545.0" mnemonicParsing="false" text="Add speed" />
       <Button fx:id="slowDownButton" layoutX="108.0" layoutY="545.0" mnemonicParsing="false" text="Slow Down" />
-      <Pane fx:id="customerArrival" layoutX="253.0" layoutY="24.0" prefHeight="100.0" prefWidth="500.0" />
-      <Pane fx:id="pizzaQueue" layoutX="265.0" layoutY="138.0" prefHeight="99.0" prefWidth="488.0" />
+      <Pane fx:id="customerArrival" layoutX="253.0" layoutY="37.0" prefHeight="100.0" prefWidth="500.0" />
+      <Pane fx:id="pizzaQueue" layoutX="253.0" layoutY="144.0" prefHeight="99.0" prefWidth="488.0" />
       <Pane fx:id="results" layoutX="669.0" layoutY="370.0" prefHeight="200.0" prefWidth="200.0">
          <children>
             <VBox fx:id="resultValues" layoutX="34.0" layoutY="60.0" prefHeight="80.0" prefWidth="133.0">
@@ -188,5 +188,6 @@
          </children>
       </HBox>
       <Pane fx:id="pizzaCharger" layoutX="403.0" layoutY="363.0" prefHeight="200.0" prefWidth="200.0" />
+      <Label fx:id="errorLabel" layoutX="19.0" layoutY="410.0" text="Label" />
    </children>
 </AnchorPane>

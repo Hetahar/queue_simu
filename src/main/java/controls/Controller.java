@@ -2,6 +2,7 @@ package controls;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -11,17 +12,24 @@ import simu.framework.*;
 import simu.model.*;
 import view.*;
 
+import java.text.DecimalFormat;
+
 public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
 	private ISimuUI ui;
 	private final Finance finance;
 
-	public Controller(ISimuUI ui) {
+	public Controller() {
 		this.ui = ui;
 		this.finance = new Finance();
 	}
 
+
+	private IVisualization screen;
+	private IVisualization screen2;
+
+	@FXML
 	private Label errorLabel;
 
 	@FXML
@@ -52,16 +60,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private TextField chefAmount;
 
 	@FXML
-	private TextField result;
+	private Label result;
 
 	@FXML
-	private TextField revenueAmount;
+	private Label revenueAmount;
 
 	@FXML
-	private TextField expensesAmount;
+	private Label expensesAmount;
 
 	@FXML
-	private TextField netProfitAmount;
+	private Label netProfitAmount;
 
 	@FXML
 	private Pane customerArrival;
@@ -70,7 +78,43 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private Pane pizzaQueue;
 
 	@FXML
-	private AnchorPane base;
+	private AnchorPane root;
+
+	@FXML
+	private void initialize(){
+		startButton.setOnAction(event -> {
+			errorLabel.setText("");
+			try {
+				startSimu();
+				startButton.setDisable(true);
+				//addEventToLog("Simulation started.");
+			} catch (Exception e) {
+				errorLabel.setText(e.getMessage());
+			}
+		});
+
+		slowDownButton.setOnAction(e -> {
+			slowDown();
+			//addEventToLog("Simulation slowed down.");
+		});
+
+		addSpeedButton.setOnAction(e -> {
+			addSpeed();
+			//addEventToLog("Simulation speed increased.");
+		});
+
+		// label to display errors
+//            errorLabel = new Label();
+//            errorLabel.getStyleClass().add("error");
+
+		double pizzaQueueWidth = pizzaQueue.getPrefWidth();
+		double pizzaQueueHeight = pizzaQueue.getPrefHeight();
+
+		screen = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
+		screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
+
+	}
+
 
 	
 	// Moottorin ohjausta:
@@ -79,15 +123,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void startSimu() {
 		engine = new MyEngine(this);
 		try {
-			engine.setSimuTime(ui.getTime());
-			engine.setDelay(ui.getDelay());
-			engine.setTableAmount(ui.getTableAmount());
-			engine.setWaiterAmount(ui.getWaiterAmount());
-			engine.setChefAmount(ui.getChefAmount());
+			engine.setSimuTime(getTime());
+			engine.setDelay(getDelay());
+			engine.setTableAmount(getTableAmount());
+			engine.setWaiterAmount(getWaiterAmount());
+			engine.setChefAmount(getChefAmount());
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Input must be a number");
 		}
-		ui.getVisu().emptyScreen();
+		getVisu().emptyScreen();
+		((Thread) engine).start();
 		((Thread) engine).start();
 	}
 	
@@ -114,23 +159,74 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void updateFinanceUI() {
 		Platform.runLater(() -> {
-			ui.updateRevenue(finance.getTotalRevenue());
-			ui.updateExpenses(finance.getTotalExpenses());
-			ui.updateNetProfit(finance.getNetProfit());
+			updateRevenue(finance.getTotalRevenue());
+			updateExpenses(finance.getTotalExpenses());
+			updateNetProfit(finance.getNetProfit());
 		});
 	}
 
 	@Override
 	public void showEndTime(double time) {
-		Platform.runLater(() -> ui.setEndTime(time));
+		Platform.runLater(() -> setEndTime(time));
 	}
 
 	
 	@Override
 	public void visualizeCustomer() {
-		Platform.runLater(() -> ui.getVisu().newCustomer());
+		Platform.runLater(() -> getVisu().newCustomer());
 	}
 
 
+	public double getTime() {
+		return Double.parseDouble(simuTime.getText());
+	}
 
+	public long getDelay() {
+		return Long.parseLong(delay.getText());
+	}
+
+
+	public int getTableAmount() {
+		return Integer.parseInt(tableAmount.getText());
+	}
+
+	public int getWaiterAmount() {
+		return Integer.parseInt(waiterAmount.getText());
+	}
+
+	public int getChefAmount() {
+		return Integer.parseInt(chefAmount.getText());
+	}
+
+	public void setEndTime(double time) {
+		DecimalFormat formatter = new DecimalFormat("#0.00");
+		this.result.setText(formatter.format(time));
+		disableSpeedButtons();
+		//addEventToLog("Simulation ended.");
+	}
+
+	public void disableSpeedButtons() {
+		addSpeedButton.setDisable(true);
+		slowDownButton.setDisable(true);
+	}
+
+	public IVisualization getVisu() {
+		return screen;
+	}
+
+	// methods to update the financial display
+	public void updateRevenue(double revenue) {
+		revenueAmount.setText(String.format("%.2f", revenue));
+		//addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
+	}
+
+	public void updateExpenses(double expenses) {
+		expensesAmount.setText(String.format("%.2f", expenses));
+		//addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
+	}
+
+	public void updateNetProfit(double netProfit) {
+		netProfitAmount.setText(String.format("%.2f", netProfit));
+		//addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
+	}
 }

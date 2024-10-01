@@ -27,132 +27,43 @@ import javafx.scene.text.*;
 
 
 
-public class SimulatorGUI extends Application implements ISimuUI {
+public class SimulatorGUI extends Application {
 
     //Kontrollerin esittely (tarvitaan käyttöliittymässä)
     private IControllerForView controller;
 
-    private IVisualization screen;
-    private IVisualization screen2;
 
-    private Label errorLabel;
-
-    @FXML
-    public Button startButton;
-
-    @FXML
-    public Button addSpeedButton;
-
-    @FXML
-    public Button slowDownButton;
-
-    @FXML
-    public TextField simuTime;
-
-    @FXML
-    private TextField delay;
-
-    @FXML
-    private TextField time;
-
-    @FXML
-    private TextField tableAmount;
-
-    @FXML
-    private TextField waiterAmount;
-
-    @FXML
-    private TextField chefAmount;
-
-    @FXML
-    private TextField result;
-
-    @FXML
-    private TextField revenueAmount;
-
-    @FXML
-    private TextField expensesAmount;
-
-    @FXML
-    private TextField netProfitAmount;
-
-    @FXML
-    private Pane customerArrival;
-
-    @FXML
-    private Pane pizzaQueue;
-
-    @FXML
-    private AnchorPane base;
-
-
-    @Override
-    public void init() {
-        Trace.setTraceLevel(Level.INFO);
-        controller = new Controller(this);
-        try {
-            // button event handler
-            startButton.setOnAction(event -> {
-                errorLabel.setText("");
-                try {
-                    controller.startSimu();
-                    startButton.setDisable(true);
-                    //addEventToLog("Simulation started.");
-                } catch (Exception e) {
-                    errorLabel.setText(e.getMessage());
-                }
-            });
-
-            slowDownButton.setOnAction(e -> {
-                controller.slowDown();
-                //addEventToLog("Simulation slowed down.");
-            });
-
-            addSpeedButton.setOnAction(e -> {
-                controller.addSpeed();
-                //addEventToLog("Simulation speed increased.");
-            });
-
-            // label to display errors
-//            errorLabel = new Label();
-//            errorLabel.getStyleClass().add("error");
-
-            double pizzaQueueWidth = pizzaQueue.getPrefWidth();
-            double pizzaQueueHeight = pizzaQueue.getPrefHeight();
-
-            screen = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
-            screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
-
-
-            Scene scene = new Scene(base);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+//    @Override
+//    public void init() {
+//        Trace.setTraceLevel(Level.INFO);
+//        controller = new Controller(this);
+//    }
 
     @Override
     public void start(Stage primaryStage) throws IOException {
         // Käyttöliittymän rakentaminen
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
-        Parent root = fxmlLoader.load();
+        try {
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
+            Parent root = fxmlLoader.load();
 
-        primaryStage.setOnCloseRequest(t -> {
-            Platform.exit();
-            System.exit(0);
-        });
+            primaryStage.setOnCloseRequest(t -> {
+                Platform.exit();
+                System.exit(0);
+            });
 
-        primaryStage.setTitle("Simulator");
-        Scene scene = new Scene(root);
+            primaryStage.setTitle("Simulator");
+            Scene scene = new Scene(root);
+//
+//            Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+//            ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
+//
+//            scene.setCursor(pizzaCursor);
 
-        Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
-        ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
-
-        scene.setCursor(pizzaCursor);
-
-        primaryStage.setScene(scene);
-        primaryStage.show();
-
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     public static void main(String[] args) {
         launch(args);
@@ -181,67 +92,4 @@ public class SimulatorGUI extends Application implements ISimuUI {
         });
     }
      */
-
-    // controller methods to update the View
-    @Override
-    public double getTime() {
-        return Double.parseDouble(simuTime.getText());
-    }
-
-    @Override
-    public long getDelay() {
-        return Long.parseLong(delay.getText());
-    }
-
-    @Override
-    public int getTableAmount() {
-        return Integer.parseInt(tableAmount.getText());
-    }
-
-    @Override
-    public int getWaiterAmount() {
-        return Integer.parseInt(waiterAmount.getText());
-    }
-
-    @Override
-    public int getChefAmount() {
-        return Integer.parseInt(chefAmount.getText());
-    }
-
-    @Override
-    public void setEndTime(double time) {
-        DecimalFormat formatter = new DecimalFormat("#0.00");
-        this.result.setText(formatter.format(time));
-        disableSpeedButtons();
-        //addEventToLog("Simulation ended.");
-    }
-
-    public void disableSpeedButtons() {
-        addSpeedButton.setDisable(true);
-        slowDownButton.setDisable(true);
-    }
-
-    @Override
-    public IVisualization getVisu() {
-        return screen;
-    }
-
-    // methods to update the financial display
-    @Override
-    public void updateRevenue(double revenue) {
-        revenueAmount.setText(String.format("%.2f", revenue));
-        //addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
-    }
-
-    @Override
-    public void updateExpenses(double expenses) {
-        expensesAmount.setText(String.format("%.2f", expenses));
-        //addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
-    }
-
-    @Override
-    public void updateNetProfit(double netProfit) {
-        netProfitAmount.setText(String.format("%.2f", netProfit));
-        //addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
-    }
 }
