@@ -53,6 +53,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Button addSpeedButton;
 
     private IVisualization screen;
+    private boolean simuActive = false;
 
     @Override
     public void init() {
@@ -79,9 +80,13 @@ public class SimulatorGUI extends Application implements ISimuUI {
             startButton.setOnAction(event -> {
                 errorLabel.setText("");
                 try {
-                controller.startSimu();
-                startButton.setDisable(true);
-                //addEventToLog("Simulation started.");
+                    if (!simuActive) {
+                        simuActive = true;
+                        controller.startSimu();
+                        controller.updateFinanceUI();
+                        startButton.setDisable(true);
+                        //addEventToLog("Simulation started.");
+                    }
                 } catch (Exception e) {
                     errorLabel.setText(e.getMessage());
                 }

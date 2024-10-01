@@ -141,6 +141,7 @@ public class MyEngine extends Engine {
                 chefEventId = e.getId();
                 o = servicePoints[0][chefEventId].pullOrderFromQueue();
                 finance.addOrderExp(o);
+                controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
 
                 break;
@@ -170,6 +171,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[tableEventId][4].pullFromQueue();
                 o = c.getOrder();
                 finance.addOrderRev(o);
+                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
@@ -183,6 +185,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[1][2].pullFromQueue();
                 o = c.getOrder();
                 finance.addOrderRev(o);
+                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 break;
