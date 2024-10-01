@@ -10,8 +10,8 @@ import simu.model.customerTypes.TakeAway;
 
 public class MyEngine extends Engine {
 
-    private final ArrivalProcess arrivalProcess;
-    private final OrderRandomizer orderRandomizer;
+    private ArrivalProcess arrivalProcess;
+    private OrderRandomizer orderRandomizer;
     private ServicePoint[][] servicePoints;
     private final Finance finance;
 
@@ -217,4 +217,5 @@ public class MyEngine extends Engine {
 		System.out.println("Results ... are still missing");
         controller.showEndTime(Clock.getInstance().getTime());
 	}
+
 }

@@ -32,4 +32,9 @@ public class Visualization extends Canvas implements IVisualization{
 		//j = (j + 12) % this.getHeight();
 		if (i==0) j+=10;			
 	}
+
+	public void resetCustomerCount() {
+		i = 0;
+		j = 10;
+	}
 }

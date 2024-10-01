@@ -12,4 +12,5 @@ public interface IEngine {
     void setChefAmount(int amount);
     int getChefAmount();
     long getDelay();
+    void resetEngine();
 }

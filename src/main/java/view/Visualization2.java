@@ -34,6 +34,10 @@ public class Visualization2 extends Canvas implements IVisualization{
 		gc.fillText("Customer " + customerCount, 100, 100);
 		
 	}
+
+	public void resetCustomerCount() {
+		customerCount = 0;
+	}
 	
 
 }

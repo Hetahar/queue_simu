@@ -51,6 +51,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Button startButton;
     private Button slowDownButton;
     private Button addSpeedButton;
+    private Button resetButton;
 
     private IVisualization screen;
     private boolean simuActive = false;
@@ -104,6 +105,15 @@ public class SimulatorGUI extends Application implements ISimuUI {
             addSpeedButton.setOnAction(e -> {
                 controller.addSpeed();
                 //addEventToLog("Simulation speed increased.");
+            });
+
+            resetButton = new Button();
+            resetButton.setText("Reset");
+            resetButton.setOnAction(e -> {
+                controller.resetSimu();
+                simuActive = false;
+                startButton.setDisable(false);
+                //addEventToLog("Simulation reset.");
             });
 
             timeLabel = new Label("Simulation Time (in days):");
@@ -184,6 +194,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
             grid.add(errorLabel, 1, 6);
             grid.add(addSpeedButton, 0, 7);
             grid.add(slowDownButton, 1, 7);
+            grid.add(resetButton, 2, 7);
             grid.add(revenueLabel, 0, 8);
             grid.add(expensesLabel, 0, 9);
             grid.add(netProfitLabel, 0, 10);
