@@ -45,6 +45,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     //private TextArea eventLog;
 
     private IVisualization screen;
+    private IVisualization screen2;
 
     @Override
     public void init() {
@@ -89,6 +90,12 @@ public class SimulatorGUI extends Application implements ISimuUI {
     @FXML
     private TextField netProfitAmount;
 
+    @FXML
+    private Pane customerArrival;
+
+    @FXML
+    private Pane pizzaQueue;
+
     @Override
     public void start(Stage primaryStage) {
         // Käyttöliittymän rakentaminen
@@ -129,47 +136,15 @@ public class SimulatorGUI extends Application implements ISimuUI {
             errorLabel.getStyleClass().add("error");
 
 
-            HBox hBox = new HBox();
-            hBox.setPadding(new Insets(15, 12, 15, 12)); // marginaalit ylÃ¤, oikea, ala, vasen
-            hBox.setSpacing(10);   // noodien välimatka 10 pikseliä
 
-            GridPane grid = new GridPane();
-            grid.setAlignment(Pos.CENTER);
-            grid.setVgap(10);
-            grid.setHgap(5);
+            double pizzaQueueWidth = pizzaQueue.getPrefWidth();
+            double pizzaQueueHeight = pizzaQueue.getPrefHeight();
 
-            grid.add(timeLabel, 0, 0);
-            grid.add(time, 1, 0);
-            grid.add(delayLabel, 0, 1);
-            grid.add(delay, 1, 1);
-            grid.add(tableLabel, 0, 2);
-            grid.add(tableAmount, 1, 2);
-            grid.add(waiterLabel, 0, 3);
-            grid.add(waiterAmount, 1, 3);
-            grid.add(chefLabel, 0, 4);
-            grid.add(chefAmount, 1, 4);
-            grid.add(resultLabel, 0, 5);
-            grid.add(result, 1, 5);
-            grid.add(startButton, 0, 6);
-            grid.add(errorLabel, 1, 6);
-            grid.add(addSpeedButton, 0, 7);
-            grid.add(slowDownButton, 1, 7);
-            grid.add(revenueLabel, 0, 8);
-            grid.add(expensesLabel, 0, 9);
-            grid.add(netProfitLabel, 0, 10);
+            screen = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
+            screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
 
-            screen = new Visualization(400, 200);
 
-            /*
-            // adding event log to layout
-            VBox logBox = new VBox(eventLog);
-            logBox.setPrefWidth(400);
-            logBox.setPadding(new Insets(10, 10, 10, 10));
-             */
-
-            hBox.getChildren().addAll(grid, (Canvas) screen); // logbox removed
-
-            Scene scene = new Scene(hBox);
+            Scene scene = new Scene();
 
             Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
             ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
