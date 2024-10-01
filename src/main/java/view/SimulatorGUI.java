@@ -1,5 +1,6 @@
 package view;
 
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.text.DecimalFormat;
@@ -10,6 +11,7 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
@@ -30,29 +32,10 @@ public class SimulatorGUI extends Application implements ISimuUI {
     //Kontrollerin esittely (tarvitaan käyttöliittymässä)
     private IControllerForView controller;
 
-    // Käyttöliittymäkomponentit:
-    private Label result;
-    private Label timeLabel;
-    private Label delayLabel;
-    private Label errorLabel;
-    private Label resultLabel;
-    private Label tableLabel;
-    private Label waiterLabel;
-    private Label chefLabel;
-    private Label revenueLabel;
-    private Label expensesLabel;
-    private Label netProfitLabel;
-    //private TextArea eventLog;
-
     private IVisualization screen;
     private IVisualization screen2;
 
-    @Override
-    public void init() {
-        Trace.setTraceLevel(Level.INFO);
-        controller = new Controller(this);
-        //redirectConsoleOutput();
-    }
+    private Label errorLabel;
 
     @FXML
     public Button startButton;
@@ -62,6 +45,9 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
     @FXML
     public Button slowDownButton;
+
+    @FXML
+    public TextField simuTime;
 
     @FXML
     private TextField delay;
@@ -96,26 +82,22 @@ public class SimulatorGUI extends Application implements ISimuUI {
     @FXML
     private Pane pizzaQueue;
 
+    @FXML
+    private AnchorPane base;
+
+
     @Override
-    public void start(Stage primaryStage) {
-        // Käyttöliittymän rakentaminen
+    public void init() {
+        Trace.setTraceLevel(Level.INFO);
+        controller = new Controller(this);
         try {
-            primaryStage.setOnCloseRequest(t -> {
-                Platform.exit();
-                System.exit(0);
-            });
-
-            primaryStage.setTitle("Simulator");
-
-            startButton.setText("Start Simulation");
-
             // button event handler
             startButton.setOnAction(event -> {
                 errorLabel.setText("");
                 try {
-                controller.startSimu();
-                startButton.setDisable(true);
-                //addEventToLog("Simulation started.");
+                    controller.startSimu();
+                    startButton.setDisable(true);
+                    //addEventToLog("Simulation started.");
                 } catch (Exception e) {
                     errorLabel.setText(e.getMessage());
                 }
@@ -132,10 +114,8 @@ public class SimulatorGUI extends Application implements ISimuUI {
             });
 
             // label to display errors
-            errorLabel = new Label();
-            errorLabel.getStyleClass().add("error");
-
-
+//            errorLabel = new Label();
+//            errorLabel.getStyleClass().add("error");
 
             double pizzaQueueWidth = pizzaQueue.getPrefWidth();
             double pizzaQueueHeight = pizzaQueue.getPrefHeight();
@@ -144,21 +124,38 @@ public class SimulatorGUI extends Application implements ISimuUI {
             screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
 
 
-            Scene scene = new Scene();
-
-            Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
-            ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
-            scene.setCursor(pizzaCursor);
-
-            scene.getStylesheets().add(this.getClass().getResource("/style.css").toExternalForm());
-
-            primaryStage.setScene(scene);
-            primaryStage.show();
-
+            Scene scene = new Scene(base);
 
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void start(Stage primaryStage) throws IOException {
+        // Käyttöliittymän rakentaminen
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
+        Parent root = fxmlLoader.load();
+
+        primaryStage.setOnCloseRequest(t -> {
+            Platform.exit();
+            System.exit(0);
+        });
+
+        primaryStage.setTitle("Simulator");
+        Scene scene = new Scene(root);
+
+        Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+        ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
+
+        scene.setCursor(pizzaCursor);
+
+        primaryStage.setScene(scene);
+        primaryStage.show();
+
+    }
+    public static void main(String[] args) {
+        launch(args);
     }
 
     /*
@@ -188,7 +185,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     // controller methods to update the View
     @Override
     public double getTime() {
-        return Double.parseDouble(time.getText());
+        return Double.parseDouble(simuTime.getText());
     }
 
     @Override

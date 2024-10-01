@@ -1,6 +1,12 @@
 package controls;
 
 import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Pane;
 import simu.framework.*;
 import simu.model.*;
 import view.*;
@@ -15,6 +21,56 @@ public class Controller implements IControllerForModel, IControllerForView {
 		this.ui = ui;
 		this.finance = new Finance();
 	}
+
+	private Label errorLabel;
+
+	@FXML
+	public Button startButton;
+
+	@FXML
+	public Button addSpeedButton;
+
+	@FXML
+	public Button slowDownButton;
+
+	@FXML
+	public TextField simuTime;
+
+	@FXML
+	private TextField delay;
+
+	@FXML
+	private TextField time;
+
+	@FXML
+	private TextField tableAmount;
+
+	@FXML
+	private TextField waiterAmount;
+
+	@FXML
+	private TextField chefAmount;
+
+	@FXML
+	private TextField result;
+
+	@FXML
+	private TextField revenueAmount;
+
+	@FXML
+	private TextField expensesAmount;
+
+	@FXML
+	private TextField netProfitAmount;
+
+	@FXML
+	private Pane customerArrival;
+
+	@FXML
+	private Pane pizzaQueue;
+
+	@FXML
+	private AnchorPane base;
 
 	
 	// Moottorin ohjausta:
