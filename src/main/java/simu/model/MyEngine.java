@@ -69,6 +69,25 @@ public class MyEngine extends Engine {
         arrivalProcess.generateNext(); // Ensimmäinen saapuminen järjestelmään
 	}
 
+    private void setToKitchenQueue(Order o) {
+        int shortestQueue = 0;
+        int currentQueue;
+        int shortest = 0;
+        currentQueue = servicePoints[0][1].getQueueSize();
+        for (int i = 1; i < servicePoints[0].length; i++) {
+            if (servicePoints[0][i].getQueueSize() <= shortestQueue) {
+                servicePoints[0][i].addOrderToQueue(o);
+                break;
+            } else if (servicePoints[0][i].getQueueSize() < currentQueue) {
+                currentQueue = servicePoints[0][i].getQueueSize();
+                shortest = i;
+            }
+        }
+        if (currentQueue > shortestQueue) {
+            servicePoints[0][shortest].addOrderToQueue(o);
+        }
+    }
+
 	@Override
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
 
@@ -119,22 +138,14 @@ public class MyEngine extends Engine {
                 servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
-                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
-                    servicePoints[0][1].addOrderToQueue(o);
-                } else {
-                    servicePoints[0][2].addOrderToQueue(o);
-                }
+                setToKitchenQueue(o);
                 break;
             // Waiter reads takeaway order
             case READ:
                 c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
-                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
-                    servicePoints[0][1].addOrderToQueue(o);
-                } else {
-                    servicePoints[0][2].addOrderToQueue(o);
-                }
+                setToKitchenQueue(o);
                 break;
             // Pizza preparation servicepoints
             case PREP:
