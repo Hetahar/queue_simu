@@ -21,7 +21,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private final Finance finance;
 
 	public Controller() {
-		this.ui = ui;
 		this.finance = new Finance();
 	}
 
@@ -135,7 +134,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Input must be a number");
 		}
-		getVisu().emptyScreen();
 		((Thread) engine).start();
 		((Thread) engine).start();
 	}
