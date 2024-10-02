@@ -13,7 +13,7 @@ public class Visualization3 extends Canvas implements IVisualization{
 
 
     public Visualization3(int w, int h) {
-
+        super(w, h);
         gc = this.getGraphicsContext2D();
         emptyScreen();
     }

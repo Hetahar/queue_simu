@@ -3,6 +3,7 @@ package controls;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -87,6 +88,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	@FXML
 	private void initialize(){
+		screen = new Visualization3(500, 100);
+		screen2 = new Visualization3(500, 100);
+		customerArrival.getChildren().add((Canvas) screen);
+		pizzaQueue.getChildren().add((Canvas) screen2);
+		screen.emptyScreen();
 		startButton.setOnAction(event -> {
 			errorLabel.setText("");
 			try {
@@ -111,12 +117,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		// label to display errors
 //            errorLabel = new Label();
 //            errorLabel.getStyleClass().add("error");
-
-		double pizzaQueueWidth = pizzaQueue.getPrefWidth();
-		double pizzaQueueHeight = pizzaQueue.getPrefHeight();
-
-		screen = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
-		screen2 = new Visualization3((int) pizzaQueueWidth, (int) pizzaQueueHeight);
 	}
 
 
