@@ -15,6 +15,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import simu.framework.Trace;
@@ -32,16 +33,6 @@ public class SimulatorGUI extends Application {
     //Kontrollerin esittely (tarvitaan käyttöliittymässä)
     private IControllerForView controller;
 
-
-//    @Override
-//    public void init() {
-//        Trace.setTraceLevel(Level.INFO);
-//        controller = new Controller(this);
-//    }
-
-    @FXML
-    private Pane customerArrival;
-
     @Override
     public void start(Stage primaryStage) throws IOException {
         // Käyttöliittymän rakentaminen
@@ -57,10 +48,9 @@ public class SimulatorGUI extends Application {
 
             primaryStage.setTitle("Simulator");
             Scene scene = new Scene(root);
-//
+
             Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
             ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
-
             scene.setCursor(pizzaCursor);
 
             primaryStage.setScene(scene);

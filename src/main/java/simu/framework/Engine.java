@@ -70,6 +70,9 @@ public abstract class Engine extends Thread implements IEngine{
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
+		double quarterSimuTime = simuTime / 4;
+		double halfSimuTime = simuTime / 2;
+		double threeQuarterSimuTime = simuTime / 4 * 3;
 		while (simulating()){
 			delay();
 
@@ -82,10 +85,21 @@ public abstract class Engine extends Thread implements IEngine{
 			Trace.out(Trace.Level.INFO, "\nC-phase:" );
 			tryCEvents();
 
+			//pizza charger update
+			if (clock.getTime() >= quarterSimuTime && clock.getTime() < quarterSimuTime + getDelay()) {
+				controller.updatePizzaCharger(1);
+			}
 
+			if (clock.getTime() >= halfSimuTime && clock.getTime() < halfSimuTime + getDelay()) {
+				controller.updatePizzaCharger(2);
+			}
 
+			if (clock.getTime() >= threeQuarterSimuTime && clock.getTime() < threeQuarterSimuTime + getDelay()) {
+				controller.updatePizzaCharger(3);
+			}
 		}
 		results();
+		controller.updatePizzaCharger(4);
 		
 	}
 	

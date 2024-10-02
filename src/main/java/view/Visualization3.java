@@ -2,15 +2,19 @@ package view;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
+import java.util.ArrayList;
+import java.util.List;
 
-public class Visualization3 extends Canvas implements IVisualization{
+public class Visualization3 extends Canvas implements IVisualization {
 
     private final GraphicsContext gc;
-
-    double i = 0;
-    double j = 10;
-
+    private double i = 0;
+    private double j = 10;
+    private final double imageWidth = 10;
+    private final double imageHeight = 15;
+    private final List<CustomerImage> customers = new ArrayList<>();
 
     public Visualization3(int w, int h) {
         super(w, h);
@@ -18,18 +22,54 @@ public class Visualization3 extends Canvas implements IVisualization{
         emptyScreen();
     }
 
-
     public void emptyScreen() {
-        gc.setFill(Color.YELLOW);
+        gc.setFill(Color.web("#73A580"));
         gc.fillRect(0, 0, this.getWidth(), this.getHeight());
     }
 
-    public void newCustomer() {
-        gc.setFill(Color.RED);
-        gc.fillOval(i,j,10,10);
+    public void newCustomerImage() {
+        //if the pane is full (the next row would go out of bounds), clear the first row and shift others up
+        if (j >= this.getHeight() - imageHeight) {
+            shiftCustomersUp();
+            j -= imageHeight;  //adjust vertical position to stay at the last row
+        }
 
-        i = (i + 10) % this.getWidth();
-        //j = (j + 12) % this.getHeight();
-        if (i==0) j+=10;
+        Image image = new Image("file:src/main/resources/unisex.png");
+        gc.drawImage(image, i, j, imageWidth, imageHeight);
+
+        customers.add(new CustomerImage(i, j, image));
+
+        i += imageWidth;
+        if (i >= (this.getWidth() - imageWidth)) {
+            i = 0;
+            j += imageHeight;  //move to the next row when reaching the end of the row
+        }
+    }
+
+    private void shiftCustomersUp() {
+        emptyScreen();
+
+        //remove all customer images that are on the first row
+        customers.removeIf(customer -> customer.y == 10);
+
+        //shift remaining customer images up by one row height
+        for (CustomerImage customer : customers) {
+            customer.y -= imageHeight;
+            // Redraw the shifted customer image
+            gc.drawImage(customer.image, customer.x, customer.y, imageWidth, imageHeight);
+        }
+    }
+
+    //helper class to track the positions of customer images
+    private static class CustomerImage {
+        double x, y;
+        Image image;
+
+        CustomerImage(double x, double y, Image image) {
+            this.x = x;
+            this.y = y;
+            this.image = image;
+        }
     }
 }
+

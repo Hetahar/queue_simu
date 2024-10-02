@@ -2,11 +2,12 @@ package controls;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
 import simu.framework.*;
@@ -18,17 +19,18 @@ import java.text.DecimalFormat;
 public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
-	private ISimuUI ui;
 	private final Finance finance;
 
 	public Controller() {
 		this.finance = new Finance();
 	}
 
-
+	//visualization mid operation
 	private IVisualization screen;
 	private IVisualization screen2;
+	private ImageView pizzaImageView;
 
+	//fxml elements
 	@FXML
 	private Label errorLabel;
 
@@ -48,9 +50,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private TextField delay;
 
 	@FXML
-	private TextField time;
-
-	@FXML
 	private TextField tableAmount;
 
 	@FXML
@@ -58,9 +57,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	@FXML
 	private TextField chefAmount;
-
-	@FXML
-	private Label result;
 
 	@FXML
 	private Label revenueAmount;
@@ -78,21 +74,24 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private Pane pizzaQueue;
 
 	@FXML
-	private AnchorPane root;
-
-	@FXML
 	private Label resultLabel;
 
 	@FXML
 	private Label readyCustomersLabel;
 
 	@FXML
-	private void initialize(){
+	private Pane pizzaCharger;
+
+	@FXML
+	private void initialize() {
 		screen = new Visualization3(500, 100);
 		screen2 = new Visualization3(500, 100);
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 		screen.emptyScreen();
+		pizzaImageView = new ImageView();
+		pizzaCharger.getChildren().add(pizzaImageView);
+
 		startButton.setOnAction(event -> {
 			errorLabel.setText("");
 			try {
@@ -121,7 +120,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 
 	// Moottorin ohjausta:
-		
+
 	@Override
 	public void startSimu() {
 		engine = new MyEngine(this);
@@ -137,15 +136,15 @@ public class Controller implements IControllerForModel, IControllerForView {
 		((Thread) engine).start();
 		((Thread) engine).start();
 	}
-	
+
 	@Override
 	public void slowDown() { // hidastetaan moottorisäiettä
-		engine.setDelay((long)(engine.getDelay()*1.10));
+		engine.setDelay((long) (engine.getDelay() * 1.10));
 	}
 
 	@Override
 	public void addSpeed() { // nopeutetaan moottorisäiettä
-		engine.setDelay((long)(engine.getDelay()*0.9));
+		engine.setDelay((long) (engine.getDelay() * 0.9));
 	}
 
 	public void handleOrderCompletion(Order order) {
@@ -173,14 +172,41 @@ public class Controller implements IControllerForModel, IControllerForView {
 	}
 
 	@Override
+	public void updatePizzaCharger(int quarter) {
+		//load and display the appropriate pizza image based on how long the simu has been running
+		String imagePath = "";
+		switch (quarter) {
+			case 1:
+				imagePath = "/QuarterPizza.png";
+				break;
+			case 2:
+				imagePath = "/HalfPizza.png";
+				break;
+			case 3:
+				imagePath = "/ThreeQuarters.png";
+				break;
+			case 4:
+				imagePath = "/FullPizza.png";
+				break;
+		}
+
+		//set the new image for the pizza charger
+		int imageWidth = 100;
+		int imageHeight = 100;
+
+		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
+		pizzaImageView.setImage(pizzaImage);
+	}
+
+	@Override
 	public void showEndTime(double time) {
 		Platform.runLater(() -> setEndTime(time));
 	}
 
-	
+
 	@Override
 	public void visualizeCustomer() {
-		Platform.runLater(() -> getVisu().newCustomer());
+		Platform.runLater(() -> getVisu().newCustomerImage());
 	}
 
 

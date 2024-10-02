@@ -8,4 +8,5 @@ public interface IControllerForModel {
     public void visualizeCustomer();
     public void updateFinanceUI();
     public void showReadyCustomers(int counter);
+    public void updatePizzaCharger(int quarter);
 }
