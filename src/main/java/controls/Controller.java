@@ -81,6 +81,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private AnchorPane root;
 
 	@FXML
+	private Label resultLabel;
+
+	@FXML
 	private void initialize(){
 		startButton.setOnAction(event -> {
 			errorLabel.setText("");
@@ -198,7 +201,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	public void setEndTime(double time) {
 		DecimalFormat formatter = new DecimalFormat("#0.00");
-		this.result.setText(formatter.format(time));
+		this.resultLabel.setText("Total time: " + formatter.format(time));
 		disableSpeedButtons();
 		//addEventToLog("Simulation ended.");
 	}

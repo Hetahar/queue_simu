@@ -167,7 +167,7 @@
       </VBox>
       <HBox layoutX="259.0" layoutY="243.0" prefHeight="40.0" prefWidth="500.0">
          <children>
-            <Label fx:id="resultLabel" text="Total Time: ">
+            <Label fx:id="resultLabel" prefHeight="27.0" prefWidth="250.0" text="Total Time: ">
                <font>
                   <Font size="18.0" />
                </font>
@@ -177,12 +177,12 @@
                   <Font size="18.0" />
                </font>
             </Label>
-            <Label text="Ready Customers: 0">
+            <Label fx:id="readyCustomersLabel" prefWidth="250.0" text="Ready Customers: 0">
                <font>
                   <Font size="18.0" />
                </font>
                <HBox.margin>
-                  <Insets left="230.0" />
+                  <Insets />
                </HBox.margin>
             </Label>
          </children>

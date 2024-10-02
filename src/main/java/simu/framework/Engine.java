@@ -1,7 +1,7 @@
 package simu.framework;
 
 import controls.IControllerForModel;
-
+import controls.Controller;
 import static java.lang.Thread.sleep;
 
 public abstract class Engine extends Thread implements IEngine{
@@ -81,6 +81,9 @@ public abstract class Engine extends Thread implements IEngine{
 			
 			Trace.out(Trace.Level.INFO, "\nC-phase:" );
 			tryCEvents();
+
+
+
 		}
 		results();
 		
@@ -119,4 +122,6 @@ public abstract class Engine extends Thread implements IEngine{
 	protected abstract void results(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void setupServicePoints();
+
+
 }
