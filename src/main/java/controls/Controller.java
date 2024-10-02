@@ -20,9 +20,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private ISimuUI ui;
 	private final Finance finance;
 
-	public Controller(ISimuUI ui) {
+	public Controller() {
 		this.finance = new Finance();
-		this.ui = ui;
 	}
 
 
@@ -135,7 +134,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Input must be a number");
 		}
-		ui.getVisu().emptyScreen();
 		((Thread) engine).start();
 		((Thread) engine).start();
 	}
@@ -182,7 +180,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	
 	@Override
 	public void visualizeCustomer() {
-		Platform.runLater(() -> ui.getVisu().newCustomer());
+		Platform.runLater(() -> getVisu().newCustomer());
 	}
 
 
