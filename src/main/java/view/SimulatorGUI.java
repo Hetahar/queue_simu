@@ -42,9 +42,12 @@ public class SimulatorGUI extends Application {
     @FXML
     private Pane customerArrival;
 
+    private IVisualization screen;
+
     @Override
     public void start(Stage primaryStage) throws IOException {
         // Käyttöliittymän rakentaminen
+
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
             Parent root = fxmlLoader.load();
@@ -54,6 +57,8 @@ public class SimulatorGUI extends Application {
                 Platform.exit();
                 System.exit(0);
             });
+
+            screen = new Visualization3((int)customerArrival.getWidth(), (int)customerArrival.getHeight());
 
             primaryStage.setTitle("Simulator");
             Scene scene = new Scene(root);
@@ -73,6 +78,9 @@ public class SimulatorGUI extends Application {
         launch(args);
     }
 
+    IVisualization getVisu() {
+        return screen;
+    }
     /*
     // system.out prints to the event log
     private void redirectConsoleOutput() {
