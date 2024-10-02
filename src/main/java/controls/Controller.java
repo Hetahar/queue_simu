@@ -84,6 +84,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private Label resultLabel;
 
 	@FXML
+	private Label readyCustomersLabel;
+
+	@FXML
 	private void initialize(){
 		startButton.setOnAction(event -> {
 			errorLabel.setText("");
@@ -167,6 +170,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 	}
 
 	@Override
+	public void showReadyCustomers(int counter) {
+		Platform.runLater(() -> setReadyCustomers(counter));
+	}
+
+	@Override
 	public void showEndTime(double time) {
 		Platform.runLater(() -> setEndTime(time));
 	}
@@ -204,6 +212,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 		this.resultLabel.setText("Total time: " + formatter.format(time));
 		disableSpeedButtons();
 		//addEventToLog("Simulation ended.");
+	}
+
+	public void setReadyCustomers(int counter) {
+		this.readyCustomersLabel.setText("Ready customers: " + counter);
 	}
 
 	public void disableSpeedButtons() {

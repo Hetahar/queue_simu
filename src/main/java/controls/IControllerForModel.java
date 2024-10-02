@@ -6,4 +6,6 @@ public interface IControllerForModel {
 
     public void showEndTime(double time);
     public void visualizeCustomer();
+    public void updateFinanceUI();
+    public void showReadyCustomers(int counter);
 }
