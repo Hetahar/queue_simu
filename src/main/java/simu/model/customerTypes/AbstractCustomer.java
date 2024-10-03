@@ -1,15 +1,21 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import simu.framework.Clock;
 import simu.model.Order;
 
+@Entity
 public abstract class AbstractCustomer {
     protected double arrivalTime;
     protected double exitTime;
-    protected final int id;
+    @Id
+    protected int id;
     private static int i = 1;
     protected static long sum = 0;
     private int table = 0;
+    @OneToOne
     private Order order;
 
     public AbstractCustomer(){

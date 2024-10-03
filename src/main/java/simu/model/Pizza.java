@@ -1,9 +1,11 @@
 package simu.model;
 
+import jakarta.persistence.Embeddable;
+
+@Embeddable
 public class Pizza {
-    private final PizzaNames name;
-    private final PizzaSizes size;
-    private boolean isEaten;
+    private PizzaNames name;
+    private PizzaSizes size;
     private int price;
 
     public Pizza(PizzaNames name, PizzaSizes size) {
@@ -21,8 +23,10 @@ public class Pizza {
             default: // Margherita
                 price = 10;
         }
-        this.isEaten = false;
         this.price = price * priceMultiplier;
+    }
+
+    public Pizza() {
     }
 
     public PizzaNames getName() {
@@ -33,20 +37,9 @@ public class Pizza {
         return size;
     }
 
-    public boolean isEaten() {
-        return isEaten;
-    }
-
     public int getPrice() {
         return price;
     }
 
-    // Kun pizza on syöty, kutsu tätä
-    public void setEaten() {
-        isEaten = !isEaten;
-    }
 
-    public Pizza getPizza() {
-        return this;
-    }
 }

@@ -1,19 +1,31 @@
 package simu.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import simu.model.customerTypes.AbstractCustomer;
 
-public class Order extends Pizza{
+@Entity
+public class Order {
     private static int counter = 0;
-    private final DrinkNames drinkType;
-    private final int id;
-    private final AbstractCustomer aC;
+    private DrinkNames drinkType;
+    @Id
+    private int id;
+    @OneToOne
+    private AbstractCustomer aC;
+
+    private Pizza pizza;
 
     public Order (PizzaNames pizzaType, PizzaSizes pizzaSize, DrinkNames drinkType, AbstractCustomer c) {
-        super(pizzaType, pizzaSize);
         this.drinkType = drinkType;
+        this.pizza = new Pizza(pizzaType, pizzaSize);
         counter++;
         id = counter;
         this.aC = c;
+    }
+
+    public Order() {
+        super();
     }
 
     public DrinkNames getDrink() {
@@ -29,6 +41,6 @@ public class Order extends Pizza{
     }
 
     public Pizza getPizza() {
-        return super.getPizza();
+        return pizza;
     }
 }
