@@ -16,7 +16,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		this.finance = new Finance();
 	}
 
-	
 	// Moottorin ohjausta:
 		
 	@Override
@@ -91,7 +90,4 @@ public class Controller implements IControllerForModel, IControllerForView {
 			ui.setEndTime(0);
 		});
 	}
-
-
-
 }
