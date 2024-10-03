@@ -95,6 +95,7 @@ public abstract class Engine extends Thread implements IEngine{
 				Trace.out(Trace.Level.INFO, "\nC-phase:" );
 				tryCEvents();
 
+				/*
                 //pizza charger update
                 if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
                     controller.updatePizzaCharger(1);
@@ -109,12 +110,12 @@ public abstract class Engine extends Thread implements IEngine{
                 if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
                     controller.updatePizzaCharger(3);
                     threeQuarterUpdated = true;
-                }
+                } */
 			}
 		}
 		if (running) {
 			results();
-            controller.updatePizzaCharger(4);
+            //controller.updatePizzaCharger(4);
 		}
 	}
 	

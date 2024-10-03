@@ -10,6 +10,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+
 import simu.framework.*;
 import simu.model.*;
 import view.*;
@@ -21,10 +22,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private IEngine engine;
 	private final Finance finance;
 
-	public Controller() {
-		this.finance = new Finance();
-	}
-
 	//visualization mid operation
 	private IVisualization screen;
 	private IVisualization screen2;
@@ -33,97 +30,44 @@ public class Controller implements IControllerForModel, IControllerForView {
 	//fxml elements
 	@FXML
 	private Label errorLabel;
-
 	@FXML
-	public Button startButton;
-
+	public Button startButton, addSpeedButton, slowDownButton;
 	@FXML
-	public Button addSpeedButton;
-
+	public TextField simuTime, delay, tableAmount, waiterAmount, chefAmount;
 	@FXML
-	public Button slowDownButton;
-
+	private Label revenueAmount, expensesAmount, netProfitAmount, resultLabel, readyCustomersLabel;
 	@FXML
-	public TextField simuTime;
+	private Pane customerArrival, pizzaQueue, pizzaCharger;
 
-	@FXML
-	private TextField delay;
-
-	@FXML
-	private TextField tableAmount;
-
-	@FXML
-	private TextField waiterAmount;
-
-	@FXML
-	private TextField chefAmount;
-
-	@FXML
-	private Label revenueAmount;
-
-	@FXML
-	private Label expensesAmount;
-
-	@FXML
-	private Label netProfitAmount;
-
-	@FXML
-	private Pane customerArrival;
-
-	@FXML
-	private Pane pizzaQueue;
-
-	@FXML
-	private Label resultLabel;
-
-	@FXML
-	private Label readyCustomersLabel;
-
-	@FXML
-	private Pane pizzaCharger;
+	// constructor
+	public Controller() {
+		this.finance = new Finance();
+	}
 
 	@FXML
 	private void initialize() {
 		screen = new Visualization3(500, 100); //customerArrival pane size
 		screen2 = new Visualization3(500, 100); //pizzaQueue pane size
+
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 		screen.emptyScreen();
+
 		pizzaImageView = new ImageView();
 		pizzaCharger.getChildren().add(pizzaImageView);
-
-		startButton.setOnAction(event -> {
-			errorLabel.setText("");
-			try {
-				startSimu();
-				startButton.setDisable(true);
-				//addEventToLog("Simulation started.");
-			} catch (Exception e) {
-				errorLabel.setText(e.getMessage());
-			}
-		});
-
-		slowDownButton.setOnAction(e -> {
-			slowDown();
-			//addEventToLog("Simulation slowed down.");
-		});
-
-		addSpeedButton.setOnAction(e -> {
-			addSpeed();
-			//addEventToLog("Simulation speed increased.");
-		});
-
-		// label to display errors
-//            errorLabel = new Label();
-//            errorLabel.getStyleClass().add("error");
 	}
-
-
-	// Moottorin ohjausta:
 
 	@Override
 	public void startSimu() {
 		engine = new MyEngine(this);
+		setEngineParameters();
+		((Thread) engine).start();
+		((Thread) engine).start();
+	}
+
+	// sets the parameters for the engine
+	@Override
+	public void setEngineParameters() {
 		try {
 			engine.setSimuTime(getTime());
 			engine.setDelay(getDelay());
@@ -133,27 +77,46 @@ public class Controller implements IControllerForModel, IControllerForView {
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Input must be a number");
 		}
-		((Thread) engine).start();
-		((Thread) engine).start();
 	}
 
+	// method to handle simulation start when the start button is pressed
+	@FXML
+	@Override
+	public void handleStartSimu() {
+		errorLabel.setText("");
+		try {
+			startSimu();
+			startButton.setDisable(true);
+		} catch (Exception e) {
+			errorLabel.setText(e.getMessage());
+		}
+	}
+
+	// method to slow down the simulation
+	@FXML
 	@Override
 	public void slowDown() { // hidastetaan moottorisäiettä
-		engine.setDelay((long) (engine.getDelay() * 1.10));
+		adjustDelay(1.1);
 	}
 
+	// method to speed up the simulation
+	@FXML
 	@Override
 	public void addSpeed() { // nopeutetaan moottorisäiettä
-		engine.setDelay((long) (engine.getDelay() * 0.9));
+		adjustDelay(0.9);
 	}
 
+	// method to adjust the delay of the engine
+	public void adjustDelay(double factor) {
+		engine.setDelay((long) (engine.getDelay() * factor));
+	}
+
+	// calculate revenue and expenses for the order
+	@Override
 	public void handleOrderCompletion(Order order) {
-		// calculate revenue and expenses for the order
 		finance.addOrderRev(order);
 		finance.addOrderExp(order);
-
-		// update the UI with the finance data
-		updateFinanceUI();
+		updateFinanceUI(); // update the UI with the finance data
 	}
 
 	// updates the finance display in the UI
@@ -171,6 +134,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> setReadyCustomers(counter));
 	}
 
+	/*
 	@Override
 	public void updatePizzaCharger(int quarter) {
 		//load and display the appropriate pizza image based on how long the simu has been running
@@ -196,7 +160,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
 		pizzaImageView.setImage(pizzaImage);
-	}
+	} */
 
 	@Override
 	public void showEndTime(double time) {
@@ -207,7 +171,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void visualizeCustomer() {
 		Platform.runLater(() -> getVisu().newCustomerImage());
 	}
-
 
 	public double getTime() {
 		return Double.parseDouble(simuTime.getText());
@@ -234,7 +197,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		DecimalFormat formatter = new DecimalFormat("#0.00");
 		this.resultLabel.setText("Total time: " + formatter.format(time));
 		disableSpeedButtons();
-		//addEventToLog("Simulation ended.");
 	}
 
 	public void setReadyCustomers(int counter) {
@@ -253,19 +215,17 @@ public class Controller implements IControllerForModel, IControllerForView {
 	// methods to update the financial display
 	public void updateRevenue(double revenue) {
 		revenueAmount.setText(String.format("%.2f", revenue));
-		//addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
 	}
 
 	public void updateExpenses(double expenses) {
 		expensesAmount.setText(String.format("%.2f", expenses));
-		//addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
 	}
 
 	public void updateNetProfit(double netProfit) {
 		netProfitAmount.setText(String.format("%.2f", netProfit));
-		//addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
 	}
 
+	@FXML
     @Override
     public void resetSimu() {
         if (engine != null && engine instanceof Thread) {
@@ -276,9 +236,11 @@ public class Controller implements IControllerForModel, IControllerForView {
         getVisu().resetCustomerCount();
         Platform.runLater(() -> {
             getVisu().emptyScreen();
+			getVisu().resetCustomerCount();
             updateRevenue(0);
             updateExpenses(0);
             updateNetProfit(0);
+			setReadyCustomers(0);
             setEndTime(0);
         });
     }

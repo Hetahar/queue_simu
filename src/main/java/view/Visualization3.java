@@ -22,11 +22,13 @@ public class Visualization3 extends Canvas implements IVisualization {
         emptyScreen();
     }
 
+    @Override
     public void emptyScreen() {
         gc.setFill(Color.web("#73A580"));
         gc.fillRect(0, 0, this.getWidth(), this.getHeight());
     }
 
+    @Override
     public void newCustomerImage() {
         //if the pane is full (the next row would go out of bounds), clear the first row and shift others up
         if (j >= this.getHeight() - imageHeight) {
@@ -46,7 +48,8 @@ public class Visualization3 extends Canvas implements IVisualization {
         }
     }
 
-    private void shiftCustomersUp() {
+    @Override
+    public void shiftCustomersUp() {
         emptyScreen();
 
         //remove all customer images that are on the first row
@@ -58,6 +61,12 @@ public class Visualization3 extends Canvas implements IVisualization {
             //redraw the shifted customer image
             gc.drawImage(customer.image, customer.x, customer.y, imageWidth, imageHeight);
         }
+    }
+
+    @Override
+    public void resetCustomerCount() {
+        i = 0;
+        j = 10;
     }
 
     //helper class to track the positions of customer images
