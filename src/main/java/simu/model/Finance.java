@@ -66,12 +66,12 @@ public class Finance {
     }
 
     public void addOrderRev(Order order) {
-        double revenue = pizzaTypeRev.get(order.getPizza().getName()) * pizzaSizeRev.get(order.getPizza().getSize()) + drinkTypeRev.get(order.getDrink());
+        double revenue = order.getOrderRevenue();
         addRevenue(revenue);
     }
 
     public void addOrderExp(Order order) {
-        double expense = pizzaTypeExp.get(order.getPizza().getName()) * pizzaSizeExp.get(order.getPizza().getSize()) + drinkTypeExp.get(order.getDrink());
+        double expense = order.getOrderExpense();
         addExpense(expense);
     }
 
