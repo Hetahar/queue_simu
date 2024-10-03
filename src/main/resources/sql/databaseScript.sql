@@ -1,0 +1,7 @@
+DROP DATABASE IF EXISTS PSRex;
+CREATE DATABASE PSRex;
+USE PSRex;
+
+GRANT SELECT,INSERT,UPDATE,DELETE ON PSRex.* TO 'pizzauser'@'localhost';
+GRANT CREATE, DROP ON PSRex.* TO 'pizzauser'@'localhost';
+
