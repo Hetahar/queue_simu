@@ -37,4 +37,8 @@ public class Visualization extends Canvas implements IVisualization{
 		i = 0;
 		j = 10;
 	}
+
+    public void newCustomerImage() {
+
+    }
 }

@@ -14,6 +14,7 @@ public class MyEngine extends Engine {
     private OrderRandomizer orderRandomizer;
     private ServicePoint[][] servicePoints;
     private final Finance finance;
+    int customerCounter = 0;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
@@ -184,6 +185,7 @@ public class MyEngine extends Engine {
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
+                customerCounter++;
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
@@ -198,6 +200,7 @@ public class MyEngine extends Engine {
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
+                customerCounter++;
                 break;
         }
     }
@@ -226,6 +229,8 @@ public class MyEngine extends Engine {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
 		System.out.println("Results ... are still missing");
         controller.showEndTime(Clock.getInstance().getTime());
+        controller.updateFinanceUI();
+        controller.showReadyCustomers(customerCounter);
 	}
 
 }

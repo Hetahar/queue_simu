@@ -1,6 +1,7 @@
 package simu.framework;
 
 import controls.IControllerForModel;
+import controls.Controller;
 import simu.model.customerTypes.AbstractCustomer;
 
 import static java.lang.Thread.sleep;
@@ -72,7 +73,16 @@ public abstract class Engine extends Thread implements IEngine{
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
-		running = true;
+        running = true;
+
+		//pizza charger presets
+		double quarterSimuTime = simuTime / 4;
+		double halfSimuTime = simuTime / 2;
+		double threeQuarterSimuTime = 3 * simuTime / 4;
+		boolean quarterUpdated = false;
+		boolean halfUpdated = false;
+		boolean threeQuarterUpdated = false;
+
 		while (simulating() && running){
 			delay();
 			if (eventList != null) {
@@ -84,13 +94,28 @@ public abstract class Engine extends Thread implements IEngine{
 
 				Trace.out(Trace.Level.INFO, "\nC-phase:" );
 				tryCEvents();
+
+                //pizza charger update
+                if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
+                    controller.updatePizzaCharger(1);
+                    quarterUpdated = true;
+                }
+
+                if (!halfUpdated && clock.getTime() >= halfSimuTime) {
+                    controller.updatePizzaCharger(2);
+                    halfUpdated = true;
+                }
+
+                if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
+                    controller.updatePizzaCharger(3);
+                    threeQuarterUpdated = true;
+                }
 			}
 		}
 		if (running) {
 			results();
+            controller.updatePizzaCharger(4);
 		}
-
-
 	}
 	
 	private void executeBEvents(){
