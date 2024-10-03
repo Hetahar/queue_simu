@@ -1,12 +1,13 @@
 package simu.model.customerTypes;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 import simu.framework.Clock;
 import simu.model.Order;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name="customer_type",
+        discriminatorType = DiscriminatorType.INTEGER)
 public abstract class AbstractCustomer {
     protected double arrivalTime;
     protected double exitTime;
@@ -14,13 +15,14 @@ public abstract class AbstractCustomer {
     protected int id;
     private static int i = 1;
     protected static long sum = 0;
-    private int table = 0;
+    @Column(name = "`table`")
+    private int table;
     @OneToOne
     private Order order;
 
     public AbstractCustomer(){
-        id = i++;
         arrivalTime = Clock.getInstance().getTime();
+        id = i++;
     }
 
     public double getExitTime() {
@@ -43,16 +45,16 @@ public abstract class AbstractCustomer {
         return id;
     }
 
-    public static int getI() {
-        return i;
-    }
-
     public abstract void report();
 
     public abstract String getType();
 
     public int getTable() {
         return table;
+    }
+
+    public void setTable(int table) {
+        this.table = table;
     }
 
     public void setOrder(Order order) {
@@ -63,7 +65,7 @@ public abstract class AbstractCustomer {
         return order;
     }
 
-    public static void setI(int num) {
-        i = num;
+    public static void setI(int i) {
+        AbstractCustomer.i = i;
     }
 }

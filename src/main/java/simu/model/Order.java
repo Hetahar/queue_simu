@@ -1,11 +1,10 @@
 package simu.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 import simu.model.customerTypes.AbstractCustomer;
 
 @Entity
+@Table(name = "orders")
 public class Order {
     private static int counter = 0;
     private DrinkNames drinkType;

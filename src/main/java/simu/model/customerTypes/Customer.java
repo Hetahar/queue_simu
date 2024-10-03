@@ -1,22 +1,28 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.*;
 import simu.framework.*;
-import simu.model.customerTypes.AbstractCustomer;
 
+@Entity
+@Table(name = "customers")
+@DiscriminatorValue("1")
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
-	private final String type;
-	private final int table;
+	private String type;
 
 	public Customer(int table){
 		super();
-		this.table = table;
+		setTable(table);
 		type = "Customer";
 		customerAmount++;
 		arrivalTime = Clock.getInstance().getTime();
 		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at "+arrivalTime);
 	}
-    @Override
+
+	public Customer() {
+	}
+
+	@Override
 	public double getExitTime() {
 		return exitTime;
 	}
@@ -50,11 +56,6 @@ public class Customer extends AbstractCustomer {
 
 	public int getId() {
 		return super.getId();
-	}
-
-	@Override
-	public int getTable() {
-		return table;
 	}
 
 }
