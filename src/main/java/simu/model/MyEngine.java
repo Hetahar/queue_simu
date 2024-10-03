@@ -132,7 +132,7 @@ public class MyEngine extends Engine {
                 servicePoints[tableEventId][1].addToQueue(c);
                 break;
             // Waiter takes order from customer
-            case ORDER:
+            case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][1].pullFromQueue();
                 servicePoints[tableEventId][2].addToQueue(c);
@@ -141,7 +141,7 @@ public class MyEngine extends Engine {
                 setToKitchenQueue(o);
                 break;
             // Waiter reads takeaway order
-            case READ:
+            case READ: // Tässäkin luodaan uusi tilaus
                 c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
@@ -154,7 +154,6 @@ public class MyEngine extends Engine {
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
-
                 break;
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
@@ -165,7 +164,7 @@ public class MyEngine extends Engine {
                 }
                 break;
             // Waiter serves pizza to customer
-            case SERVE:
+            case SERVE: // Tässä poistuu order järjestelmästä
                 tableEventId = e.getId();
                 o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
@@ -187,7 +186,7 @@ public class MyEngine extends Engine {
                 c.report();
                 break;
             // Takeaway order packing and readying
-            case PACK:
+            case PACK: // Tässä poistuu order järjestelmästä
                 o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
                 servicePoints[1][2].addToQueue(c);
