@@ -9,8 +9,8 @@ import simu.model.customerTypes.AbstractCustomer;
 public class Order {
     private static int counter = 0;
     private DrinkNames drinkType;
-    @Id
     private int id;
+    @Id
     @OneToOne
     private AbstractCustomer aC;
 
