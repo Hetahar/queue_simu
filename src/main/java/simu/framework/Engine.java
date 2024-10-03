@@ -72,7 +72,12 @@ public abstract class Engine extends Thread implements IEngine{
 		presets(); // luodaan mm. ensimmäinen tapahtuma
 		double quarterSimuTime = simuTime / 4;
 		double halfSimuTime = simuTime / 2;
-		double threeQuarterSimuTime = simuTime / 4 * 3;
+		double threeQuarterSimuTime = 3 * simuTime / 4;
+
+		boolean quarterUpdated = false;
+		boolean halfUpdated = false;
+		boolean threeQuarterUpdated = false;
+
 		while (simulating()){
 			delay();
 
@@ -86,21 +91,23 @@ public abstract class Engine extends Thread implements IEngine{
 			tryCEvents();
 
 			//pizza charger update
-			if (clock.getTime() >= quarterSimuTime && clock.getTime() < quarterSimuTime + getDelay()) {
+			if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
 				controller.updatePizzaCharger(1);
+				quarterUpdated = true;
 			}
 
-			if (clock.getTime() >= halfSimuTime && clock.getTime() < halfSimuTime + getDelay()) {
+			if (!halfUpdated && clock.getTime() >= halfSimuTime) {
 				controller.updatePizzaCharger(2);
+				halfUpdated = true;
 			}
 
-			if (clock.getTime() >= threeQuarterSimuTime && clock.getTime() < threeQuarterSimuTime + getDelay()) {
+			if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
 				controller.updatePizzaCharger(3);
+				threeQuarterUpdated = true;
 			}
 		}
 		results();
 		controller.updatePizzaCharger(4);
-		
 	}
 	
 	private void executeBEvents(){
