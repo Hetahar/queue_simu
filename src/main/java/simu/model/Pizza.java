@@ -6,24 +6,14 @@ import jakarta.persistence.Embeddable;
 public class Pizza {
     private PizzaNames name;
     private PizzaSizes size;
-    private int price;
+    private double price;
+    private double expense;
 
     public Pizza(PizzaNames name, PizzaSizes size) {
         this.name = name;
         this.size = size;
-        int priceMultiplier = 1;
-        if (this.size.equals(PizzaSizes.LARGE)) {
-            priceMultiplier = 2;
-        }
-        switch (name) {
-            case VEGAN:
-                price = 12;
-            case MEATLOVER:
-                price = 13;
-            default: // Margherita
-                price = 10;
-        }
-        this.price = price * priceMultiplier;
+        this.price = Finance.pizzaTypeRev.get(this.name) * Finance.pizzaSizeRev.get(this.size);
+        this.expense = Finance.pizzaTypeExp.get(this.name) * Finance.pizzaSizeExp.get(this.size);
     }
 
     public Pizza() {
@@ -37,9 +27,11 @@ public class Pizza {
         return size;
     }
 
-    public int getPrice() {
+    public double getPrice() {
         return price;
     }
 
-
+    public double getExpense() {
+        return expense;
+    }
 }
