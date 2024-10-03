@@ -84,8 +84,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	@FXML
 	private void initialize() {
-		screen = new Visualization3(500, 100);
-		screen2 = new Visualization3(500, 100);
+		screen = new Visualization3(500, 100); //customerArrival pane size
+		screen2 = new Visualization3(500, 100); //pizzaQueue pane size
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 		screen.emptyScreen();

@@ -55,7 +55,7 @@ public class Visualization3 extends Canvas implements IVisualization {
         //shift remaining customer images up by one row height
         for (CustomerImage customer : customers) {
             customer.y -= imageHeight;
-            // Redraw the shifted customer image
+            //redraw the shifted customer image
             gc.drawImage(customer.image, customer.x, customer.y, imageWidth, imageHeight);
         }
     }

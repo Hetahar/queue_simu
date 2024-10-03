@@ -16,24 +16,20 @@
     -fx-border-color: #B3001B;
 }
 
-/* ComboBox and CheckBox styles */
 .combo-box, .check-box {
     -fx-background-color: white;
     -fx-border-color: #B3001B;
 }
 
-/* Pane background color */
 .pane {
     -fx-background-color: #F3C98B;
 }
 
-/* VBox and HBox for layout */
 .vbox, .hbox {
     -fx-padding: 10px;
     -fx-spacing: 10px;
 }
 
-/* Special font for certain labels */
 .label-large {
     -fx-text-fill: #B3001B;
 }
