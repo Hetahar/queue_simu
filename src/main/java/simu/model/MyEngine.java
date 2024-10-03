@@ -1,6 +1,8 @@
 package simu.model;
 
 import controls.IControllerForModel;
+import dao.ACustomerDao;
+import dao.OrderDao;
 import simu.framework.*;
 import eduni.distributions.Normal;
 import eduni.distributions.RandomGenerator;
@@ -13,6 +15,8 @@ public class MyEngine extends Engine {
     private ArrivalProcess arrivalProcess;
     private OrderRandomizer orderRandomizer;
     private ServicePoint[][] servicePoints;
+    private final ACustomerDao aCustomerDao;
+    private final OrderDao orderDao;
     private final Finance finance;
 
     public MyEngine(IControllerForModel controller) {
@@ -20,6 +24,8 @@ public class MyEngine extends Engine {
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
         orderRandomizer = new OrderRandomizer(new RandomGenerator());
         finance = new Finance();
+        aCustomerDao = new ACustomerDao();
+        orderDao = new OrderDao();
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
@@ -105,7 +111,9 @@ public class MyEngine extends Engine {
                 currentQueue = servicePoints[2][0].getQueueSize();
                 for (int i = 2; i < servicePoints.length; i++) {
                     if (servicePoints[i][0].getQueueSize() <= shortestQueue) {
-                        servicePoints[i][0].addToQueue(new Customer(i));
+                        AbstractCustomer customer = new Customer(i);
+                        servicePoints[i][0].addToQueue(customer);
+                        aCustomerDao.persist(customer);
                         arrivalProcess.generateNext();
                         controller.visualizeCustomer();
                         break;
@@ -115,13 +123,17 @@ public class MyEngine extends Engine {
                     }
                 } // If no free tables, adds customer to table with the shortest queue.
                 if (currentQueue > shortestQueue) {
-                    servicePoints[shortest][0].addToQueue(new Customer(shortest));
+                    AbstractCustomer customer = new Customer(shortest);
+                    servicePoints[shortest][0].addToQueue(customer);
+                    aCustomerDao.persist(customer);
                     arrivalProcess.generateNext();
                     controller.visualizeCustomer();
                 }
                 break;
             case ARR2:
-                servicePoints[1][0].addToQueue(new TakeAway());
+                AbstractCustomer takeAway = new TakeAway();
+                servicePoints[1][0].addToQueue(takeAway);
+                aCustomerDao.persist(takeAway);
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
                 break;
@@ -139,6 +151,8 @@ public class MyEngine extends Engine {
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
                 setToKitchenQueue(o);
+                orderDao.persist(o);
+                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 break;
             // Waiter reads takeaway order
             case READ:
@@ -146,6 +160,8 @@ public class MyEngine extends Engine {
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
                 setToKitchenQueue(o);
+                orderDao.persist(o);
+                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 break;
             // Pizza preparation servicepoints
             case PREP:
@@ -154,7 +170,6 @@ public class MyEngine extends Engine {
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
-
                 break;
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
