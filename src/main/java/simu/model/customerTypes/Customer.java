@@ -5,7 +5,6 @@ import simu.framework.*;
 
 @Entity
 @Table(name = "customers")
-@DiscriminatorValue("1")
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
 	private String type;
