@@ -75,6 +75,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> ui.getVisu().newCustomer());
 	}
 
-
-
+	// method to toggle discount day
+	@Override
+	public void toggleDiscountDay(boolean isDiscountDay) {
+		Pizza.setDiscountDay(isDiscountDay);
+	}
 }

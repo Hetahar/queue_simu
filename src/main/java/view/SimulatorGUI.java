@@ -22,8 +22,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.*;
 
-
-
 public class SimulatorGUI extends Application implements ISimuUI {
 
     //Kontrollerin esittely (tarvitaan käyttöliittymässä)
@@ -46,11 +44,11 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private Label revenueLabel;
     private Label expensesLabel;
     private Label netProfitLabel;
-    //private TextArea eventLog;
 
     private Button startButton;
     private Button slowDownButton;
     private Button addSpeedButton;
+    private CheckBox discountDayCheckBox;
 
     private IVisualization screen;
 
@@ -58,7 +56,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void init() {
         Trace.setTraceLevel(Level.INFO);
         controller = new Controller(this);
-        //redirectConsoleOutput();
     }
 
     @Override
@@ -79,9 +76,9 @@ public class SimulatorGUI extends Application implements ISimuUI {
             startButton.setOnAction(event -> {
                 errorLabel.setText("");
                 try {
-                controller.startSimu();
-                startButton.setDisable(true);
-                //addEventToLog("Simulation started.");
+                    controller.startSimu();
+                    startButton.setDisable(true);
+                    discountDayCheckBox.setDisable(true);
                 } catch (Exception e) {
                     errorLabel.setText(e.getMessage());
                 }
@@ -91,14 +88,17 @@ public class SimulatorGUI extends Application implements ISimuUI {
             slowDownButton.setText("Slow Down");
             slowDownButton.setOnAction(e -> {
                 controller.slowDown();
-                //addEventToLog("Simulation slowed down.");
             });
 
             addSpeedButton = new Button();
             addSpeedButton.setText("Add Speed");
             addSpeedButton.setOnAction(e -> {
                 controller.addSpeed();
-                //addEventToLog("Simulation speed increased.");
+            });
+
+            discountDayCheckBox = new CheckBox("Discount Day");
+            discountDayCheckBox.setOnAction(e -> {
+                controller.toggleDiscountDay(discountDayCheckBox.isSelected());
             });
 
             timeLabel = new Label("Simulation Time (in days):");
@@ -112,7 +112,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
             delay.setPrefWidth(150);
 
             // inputs for table, waiter and chef numbers
-
             tableLabel = new Label("Tables:");
             tableAmount = new TextField();
             tableAmount.setPromptText("Table Amount");
@@ -133,26 +132,14 @@ public class SimulatorGUI extends Application implements ISimuUI {
             errorLabel.getStyleClass().add("error");
 
             // result label to display total time
-
             resultLabel = new Label("Total Time:");
             result = new Label();
             result.setPrefWidth(150);
 
             // labels to display financial information
             revenueLabel = new Label("Revenue: 0.00€");
-
             expensesLabel = new Label("Expenses: 0.00€");
-
             netProfitLabel = new Label("Net Profit: 0.00€");
-
-            /*
-            // event Log area with scroll
-            eventLog = new TextArea();
-            eventLog.setEditable(false);
-            eventLog.setWrapText(true);
-            eventLog.setPrefHeight(200);
-            eventLog.setScrollTop(Double.MAX_VALUE);
-             */
 
             HBox hBox = new HBox();
             hBox.setPadding(new Insets(15, 12, 15, 12)); // marginaalit ylÃ¤, oikea, ala, vasen
@@ -179,18 +166,12 @@ public class SimulatorGUI extends Application implements ISimuUI {
             grid.add(errorLabel, 1, 6);
             grid.add(addSpeedButton, 0, 7);
             grid.add(slowDownButton, 1, 7);
-            grid.add(revenueLabel, 0, 8);
-            grid.add(expensesLabel, 0, 9);
-            grid.add(netProfitLabel, 0, 10);
+            grid.add(discountDayCheckBox, 0, 8);
+            grid.add(revenueLabel, 0, 9);
+            grid.add(expensesLabel, 0, 10);
+            grid.add(netProfitLabel, 0, 11);
 
             screen = new Visualization(400, 200);
-
-            /*
-            // adding event log to layout
-            VBox logBox = new VBox(eventLog);
-            logBox.setPrefWidth(400);
-            logBox.setPadding(new Insets(10, 10, 10, 10));
-             */
 
             hBox.getChildren().addAll(grid, (Canvas) screen); // logbox removed
 
@@ -205,35 +186,10 @@ public class SimulatorGUI extends Application implements ISimuUI {
             primaryStage.setScene(scene);
             primaryStage.show();
 
-
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-
-    /*
-    // system.out prints to the event log
-    private void redirectConsoleOutput() {
-        OutputStream out = new OutputStream() {
-            @Override
-            public void write(int b) {
-                Platform.runLater(() -> eventLog.appendText(String.valueOf((char) b)));
-            }
-        };
-        System.setOut(new PrintStream(out, true));
-    }
-
-     */
-
-    /*
-    // method to add events to the event log
-    private void addEventToLog(String message) {
-        Platform.runLater(() -> {
-            eventLog.appendText(message + "\n");
-            eventLog.setScrollTop(Double.MAX_VALUE); // keep scroll at the bottom when new text is added
-        });
-    }
-     */
 
     // controller methods to update the View
     @Override
@@ -266,7 +222,6 @@ public class SimulatorGUI extends Application implements ISimuUI {
         DecimalFormat formatter = new DecimalFormat("#0.00");
         this.result.setText(formatter.format(time));
         disableSpeedButtons();
-        //addEventToLog("Simulation ended.");
     }
 
     public void disableSpeedButtons() {
@@ -282,18 +237,15 @@ public class SimulatorGUI extends Application implements ISimuUI {
     @Override
     public void updateRevenue(double revenue) {
         revenueLabel.setText("Revenue: $" + String.format("%.2f", revenue));
-        //addEventToLog("Revenue updated: $" + String.format("%.2f", revenue));
     }
 
     @Override
     public void updateExpenses(double expenses) {
         expensesLabel.setText("Expenses: $" + String.format("%.2f", expenses));
-        //addEventToLog("Expenses updated: $" + String.format("%.2f", expenses));
     }
 
     @Override
     public void updateNetProfit(double netProfit) {
         netProfitLabel.setText("Net Profit: $" + String.format("%.2f", netProfit));
-        //addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
     }
 }

@@ -14,7 +14,7 @@ public class ServicePoint {
 	// The waiter list is checked for available waiters in addition to checking if the service point is free.
 
 	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Queue data structure implementation
-	private final LinkedList<Pizza> pizzaqueue = new LinkedList<>();
+	private final LinkedList<Pizza> pizzaQueue = new LinkedList<>();
 	private final ContinuousGenerator generator;
 	private final EventList eventList;
 	private final EventType typeToBeScheduled;
@@ -24,15 +24,14 @@ public class ServicePoint {
 	private static int i = 0;
 	private final int id;
 
-	//JonoStartegia strategia; //optio: asiakkaiden järjestys
+	// queue strategy; // order of the customers in the queue
 
 	// variables to track performance metrics
-	private int arrivalCount = 0; // A, arrived clients count
-	private int completedCount = 0; // C, clients serviced count
-	private double busyTime = 0.0; // B, active time in service point
-	private double totalTime = 0.0; // T, total simulation time
-	private double cumulativeResponseTime = 0.0; // W, cumulative response times of all clients
-	private double lastResponseTime = 0.0; // R𝑖, response time for the latest customer
+	private int arrivalCount = 0; // A, arrived clients count (counted once)
+	private int completedCount = 0; // C, clients serviced count (counted once, might already be accounted for)
+	private double busyTime = 0.0; // B, active time in service point (unique time for each service point)
+	private double cumulativeResponseTime = 0.0; // W, cumulative response times of all clients (counted once)
+	private double lastResponseTime = 0.0; // R𝑖, response time for the latest customer (counted once service end time - service start time)
 
 	public ServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
 		this.eventList = eventList;
@@ -121,11 +120,6 @@ public class ServicePoint {
 		lastResponseTime = responseTime;
 	}
 
-	// update total simulation time
-	public void updateTime(double time) {
-		totalTime += time;
-	}
-
 	public int getArrivalCount() {
 		return arrivalCount;
 	}
@@ -136,10 +130,6 @@ public class ServicePoint {
 
 	public double getBusyTime() {
 		return busyTime;
-	}
-
-	public double getTotalTime() {
-		return totalTime;
 	}
 
 	public double getCumulativeResponseTime() {

@@ -6,40 +6,40 @@ import simu.model.customerTypes.AbstractCustomer;
 public class OrderRandomizer {
     private final RandomGenerator randomGen;
 
-    // Adjustable probability variables
+    // adjustable probability variables
     private double margheritaProbability = 0.6;
     private double meatLoverProbability = 0.3;
-    private double veganProbability = 0.1;
+    // private double veganProbability = 0.1;
 
     private double sodaProbability = 0.5;
     private double waterProbability = 0.3;
-    private double beerProbability = 0.2;
+    // private double beerProbability = 0.2;
 
     private double smallSizeProbability = 0.25;
     private double mediumSizeProbability = 0.55;
-    private double largeSizeProbability = 0.2;
+    // private double largeSizeProbability = 0.2;
 
     public OrderRandomizer(RandomGenerator randomGen) {
         this.randomGen = randomGen;
     }
 
-    // Setters for changing probabilities
-    public void setPizzaProbabilities(double margherita, double meatLover, double vegan) {
+    // setters for changing probabilities
+    public void setPizzaProbabilities(double margherita, double meatLover) {
         this.margheritaProbability = margherita;
         this.meatLoverProbability = meatLover;
-        this.veganProbability = vegan;
+        // this.veganProbability = vegan;
     }
 
-    public void setDrinkProbabilities(double soda, double water, double beer) {
+    public void setDrinkProbabilities(double soda, double water) {
         this.sodaProbability = soda;
         this.waterProbability = water;
-        this.beerProbability = beer;
+        // this.beerProbability = beer;
     }
 
-    public void setSizeProbabilities(double small, double medium, double large) {
+    public void setSizeProbabilities(double small, double medium) {
         this.smallSizeProbability = small;
         this.mediumSizeProbability = medium;
-        this.largeSizeProbability = large;
+        // this.largeSizeProbability = large;
     }
 
     public PizzaNames generateRandomPizza() {
