@@ -163,7 +163,7 @@ public class MyEngine extends Engine {
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
                 if (o.getCustomer().getType().equals("Customer")) {
-                    servicePoints[o.getCustomer().getTable()][2].addOrderToQueue(o);
+                    servicePoints[o.getCustomer().getTable() + 2][2].addOrderToQueue(o);
                 } else {
                     servicePoints[1][1].addOrderToQueue(o);
                 }
