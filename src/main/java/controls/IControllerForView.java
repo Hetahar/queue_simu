@@ -4,9 +4,10 @@ import simu.model.Order;
 
 public interface IControllerForView {
 
-    // Rajapinta, joka tarjotaan  käyttöliittymälle:
-
+    // interface for the ui
+    void handleStartSimu();
     void startSimu();
+    void resetSimu();
     void addSpeed();
     void slowDown();
     void handleOrderCompletion(Order order);

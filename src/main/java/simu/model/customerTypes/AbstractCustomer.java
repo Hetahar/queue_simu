@@ -58,6 +58,10 @@ public abstract class AbstractCustomer {
         return order;
     }
 
+    public static void setI(int num) {
+        i = num;
+    }
+
     public long getResponseTime() {
         return (long) (exitTime - arrivalTime);
     }

@@ -74,4 +74,9 @@ public class Finance {
         double expense = pizzaTypeExp.get(order.getPizza().getName()) * pizzaSizeExp.get(order.getPizza().getSize()) + drinkTypeExp.get(order.getDrink());
         addExpense(expense);
     }
+
+    public void reset() {
+        totalRevenue = 0;
+        totalExpenses = 0;
+    }
 }
