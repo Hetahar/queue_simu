@@ -77,7 +77,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// method to toggle discount day
 	@Override
-	public void toggleDiscountDay(boolean isDiscountDay) {
-		Pizza.setDiscountDay(isDiscountDay);
+	public void toggleDiscountDay() {
+		Pizza.setDiscountDay(!Pizza.isDiscountDay());
 	}
 }

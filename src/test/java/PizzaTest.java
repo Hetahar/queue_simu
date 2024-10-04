@@ -19,7 +19,7 @@ public class PizzaTest {
     public void testPriceWithDiscount() {
         Pizza.setDiscountDay(true);
         Pizza pizza = new Pizza(PizzaNames.MARGHERITA, PizzaSizes.MEDIUM);
-        assertEquals(8, pizza.getPrice()); // price is 10 with a 20% discount
+        assertEquals(8, pizza.getPrice()); // price is 8 with a 20% discount
     }
 
     @Test

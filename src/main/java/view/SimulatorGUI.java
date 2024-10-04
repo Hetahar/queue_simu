@@ -98,7 +98,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             discountDayCheckBox = new CheckBox("Discount Day");
             discountDayCheckBox.setOnAction(e -> {
-                controller.toggleDiscountDay(discountDayCheckBox.isSelected());
+                controller.toggleDiscountDay();
             });
 
             timeLabel = new Label("Simulation Time (in days):");

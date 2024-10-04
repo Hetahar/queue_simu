@@ -12,7 +12,7 @@ public class ArrivalProcess {
 		this.eventList = el;
 	}
 
-	// Pizzeria on auki aamu kymmenestä ilta kymmeneen. Ruuhka-ajat on klo 11-14 ja 18-20. Kellon yksikkö on minuutti.
+	// The pizzeria is open from 10 AM to 10 PM. Rush hours are from 11 AM to 2 PM and from 6 PM to 8 PM. The clock unit is a minute.
 	private double rushHour() {
 		double time = Clock.getInstance().getTime();
         double rushHour;
@@ -29,13 +29,12 @@ public class ArrivalProcess {
 	public void generateNext(){
 		double choice = Math.random() * 100;
         IEventType type;
-        if (choice <= 60*rushHour()) {
-			type = EventType.ARR2; // noutotilaus (noutotilauksia tulee 3 kertaa vähemmän suhteessa asiakkaisiin ruuhka-aikoina).
+        if (choice <= 60 * rushHour()) {
+			type = EventType.ARR2; // Takeaway order (takeaway orders occur 3 times less frequently compared to customers during rush hours).
 		} else {
-			type = EventType.ARR1; // Asiakas saapuu
-		} // ruuhka-aikoina saapumisia luodaan 3 kertaa enemmän.
-		Event e = new Event(type, Clock.getInstance().getTime()+(generator.sample()*rushHour()), 0);
+			type = EventType.ARR1; // Customer arrives
+		} // During rush hour there are 3 times more arrivals.
+		Event e = new Event(type, Clock.getInstance().getTime() + (generator.sample() * rushHour()), 0);
 		eventList.add(e);
 	}
-
 }

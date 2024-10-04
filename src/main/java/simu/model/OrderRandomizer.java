@@ -25,21 +25,30 @@ public class OrderRandomizer {
 
     // setters for changing probabilities
     public void setPizzaProbabilities(double margherita, double meatLover) {
+        if (margherita + meatLover <= 0 || margherita + meatLover >= 1) {
+            throw new IllegalArgumentException("The sum of pizza probabilities must be greater than 0 and less than 1.");
+        }
         this.margheritaProbability = margherita;
         this.meatLoverProbability = meatLover;
-        // this.veganProbability = vegan;
+        // this.veganProbability = 1 - (margherita + meatLover);
     }
 
     public void setDrinkProbabilities(double soda, double water) {
+        if (soda + water <= 0 || soda + water >= 1) {
+            throw new IllegalArgumentException("The sum of drink probabilities must be greater than 0 and less than 1.");
+        }
         this.sodaProbability = soda;
         this.waterProbability = water;
-        // this.beerProbability = beer;
+        // this.beerProbability = 1 - (soda + water);
     }
 
     public void setSizeProbabilities(double small, double medium) {
+        if (small + medium <= 0 || small + medium >= 1) {
+            throw new IllegalArgumentException("The sum of size probabilities must be greater than 0 and less than 1.");
+        }
         this.smallSizeProbability = small;
         this.mediumSizeProbability = medium;
-        // this.largeSizeProbability = large;
+        // this.largeSizeProbability = 1 - (small + medium);
     }
 
     public PizzaNames generateRandomPizza() {

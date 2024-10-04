@@ -30,8 +30,6 @@ public class ServicePoint {
 	private int arrivalCount = 0; // A, arrived clients count (counted once)
 	private int completedCount = 0; // C, clients serviced count (counted once, might already be accounted for)
 	private double busyTime = 0.0; // B, active time in service point (unique time for each service point)
-	private double cumulativeResponseTime = 0.0; // W, cumulative response times of all clients (counted once)
-	private double lastResponseTime = 0.0; // R𝑖, response time for the latest customer (counted once service end time - service start time)
 
 	public ServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
 		this.eventList = eventList;
@@ -67,7 +65,7 @@ public class ServicePoint {
 			assignWaiter();
 		}
 		double servicetime = generator.sample();
-        busyTime += servicetime; // add service time to busy time
+        busyTime += servicetime; // add service time to busy time PITÄÄKÖ HOITAA PIZZASERVICE POINTISSA???
         eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 
@@ -112,12 +110,10 @@ public class ServicePoint {
 		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Should be done before polling the customer
 	}
 
-	// track service completion and response time for metrics calculation
-	public void trackCompletion(double serviceTime, double responseTime) {
+	// track service completion
+	public void trackCompletion(double serviceTime) {
 		completedCount++;
 		busyTime += serviceTime;
-		cumulativeResponseTime += responseTime;
-		lastResponseTime = responseTime;
 	}
 
 	public int getArrivalCount() {
@@ -130,14 +126,6 @@ public class ServicePoint {
 
 	public double getBusyTime() {
 		return busyTime;
-	}
-
-	public double getCumulativeResponseTime() {
-		return cumulativeResponseTime;
-	}
-
-	public double getLastResponseTime() {
-		return lastResponseTime;
 	}
 
 	// additional methods for handling pizza orders if needed

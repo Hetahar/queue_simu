@@ -9,10 +9,10 @@ public class ControllerTest {
     @Test
     public void testToggleDiscountDay() {
         Controller controller = new Controller(null);
-        controller.toggleDiscountDay(true);
+        controller.toggleDiscountDay();
         assertTrue(Pizza.isDiscountDay());
 
-        controller.toggleDiscountDay(false);
+        controller.toggleDiscountDay();
         assertFalse(Pizza.isDiscountDay());
     }
 }

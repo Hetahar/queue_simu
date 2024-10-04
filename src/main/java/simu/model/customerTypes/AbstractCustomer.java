@@ -11,6 +11,7 @@ public abstract class AbstractCustomer {
     protected static long sum = 0;
     private int table = 0;
     private Order order;
+    protected static long lastResponseTime = 0;
 
     public AbstractCustomer(){
         id = i++;
@@ -55,5 +56,17 @@ public abstract class AbstractCustomer {
 
     public Order getOrder() {
         return order;
+    }
+
+    public long getResponseTime() {
+        return (long) (exitTime - arrivalTime);
+    }
+
+    public static long getTotalResponseTime() {
+        return Customer.getTotalResponseTime() + TakeAway.getTotalResponseTime();
+    }
+
+    public static long getLastResponseTime() {
+        return lastResponseTime;
     }
 }

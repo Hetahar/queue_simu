@@ -11,5 +11,5 @@ public interface IControllerForView {
     void slowDown();
     void handleOrderCompletion(Order order);
     void updateFinanceUI();
-    void toggleDiscountDay(boolean selected);
+    void toggleDiscountDay();
 }
