@@ -18,6 +18,7 @@ public class MyEngine extends Engine {
     private final ACustomerDao aCustomerDao;
     private final OrderDao orderDao;
     private final Finance finance;
+    private AbstractCustomer[] tableList;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
@@ -35,6 +36,7 @@ public class MyEngine extends Engine {
         int tables = getTableAmount();
         int waiters = getWaiterAmount();
         int chefs = getChefAmount();
+        tableList = new AbstractCustomer[tables];
 
         servicePoints = new ServicePoint[tables + 2][];
         ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
@@ -99,37 +101,24 @@ public class MyEngine extends Engine {
 
 		AbstractCustomer c;
         Order o;
-        int shortestQueue = 0;
-        int currentQueue;
-        int shortest = 0;
         int tableEventId;
         int chefEventId;
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                // Adds customer to first free table
-                currentQueue = servicePoints[2][0].getQueueSize();
-                for (int i = 2; i < servicePoints.length; i++) {
-                    if (servicePoints[i][0].getQueueSize() <= shortestQueue) {
-                        AbstractCustomer customer = new Customer(i);
-                        servicePoints[i][0].addToQueue(customer);
-                        aCustomerDao.persist(customer);
-                        arrivalProcess.generateNext();
-                        controller.visualizeCustomer();
-                        break;
-                    } else if (servicePoints[i][0].getQueueSize() < currentQueue) {
-                        currentQueue = servicePoints[i][0].getQueueSize();
-                        shortest = i;
+                // Adds customer to first free table. If no free tables, customer gets turned around
+                    for (int i = 0; i < tableList.length; i++) {
+                        if (tableList[i] == null) {
+                            AbstractCustomer customer = new Customer(i);
+                            tableList[i] = customer;
+                            servicePoints[i + 2][0].addToQueue(customer);
+                            aCustomerDao.persist(customer);
+                            controller.visualizeCustomer();
+                            break;
+                        }
                     }
-                } // If no free tables, adds customer to table with the shortest queue.
-                if (currentQueue > shortestQueue) {
-                    AbstractCustomer customer = new Customer(shortest);
-                    servicePoints[shortest][0].addToQueue(customer);
-                    aCustomerDao.persist(customer);
-                    arrivalProcess.generateNext();
-                    controller.visualizeCustomer();
-                }
-                break;
+                    arrivalProcess.generateNext(); // generates next customer regardless of previous outcome
+                    break;
             case ARR2:
                 AbstractCustomer takeAway = new TakeAway();
                 servicePoints[1][0].addToQueue(takeAway);
@@ -200,6 +189,7 @@ public class MyEngine extends Engine {
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
+                tableList[c.getTable()] = null;
                 break;
             // Takeaway order packing and readying
             case PACK:
