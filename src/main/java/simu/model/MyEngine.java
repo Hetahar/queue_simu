@@ -18,7 +18,7 @@ public class MyEngine extends Engine {
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
-        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
+        arrivalProcess = new ArrivalProcess(DistributionType.UNIFORM, eventList);
         orderRandomizer = new OrderRandomizer(new RandomGenerator());
         finance = new Finance();
     }

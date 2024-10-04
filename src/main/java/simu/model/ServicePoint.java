@@ -65,7 +65,7 @@ public class ServicePoint {
 			assignWaiter();
 		}
 		double servicetime = generator.sample();
-        busyTime += servicetime; // add service time to busy time PITÄÄKÖ HOITAA PIZZASERVICE POINTISSA???
+        busyTime += servicetime; // add service time to busy time
         eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 

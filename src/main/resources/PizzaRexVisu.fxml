@@ -20,7 +20,7 @@
             <Font name="Cooper Black" size="24.0" />
          </font>
       </Label>
-      <VBox layoutX="23.0" layoutY="74.0" prefHeight="227.0" prefWidth="170.0">
+      <VBox layoutX="23.0" layoutY="74.0" prefHeight="200.0" prefWidth="170.0">
          <children>
             <SplitPane dividerPositions="0.5178571428571429" prefHeight="37.0" prefWidth="170.0">
               <items>
@@ -94,11 +94,11 @@
             </SplitPane>
          </children>
       </VBox>
-      <Button fx:id="addSpeedButton" layoutX="23.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Add speed" onAction="#addSpeed" />
-      <Button fx:id="slowDownButton" layoutX="108.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Slow Down" onAction="#slowDown" />
+      <Button fx:id="addSpeedButton" layoutX="23.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#addSpeed" prefHeight="26.0" prefWidth="76.0" text="Add speed" />
+      <Button fx:id="slowDownButton" layoutX="108.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#slowDown" prefHeight="26.0" prefWidth="76.0" text="Slow Down" />
       <Pane fx:id="customerArrival" layoutX="253.0" layoutY="37.0" prefHeight="100.0" prefWidth="500.0" />
       <Pane fx:id="pizzaQueue" layoutX="253.0" layoutY="144.0" prefHeight="99.0" prefWidth="488.0" />
-      <Pane fx:id="results" layoutX="669.0" layoutY="370.0" prefHeight="200.0" prefWidth="200.0">
+      <Pane fx:id="results" layoutX="669.0" layoutY="370.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="200.0">
          <children>
             <VBox fx:id="resultValues" layoutX="34.0" layoutY="60.0" prefHeight="80.0" prefWidth="133.0">
                <children>
@@ -136,9 +136,9 @@
             </VBox>
          </children>
       </Pane>
-      <VBox layoutX="23.0" layoutY="330.0" prefHeight="80.0" prefWidth="245.0">
+      <VBox fillWidth="false" layoutX="24.0" layoutY="359.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="60.0" prefWidth="245.0" spacing="5.0">
          <children>
-            <HBox prefHeight="40.0" prefWidth="170.0">
+            <HBox fillHeight="false" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="245.0">
                <children>
                   <Label text="Day's Top Pizza:" />
                   <ComboBox prefHeight="25.0" prefWidth="150.0" promptText="Margherita">
@@ -151,7 +151,7 @@
             <HBox prefHeight="40.0" prefWidth="200.0">
                <children>
                   <Label text="Discount Day:" />
-                  <CheckBox mnemonicParsing="false">
+                  <CheckBox mnemonicParsing="false" onAction="#toggleDiscountDay">
                      <HBox.margin>
                         <Insets left="20.0" />
                      </HBox.margin>
@@ -185,7 +185,7 @@
       <Pane fx:id="pizzaCharger" layoutX="403.0" layoutY="363.0" prefHeight="200.0" prefWidth="200.0" />
       <HBox alignment="CENTER_LEFT" layoutX="23.0" layoutY="450.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="350.0" spacing="10.0">
          <children>
-            <Button fx:id="startButton" onAction="#handleStartSimu" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="40.0" prefWidth="150.0" text="Start simulation">
+            <Button fx:id="startButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleStartSimu" prefHeight="40.0" prefWidth="150.0" text="Start simulation">
                <font>
                   <Font size="18.0" />
                </font>
@@ -193,6 +193,11 @@
             <Label fx:id="errorLabel" />
          </children>
       </HBox>
-      <Button fx:id="resetButton" onAction="#resetSimu" layoutX="195.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Reset" />
+      <Button fx:id="resetButton" layoutX="195.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#resetSimu" prefHeight="26.0" prefWidth="76.0" text="Reset" />
+      <Button fx:id="startButton1" layoutX="25.0" layoutY="281.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleStartSimu" prefHeight="40.0" prefWidth="150.0" text="BLABLABLA">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Button>
    </children>
 </AnchorPane>

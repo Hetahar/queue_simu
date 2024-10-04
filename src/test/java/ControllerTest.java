@@ -8,7 +8,7 @@ public class ControllerTest {
     // test that the discount day can be toggled
     @Test
     public void testToggleDiscountDay() {
-        Controller controller = new Controller(null);
+        Controller controller = new Controller();
         controller.toggleDiscountDay();
         assertTrue(Pizza.isDiscountDay());
 

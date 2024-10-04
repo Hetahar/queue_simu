@@ -248,5 +248,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void toggleDiscountDay() {
 		Pizza.setDiscountDay(!Pizza.isDiscountDay());
+		//errorLabel.setText("Discount day: " + Pizza.isDiscountDay());
 	}
 }
