@@ -5,6 +5,8 @@ import jakarta.persistence.EntityManager;
 import simu.model.Order;
 import simu.model.customerTypes.AbstractCustomer;
 
+import java.util.List;
+
 public class OrderDao {
 
     public void persist(Order order) {
@@ -23,6 +25,11 @@ public class OrderDao {
         EntityManager em = MariaDbJpaConnection.getInstance();
         AbstractCustomer abstractCustomer = em.find(AbstractCustomer.class, id);
         return em.find(Order.class, abstractCustomer);
+    }
+
+    public List<Order> findAll() {
+        EntityManager em = MariaDbJpaConnection.getInstance();
+        return em.createQuery("SELECT a FROM Order a", Order.class).getResultList();
     }
 
     public void update(Order order) {
