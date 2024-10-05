@@ -16,8 +16,7 @@ public class Visualization3 extends Canvas implements IVisualization {
     private final double imageHeight = 15;
     private final List<CustomerImage> customers = new ArrayList<>();
 
-    public Visualization3(int w, int h) {
-        super(w, h);
+    public Visualization3() {
         gc = this.getGraphicsContext2D();
         emptyScreen();
     }
