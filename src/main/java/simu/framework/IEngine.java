@@ -1,5 +1,7 @@
 package simu.framework;
 
+import java.util.HashMap;
+
 public interface IEngine {
 
     void setSimuTime(double time);
@@ -13,4 +15,5 @@ public interface IEngine {
     int getChefAmount();
     long getDelay();
     void resetEngine();
+    void setSpecs(HashMap<String, Double> specs);
 }

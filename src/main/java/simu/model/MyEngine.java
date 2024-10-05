@@ -8,19 +8,34 @@ import simu.model.customerTypes.AbstractCustomer;
 import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
+import java.util.HashMap;
+
 public class MyEngine extends Engine {
 
-    private ArrivalProcess arrivalProcess;
-    private OrderRandomizer orderRandomizer;
-    private ServicePoint[][] servicePoints;
+    private final ArrivalProcess arrivalProcess;
+    private final OrderRandomizer orderRandomizer;
     private final Finance finance;
+    private HashMap<String, Double> specs = null;
+    private ServicePoint[][] servicePoints;
     int customerCounter = 0;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
+        // initializes the randomizer and finance classes either with default values or provided specs
+        if (specs == null) {
+            orderRandomizer = new OrderRandomizer(new RandomGenerator());
+            finance = new Finance();
+        } else {
+            orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
+            finance = new Finance(specs);
+        }
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
-        orderRandomizer = new OrderRandomizer(new RandomGenerator());
-        finance = new Finance();
+    }
+
+    // set specs for the simulation if they are provided
+    @Override
+    public void setSpecs(HashMap<String, Double> specs) {
+        this.specs = specs;
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
@@ -228,9 +243,8 @@ public class MyEngine extends Engine {
 	protected void results() {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
 		System.out.println("Results ... are still missing");
-        controller.showEndTime(Clock.getInstance().getTime());
+        controller.showResults(Clock.getInstance().getTime(), customerCounter);
         controller.updateFinanceUI();
-        controller.showReadyCustomers(customerCounter);
 	}
 
 }
