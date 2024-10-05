@@ -14,7 +14,7 @@ public class SimulatorGUI extends Application {
 
     @Override
     public void start(Stage primaryStage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/PizzaRexVisu.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/pizza_rex_visualization.fxml"));
         Parent root = fxmlLoader.load();
         Trace.setTraceLevel(Level.INFO);
 
