@@ -34,8 +34,9 @@ public class ServicePoint {
 		id = i++;
 	}
 
-	public void addToQueue(AbstractCustomer c){   // Jonon 1. asiakas aina palvelussa
+	public void addToQueue(AbstractCustomer c, double start){   // Jonon 1. asiakas aina palvelussa
 		queue.add(c);
+		c.enterQueue(start);
 	}
 
 	public AbstractCustomer pullFromQueue(){  // Poistetaan palvelussa ollut
@@ -48,8 +49,9 @@ public class ServicePoint {
 		return id;
 	}
 
-	public void startService(int i, int j) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+	public void startService(int i, int j, double exit) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
 		assert queue.peek() != null;
+		queue.peek().exitQueue(exit);
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
 		occupied = true;
 		if (j != 3) { // j is 3 if customer event is eat.
@@ -62,7 +64,6 @@ public class ServicePoint {
 	public boolean isOccupied(){
         return !isWaiterAvailable() || occupied;
     }
-
 
 	public boolean isInQueue() {
 		return !queue.isEmpty();
@@ -102,5 +103,9 @@ public class ServicePoint {
 
 	public Order pullOrderFromQueue() {
 		return null;
+	}
+
+	public AbstractCustomer getCustomerFromQueue() {
+		return queue.peek();
 	}
 }

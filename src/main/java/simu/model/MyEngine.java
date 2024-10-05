@@ -10,6 +10,8 @@ import simu.model.customerTypes.AbstractCustomer;
 import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
+import java.util.List;
+
 public class MyEngine extends Engine {
 
     private ArrivalProcess arrivalProcess;
@@ -19,6 +21,8 @@ public class MyEngine extends Engine {
     private final OrderDao orderDao;
     private final Finance finance;
     private AbstractCustomer[] tableList;
+    private final Clock clock = Clock.getInstance();
+    private double totalTimeInQueue;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
@@ -98,7 +102,6 @@ public class MyEngine extends Engine {
 
 	@Override
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
-
 		AbstractCustomer c;
         Order o;
         int tableEventId;
@@ -111,7 +114,7 @@ public class MyEngine extends Engine {
                         if (tableList[i] == null) {
                             AbstractCustomer customer = new Customer(i);
                             tableList[i] = customer;
-                            servicePoints[i + 2][0].addToQueue(customer);
+                            servicePoints[i + 2][0].addToQueue(customer, clock.getTime());
                             aCustomerDao.persist(customer);
                             controller.visualizeCustomer();
                             break;
@@ -121,7 +124,7 @@ public class MyEngine extends Engine {
                     break;
             case ARR2:
                 AbstractCustomer takeAway = new TakeAway();
-                servicePoints[1][0].addToQueue(takeAway);
+                servicePoints[1][0].addToQueue(takeAway, clock.getTime());
                 aCustomerDao.persist(takeAway);
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
@@ -130,13 +133,13 @@ public class MyEngine extends Engine {
             case SEAT:
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][0].pullFromQueue();
-                servicePoints[tableEventId][1].addToQueue(c);
+                servicePoints[tableEventId][1].addToQueue(c, clock.getTime());
                 break;
             // Waiter takes order from customer
             case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][1].pullFromQueue();
-                servicePoints[tableEventId][2].addToQueue(c);
+                servicePoints[tableEventId][2].addToQueue(c, clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
                 setToKitchenQueue(o);
@@ -173,13 +176,14 @@ public class MyEngine extends Engine {
                 tableEventId = e.getId();
                 o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
-                servicePoints[tableEventId][3].addToQueue(c);
+                servicePoints[tableEventId][3].addToQueue(c, clock.getTime());
                 break;
             // Customer eats followed by payment
             case EAT:
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][3].pullFromQueue();
-                servicePoints[tableEventId][4].addToQueue(c);
+                c.exitQueue(clock.getTime());
+                servicePoints[tableEventId][4].addToQueue(c, clock.getTime());
                 break;
             case PAY:
                 tableEventId = e.getId();
@@ -195,7 +199,7 @@ public class MyEngine extends Engine {
             case PACK: // Tässä poistuu order järjestelmästä
                 o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
-                servicePoints[1][2].addToQueue(c);
+                servicePoints[1][2].addToQueue(c, clock.getTime());
                 break;
             case READY:
                 c = servicePoints[1][2].pullFromQueue();
@@ -211,18 +215,19 @@ public class MyEngine extends Engine {
 	protected void tryCEvents(){
         for (int i = 0; i < servicePoints[0].length; i++) {
             if (!servicePoints[0][i].isOccupied() && servicePoints[0][i].isInQueue()) {
-                servicePoints[0][i].startService(i, -1);
+                servicePoints[0][i].startService(i, -1, clock.getTime());
             }
         }
         for (int i = 0; i < servicePoints[1].length; i++) {
             if (!servicePoints[1][i].isOccupied() && servicePoints[1][i].isInQueue()) {
-                servicePoints[1][i].startService(i, -1);
+                servicePoints[1][i].startService(i, -1, clock.getTime());
+
             }
         }
         for (int i = 2; i < servicePoints.length; i++) {
             for (int j = 0; j < servicePoints[i].length; j++) {
                 if (!servicePoints[i][j].isOccupied() && servicePoints[i][j].isInQueue()) {
-                    servicePoints[i][j].startService(i, j);
+                    servicePoints[i][j].startService(i, j, clock.getTime());
                 }
             }
         }
@@ -231,6 +236,10 @@ public class MyEngine extends Engine {
 	protected void results() {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
 		System.out.println("Results ... are still missing");
+        for (AbstractCustomer abstractCustomer: aCustomerDao.findAll()) {
+           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue();
+        }
+        System.out.println(totalTimeInQueue);
         controller.showEndTime(Clock.getInstance().getTime());
 	}
 

@@ -17,6 +17,9 @@ public abstract class AbstractCustomer {
     private int table;
     @OneToOne
     private Order order;
+    private double totalTimeInQueue = 0;
+    private double queueStartTime = 0;
+    private static double AllCustomerQueueTime = 0;
 
     public AbstractCustomer(){
         arrivalTime = Clock.getInstance().getTime();
@@ -65,5 +68,19 @@ public abstract class AbstractCustomer {
 
     public static void setI(int i) {
         AbstractCustomer.i = i;
+    }
+
+    public void enterQueue(double start) {
+        queueStartTime = start;
+    }
+
+    public void exitQueue(double end) {
+        double queueTime = end - queueStartTime;
+        totalTimeInQueue += queueTime;
+        AbstractCustomer.AllCustomerQueueTime += queueTime;
+    }
+
+    public double getTotalTimeInQueue() {
+        return totalTimeInQueue;
     }
 }
