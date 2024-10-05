@@ -11,39 +11,79 @@ public class Finance {
     private static double totalRevenue = 0;
     private static double totalExpenses = 0;
 
+    private final HashMap<String, Double> specs;
+
+    // revenue and expense maps
+    public static HashMap<PizzaNames, Double> pizzaTypeRev = new HashMap<>();
+    public static HashMap<PizzaSizes, Double> pizzaSizeRev = new HashMap<>();
+    public static HashMap<DrinkNames, Double> drinkTypeRev = new HashMap<>();
+
+    public static HashMap<PizzaNames, Double> pizzaTypeExp = new HashMap<>();
+    public static HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>();
+    public static HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>();
+
+    public Finance() {
+        this.specs = new HashMap<>();
+        setDefaultSpecs();
+        initializeMaps();
+    }
+
+    public Finance(HashMap<String, Double> specs) {
+        this.specs = specs;
+        initializeMaps();
+    }
+
+    private void setDefaultSpecs() {
+        specs.put("margRev", 9.0);
+        specs.put("margExp", 4.0);
+        specs.put("meatRev", 12.0);
+        specs.put("meatExp", 5.0);
+        specs.put("vegRev", 10.0);
+        specs.put("vegExp", 4.5);
+        specs.put("waterRev", 0.0);
+        specs.put("sodaRev", 4.0);
+        specs.put("beerRev", 6.0);
+        specs.put("waterExp", 0.1);
+        specs.put("sodaExp", 1.5);
+        specs.put("beerExp", 3.0);
+    }
+
+    private void initializeMaps() {
+        initializeRevenues();
+        initializeExpenses();
+    }
+
     // cost of customer order (revenue for restaurant)
-    public static final HashMap<PizzaNames, Double> pizzaTypeRev = new HashMap<>() {{
-        put(PizzaNames.MARGHERITA, 9.0);
-        put(PizzaNames.MEATLOVER, 12.0);
-        put(PizzaNames.VEGAN, 10.0);
-    }};
-    public static final HashMap<PizzaSizes, Double> pizzaSizeRev = new HashMap<>() {{
-        put(PizzaSizes.SMALL, 0.7);
-        put(PizzaSizes.MEDIUM, 1.0);
-        put(PizzaSizes.LARGE, 1.5);
-    }};
-    public static final HashMap<DrinkNames, Double> drinkTypeRev = new HashMap<>() {{
-        put(DrinkNames.SODA, 4.0);
-        put(DrinkNames.WATER, 0.0);
-        put(DrinkNames.BEER, 6.0);
-    }};
+    private void initializeRevenues() {
+        pizzaTypeRev.put(PizzaNames.MARGHERITA, specs.get("margRev"));
+        pizzaTypeRev.put(PizzaNames.MEATLOVER, specs.get("meatRev"));
+        pizzaTypeRev.put(PizzaNames.VEGAN, specs.get("vegRev"));
+
+        drinkTypeRev.put(DrinkNames.SODA, specs.get("sodaRev"));
+        drinkTypeRev.put(DrinkNames.WATER, specs.get("waterRev"));
+        drinkTypeRev.put(DrinkNames.BEER, specs.get("beerRev"));
+
+        // hard coded at the moment
+        pizzaSizeRev.put(PizzaSizes.SMALL, 0.7);
+        pizzaSizeRev.put(PizzaSizes.MEDIUM, 1.0);
+        pizzaSizeRev.put(PizzaSizes.LARGE, 1.5);
+    }
 
     // cost of preparing the pizza (expense for restaurant)
-    public static final HashMap<PizzaNames, Double> pizzaTypeExp = new HashMap<>() {{
-        put(PizzaNames.MARGHERITA, 4.0);
-        put(PizzaNames.MEATLOVER, 5.0);
-        put(PizzaNames.VEGAN, 4.50);
-    }};
-    public static final HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>() {{
-        put(PizzaSizes.SMALL, 0.7);
-        put(PizzaSizes.MEDIUM, 1.0);
-        put(PizzaSizes.LARGE, 1.5);
-    }};
-    public static final HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>() {{
-        put(DrinkNames.SODA, 1.50);
-        put(DrinkNames.WATER, 0.10);
-        put(DrinkNames.BEER, 3.0);
-    }};
+    private void initializeExpenses() {
+        pizzaTypeExp.put(PizzaNames.MARGHERITA, specs.get("margExp"));
+        pizzaTypeExp.put(PizzaNames.MEATLOVER, specs.get("meatExp"));
+        pizzaTypeExp.put(PizzaNames.VEGAN, specs.get("vegExp"));
+
+        drinkTypeExp.put(DrinkNames.SODA, specs.get("sodaExp"));
+        drinkTypeExp.put(DrinkNames.WATER, specs.get("waterExp"));
+        drinkTypeExp.put(DrinkNames.BEER, specs.get("beerExp"));
+
+        // hard coded at the moment
+        pizzaSizeExp.put(PizzaSizes.SMALL, 0.7);
+        pizzaSizeExp.put(PizzaSizes.MEDIUM, 1.0);
+        pizzaSizeExp.put(PizzaSizes.LARGE, 1.5);
+    }
 
     public void addRevenue(double amount) {
         totalRevenue += amount;
