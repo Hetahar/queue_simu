@@ -34,6 +34,9 @@ public class Visualization extends Canvas implements IVisualization{
 	}
 
 	public void newCustomerImage() {
-
+	}
+	public void newOrderImage() {
+	}
+	public void deleteOrderImage() {
 	}
 }

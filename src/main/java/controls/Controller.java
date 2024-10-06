@@ -85,10 +85,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private void initialize() {
 		screen = new Visualization3(500, 100); //customerArrival pane size
-		screen2 = new Visualization3(500, 100); //pizzaQueue pane size
+		screen2 = new Visualization4(500, 100); //pizzaQueue pane size
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 		screen.emptyScreen();
+		screen2.emptyScreen();
 		pizzaImageView = new ImageView();
 		pizzaCharger.getChildren().add(pizzaImageView);
 
@@ -209,6 +210,15 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> getVisu().newCustomerImage());
 	}
 
+	@Override
+	public void visualizeOrder() {
+		Platform.runLater(() -> getVisu2().newOrderImage());
+	}
+
+	public void deleteOrderImage() {
+		Platform.runLater(() -> getVisu2().deleteOrderImage());
+	}
+
 
 	public double getTime() {
 		return Double.parseDouble(simuTime.getText());
@@ -249,6 +259,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	public IVisualization getVisu() {
 		return screen;
+	}
+
+	public IVisualization getVisu2() {
+		return screen2;
 	}
 
 	// methods to update the financial display

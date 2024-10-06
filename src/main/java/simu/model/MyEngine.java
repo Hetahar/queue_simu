@@ -8,6 +8,9 @@ import simu.model.customerTypes.AbstractCustomer;
 import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
@@ -119,6 +122,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[tableEventId][1].pullFromQueue();
                 servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
+                controller.visualizeOrder();
                 c.setOrder(o);
                 if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
                     servicePoints[0][1].addOrderToQueue(o);
@@ -131,6 +135,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
+                controller.visualizeOrder();
                 if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
                     servicePoints[0][1].addOrderToQueue(o);
                 } else {
@@ -158,6 +163,7 @@ public class MyEngine extends Engine {
                 tableEventId = e.getId();
                 o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
+                controller.deleteOrderImage();
                 servicePoints[tableEventId][3].addToQueue(c);
                 break;
             // Customer eats followed by payment
@@ -179,6 +185,7 @@ public class MyEngine extends Engine {
             case PACK:
                 o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
+                controller.deleteOrderImage();
                 servicePoints[1][2].addToQueue(c);
                 break;
             case READY:
