@@ -237,7 +237,7 @@ public class MyEngine extends Engine {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
 		System.out.println("Results ... are still missing");
         for (AbstractCustomer abstractCustomer: aCustomerDao.findAll()) {
-           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue();
+           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue(); // placeholder tulos
         }
         System.out.println(totalTimeInQueue);
         controller.showEndTime(Clock.getInstance().getTime());
