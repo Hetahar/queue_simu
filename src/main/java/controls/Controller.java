@@ -178,16 +178,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 		String imagePath = "";
 		switch (quarter) {
 			case 1:
-				imagePath = "/QuarterPizza.png";
+				imagePath = "/1of4.png";
 				break;
 			case 2:
-				imagePath = "/HalfPizza.png";
+				imagePath = "/1of2.png";
 				break;
 			case 3:
-				imagePath = "/ThreeQuarters.png";
+				imagePath = "/3of4.png";
 				break;
 			case 4:
-				imagePath = "/FullPizza.png";
+				imagePath = "/fullPizzaCharger.png";
 				break;
 		}
 
