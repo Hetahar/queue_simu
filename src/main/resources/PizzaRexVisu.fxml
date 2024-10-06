@@ -13,9 +13,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller" stylesheets="@style.css">
+<AnchorPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
    <children>
-      <Label layoutX="23.0" layoutY="22.0" text="Pizza Rex" >
+      <Label layoutX="23.0" layoutY="22.0" text="Pizza Rex">
          <font>
             <Font name="Cooper Black" size="24.0" />
          </font>
@@ -189,5 +189,6 @@
       </HBox>
       <Pane fx:id="pizzaCharger" layoutX="403.0" layoutY="363.0" prefHeight="200.0" prefWidth="200.0" />
       <Label fx:id="errorLabel" layoutX="19.0" layoutY="410.0" text="Label" />
+      <Button fx:id="resetButton" layoutX="841.0" layoutY="10.0" mnemonicParsing="false" text="Reset" />
    </children>
 </AnchorPane>

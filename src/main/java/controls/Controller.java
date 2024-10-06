@@ -82,6 +82,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private Pane pizzaCharger;
 
+	@FXML Button resetButton;
+
 	@FXML
 	private void initialize() {
 		screen = new Visualization3(500, 100); //customerArrival pane size
@@ -112,6 +114,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 		addSpeedButton.setOnAction(e -> {
 			addSpeed();
 			//addEventToLog("Simulation speed increased.");
+		});
+
+		resetButton.setOnAction(e -> {
+			resetSimu();
+			startButton.setDisable(false);
 		});
 
 		// label to display errors
@@ -226,13 +233,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 			engine.resetEngine();
 		}
 		finance.reset();
-		ui.getVisu().resetCustomerCount();
+		getVisu().resetCustomerCount();
+		getVisu2().resetCustomerCount();
 		Platform.runLater(() -> {
-			ui.getVisu().emptyScreen();
-			ui.updateRevenue(0);
-			ui.updateExpenses(0);
-			ui.updateNetProfit(0);
-			ui.setEndTime(0);
+			getVisu().emptyScreen();
+			getVisu2().emptyScreen();
+			updateRevenue(0);
+			updateExpenses(0);
+			updateNetProfit(0);
+			setEndTime(0);
+			showReadyCustomers(0);
 		});
 	}
 

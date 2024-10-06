@@ -62,28 +62,4 @@ public class SimulatorGUI extends Application {
     public static void main(String[] args) {
         launch(args);
     }
-
-    /*
-    // system.out prints to the event log
-    private void redirectConsoleOutput() {
-        OutputStream out = new OutputStream() {
-            @Override
-            public void write(int b) {
-                Platform.runLater(() -> eventLog.appendText(String.valueOf((char) b)));
-            }
-        };
-        System.setOut(new PrintStream(out, true));
-    }
-
-     */
-
-    /*
-    // method to add events to the event log
-    private void addEventToLog(String message) {
-        Platform.runLater(() -> {
-            eventLog.appendText(message + "\n");
-            eventLog.setScrollTop(Double.MAX_VALUE); // keep scroll at the bottom when new text is added
-        });
-    }
-     */
 }
