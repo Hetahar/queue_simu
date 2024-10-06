@@ -8,13 +8,11 @@ import simu.model.customerTypes.AbstractCustomer;
 import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class MyEngine extends Engine {
 
-    private final ArrivalProcess arrivalProcess;
-    private final OrderRandomizer orderRandomizer;
+    private ArrivalProcess arrivalProcess;
+    private OrderRandomizer orderRandomizer;
     private ServicePoint[][] servicePoints;
     private final Finance finance;
     int customerCounter = 0;
@@ -73,6 +71,25 @@ public class MyEngine extends Engine {
         arrivalProcess.generateNext(); // Ensimmäinen saapuminen järjestelmään
 	}
 
+    private void setToKitchenQueue(Order o) {
+        int shortestQueue = 0;
+        int currentQueue;
+        int shortest = 0;
+        currentQueue = servicePoints[0][1].getQueueSize();
+        for (int i = 1; i < servicePoints[0].length; i++) {
+            if (servicePoints[0][i].getQueueSize() <= shortestQueue) {
+                servicePoints[0][i].addOrderToQueue(o);
+                break;
+            } else if (servicePoints[0][i].getQueueSize() < currentQueue) {
+                currentQueue = servicePoints[0][i].getQueueSize();
+                shortest = i;
+            }
+        }
+        if (currentQueue > shortestQueue) {
+            servicePoints[0][shortest].addOrderToQueue(o);
+        }
+    }
+
 	@Override
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
 
@@ -117,24 +134,21 @@ public class MyEngine extends Engine {
                 servicePoints[tableEventId][1].addToQueue(c);
                 break;
             // Waiter takes order from customer
-            case ORDER:
+            case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][1].pullFromQueue();
                 servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
                 controller.visualizeOrder();
                 c.setOrder(o);
-                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
-                    servicePoints[0][1].addOrderToQueue(o);
-                } else {
-                    servicePoints[0][2].addOrderToQueue(o);
-                }
+                setToKitchenQueue(o);
                 break;
             // Waiter reads takeaway order
-            case READ:
+            case READ: // Tässäkin luodaan uusi tilaus
                 c = servicePoints[1][0].pullFromQueue();
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
+                setToKitchenQueue(o);
                 controller.visualizeOrder();
                 if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
                     servicePoints[0][1].addOrderToQueue(o);
@@ -147,6 +161,7 @@ public class MyEngine extends Engine {
                 chefEventId = e.getId();
                 o = servicePoints[0][chefEventId].pullOrderFromQueue();
                 finance.addOrderExp(o);
+                controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
 
                 break;
@@ -159,7 +174,7 @@ public class MyEngine extends Engine {
                 }
                 break;
             // Waiter serves pizza to customer
-            case SERVE:
+            case SERVE: // Tässä poistuu order järjestelmästä
                 tableEventId = e.getId();
                 o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
@@ -177,12 +192,13 @@ public class MyEngine extends Engine {
                 c = servicePoints[tableEventId][4].pullFromQueue();
                 o = c.getOrder();
                 finance.addOrderRev(o);
+                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 customerCounter++;
                 break;
             // Takeaway order packing and readying
-            case PACK:
+            case PACK: // Tässä poistuu order järjestelmästä
                 o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
                 controller.deleteOrderImage();
@@ -192,6 +208,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[1][2].pullFromQueue();
                 o = c.getOrder();
                 finance.addOrderRev(o);
+                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 customerCounter++;

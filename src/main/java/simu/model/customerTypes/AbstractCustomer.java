@@ -56,4 +56,8 @@ public abstract class AbstractCustomer {
     public Order getOrder() {
         return order;
     }
+
+    public static void setI(int num) {
+        i = num;
+    }
 }

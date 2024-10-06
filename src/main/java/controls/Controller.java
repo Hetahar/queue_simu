@@ -219,6 +219,23 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> getVisu2().deleteOrderImage());
 	}
 
+	@Override
+	public void resetSimu() {
+		if (engine != null && engine instanceof Thread) {
+			((Thread) engine).interrupt();
+			engine.resetEngine();
+		}
+		finance.reset();
+		ui.getVisu().resetCustomerCount();
+		Platform.runLater(() -> {
+			ui.getVisu().emptyScreen();
+			ui.updateRevenue(0);
+			ui.updateExpenses(0);
+			ui.updateNetProfit(0);
+			ui.setEndTime(0);
+		});
+	}
+
 
 	public double getTime() {
 		return Double.parseDouble(simuTime.getText());

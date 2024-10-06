@@ -10,5 +10,8 @@ public interface IVisualization{
 	public void newOrderImage();
 
 	public void deleteOrderImage();
+
+	public void newCustomer();
+	public void resetCustomerCount();
 }
 
