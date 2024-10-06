@@ -1,7 +1,12 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import simu.framework.Trace;
 
+@Entity
+@Table(name = "takeaways")
 public class TakeAway extends AbstractCustomer {
     private static int takeAwayAmount = 0;
     private final String type;
