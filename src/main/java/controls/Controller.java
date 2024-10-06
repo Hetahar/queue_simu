@@ -243,6 +243,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 			updateNetProfit(0);
 			setEndTime(0);
 			showReadyCustomers(0);
+			addSpeedButton.setDisable(false);
+			slowDownButton.setDisable(false);
+			pizzaImageView.setImage(new Image(getClass().getResourceAsStream(""), 0, 0, true, true));
 		});
 	}
 

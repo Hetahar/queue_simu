@@ -72,6 +72,7 @@ public abstract class Engine extends Thread implements IEngine{
 		presets(); // luodaan mm. ensimmäinen tapahtuma
 
 		//pizza charger presets
+
 		double quarterSimuTime = simuTime / 4;
 		double halfSimuTime = simuTime / 2;
 		double threeQuarterSimuTime = 3 * simuTime / 4;

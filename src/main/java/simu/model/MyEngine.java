@@ -1,8 +1,6 @@
 package simu.model;
 
 import controls.IControllerForModel;
-import dao.ACustomerDao;
-import dao.OrderDao;
 import simu.framework.*;
 import eduni.distributions.Normal;
 import eduni.distributions.RandomGenerator;
@@ -10,24 +8,20 @@ import simu.model.customerTypes.AbstractCustomer;
 import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
+
 public class MyEngine extends Engine {
 
     private ArrivalProcess arrivalProcess;
     private OrderRandomizer orderRandomizer;
     private ServicePoint[][] servicePoints;
-    private final ACustomerDao aCustomerDao;
-    private final OrderDao orderDao;
     private final Finance finance;
     int customerCounter = 0;
-    private AbstractCustomer[] tableList;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
         orderRandomizer = new OrderRandomizer(new RandomGenerator());
         finance = new Finance();
-        aCustomerDao = new ACustomerDao();
-        orderDao = new OrderDao();
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
@@ -37,7 +31,6 @@ public class MyEngine extends Engine {
         int tables = getTableAmount();
         int waiters = getWaiterAmount();
         int chefs = getChefAmount();
-        tableList = new AbstractCustomer[tables];
 
         servicePoints = new ServicePoint[tables + 2][];
         ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
@@ -102,28 +95,35 @@ public class MyEngine extends Engine {
 
 		AbstractCustomer c;
         Order o;
+        int shortestQueue = 0;
+        int currentQueue;
+        int shortest = 0;
         int tableEventId;
         int chefEventId;
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                // Adds customer to first free table. If no free tables, customer gets turned around
-                    for (int i = 0; i < tableList.length; i++) {
-                        if (tableList[i] == null) {
-                            AbstractCustomer customer = new Customer(i);
-                            tableList[i] = customer;
-                            servicePoints[i + 2][0].addToQueue(customer);
-                            aCustomerDao.persist(customer);
-                            controller.visualizeCustomer();
-                            break;
-                        }
+                // Adds customer to first free table
+                currentQueue = servicePoints[2][0].getQueueSize();
+                for (int i = 2; i < servicePoints.length; i++) {
+                    if (servicePoints[i][0].getQueueSize() <= shortestQueue) {
+                        servicePoints[i][0].addToQueue(new Customer(i));
+                        arrivalProcess.generateNext();
+                        controller.visualizeCustomer();
+                        break;
+                    } else if (servicePoints[i][0].getQueueSize() < currentQueue) {
+                        currentQueue = servicePoints[i][0].getQueueSize();
+                        shortest = i;
                     }
-                    arrivalProcess.generateNext(); // generates next customer regardless of previous outcome
-                    break;
+                } // If no free tables, adds customer to table with the shortest queue.
+                if (currentQueue > shortestQueue) {
+                    servicePoints[shortest][0].addToQueue(new Customer(shortest));
+                    arrivalProcess.generateNext();
+                    controller.visualizeCustomer();
+                }
+                break;
             case ARR2:
-                AbstractCustomer takeAway = new TakeAway();
-                servicePoints[1][0].addToQueue(takeAway);
-                aCustomerDao.persist(takeAway);
+                servicePoints[1][0].addToQueue(new TakeAway());
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
                 break;
@@ -142,8 +142,6 @@ public class MyEngine extends Engine {
                 controller.visualizeOrder();
                 c.setOrder(o);
                 setToKitchenQueue(o);
-                orderDao.persist(o);
-                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 break;
             // Waiter reads takeaway order
             case READ: // Tässäkin luodaan uusi tilaus
@@ -157,8 +155,6 @@ public class MyEngine extends Engine {
                 } else {
                     servicePoints[0][2].addOrderToQueue(o);
                 }
-                orderDao.persist(o);
-                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 break;
             // Pizza preparation servicepoints
             case PREP:
@@ -172,7 +168,7 @@ public class MyEngine extends Engine {
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
                 if (o.getCustomer().getType().equals("Customer")) {
-                    servicePoints[o.getCustomer().getTable() + 2][2].addOrderToQueue(o);
+                    servicePoints[o.getCustomer().getTable()][2].addOrderToQueue(o);
                 } else {
                     servicePoints[1][1].addOrderToQueue(o);
                 }
@@ -200,7 +196,6 @@ public class MyEngine extends Engine {
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 customerCounter++;
-                tableList[c.getTable()] = null;
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
@@ -248,5 +243,4 @@ public class MyEngine extends Engine {
         controller.updateFinanceUI();
         controller.showReadyCustomers(customerCounter);
 	}
-
 }
