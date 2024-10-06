@@ -85,30 +85,6 @@ public abstract class Engine extends Thread implements IEngine{
 			while (simulating() && running) {
 				delay();
 
-				Trace.out(Trace.Level.INFO, "\nA-phase: current time " + currentTime());
-				clock.setTime(currentTime());
-
-				Trace.out(Trace.Level.INFO, "\nB-phase:");
-				executeBEvents();
-
-				Trace.out(Trace.Level.INFO, "\nC-phase:");
-				tryCEvents();
-
-				//pizza charger update
-				if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
-					controller.updatePizzaCharger(1);
-					quarterUpdated = true;
-				}
-
-				if (!halfUpdated && clock.getTime() >= halfSimuTime) {
-					controller.updatePizzaCharger(2);
-					halfUpdated = true;
-				}
-
-				if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
-					controller.updatePizzaCharger(3);
-					threeQuarterUpdated = true;
-				}
 				if (eventList != null) {
 					Trace.out(Trace.Level.INFO, "\nA-phase: current time " + currentTime());
 					clock.setTime(currentTime());
@@ -118,6 +94,22 @@ public abstract class Engine extends Thread implements IEngine{
 
 					Trace.out(Trace.Level.INFO, "\nC-phase:");
 					tryCEvents();
+
+					//pizza charger update
+					if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
+						controller.updatePizzaCharger(1);
+						quarterUpdated = true;
+					}
+
+					if (!halfUpdated && clock.getTime() >= halfSimuTime) {
+						controller.updatePizzaCharger(2);
+						halfUpdated = true;
+					}
+
+					if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
+						controller.updatePizzaCharger(3);
+						threeQuarterUpdated = true;
+					}
 				}
 			}
 			if (running) {
