@@ -3,11 +3,13 @@ package view;
 
 public interface IVisualization{
 
-	public void emptyScreen();
-	public void newCustomerImage();
-	public void newOrderImage();
-	public void deleteOrderImage();
-	public void newCustomer();
-	public void resetCustomerCount();
+	void emptyScreen();
+	void newCustomerImage();
+	void newCustomer();
+	void shiftCustomersUp();
+	void resetCustomerCount();
+	void newOrderImage();
+	void deleteOrderImage();
+	void shiftOrdersUp();
 }
 

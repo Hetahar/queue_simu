@@ -22,15 +22,13 @@ public class Visualization4 extends Canvas implements IVisualization {
         emptyScreen();
     }
 
+    @Override
     public void emptyScreen() {
         gc.setFill(Color.web("#73A580")); //background color
         gc.fillRect(0, 0, this.getWidth(), this.getHeight());
     }
 
     @Override
-    public void newCustomerImage() {
-    }
-
     public void newOrderImage() {
         //check if the pane has space for new images, if not, shift orders up
         if (j >= this.getHeight() - imageHeight) {
@@ -50,6 +48,7 @@ public class Visualization4 extends Canvas implements IVisualization {
         }
     }
 
+    @Override
     public void deleteOrderImage() {
         //ensure that there is at least one image to remove
         if (!orders.isEmpty()) {
@@ -71,7 +70,8 @@ public class Visualization4 extends Canvas implements IVisualization {
         }
     }
 
-    private void shiftOrdersUp() {
+    @Override
+    public void shiftOrdersUp() {
         emptyScreen();
         //remove all images on the first row (row 0)
         orders.removeIf(order -> order.y == 10);
@@ -83,6 +83,21 @@ public class Visualization4 extends Canvas implements IVisualization {
         }
     }
 
+    @Override
+    public void resetCustomerCount() {
+        i = 0;
+        j = 10;
+        orders.clear();
+    }
+
+    // methods not used in this visualization
+    @Override
+    public void newCustomerImage() {}
+    @Override
+    public void newCustomer() {}
+    @Override
+    public void shiftCustomersUp() {}
+
     //helper class to track the positions of pizza images
     private static class OrderImage {
         double x, y;
@@ -93,12 +108,5 @@ public class Visualization4 extends Canvas implements IVisualization {
             this.y = y;
             this.image = image;
         }
-    }
-    public void resetCustomerCount() {
-        i = 0;
-        j = 10;
-        orders.clear();
-    }
-    public void newCustomer() {
     }
 }

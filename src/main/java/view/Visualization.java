@@ -18,12 +18,13 @@ public class Visualization extends Canvas implements IVisualization{
 		emptyScreen();
 	}
 	
-
+	@Override
 	public void emptyScreen() {
 		gc.setFill(Color.YELLOW);
 		gc.fillRect(0, 0, this.getWidth(), this.getHeight());
 	}
-	
+
+	@Override
 	public void newCustomer() {
 		gc.setFill(Color.RED);
 		gc.fillOval(i,j,10,10);
@@ -33,13 +34,27 @@ public class Visualization extends Canvas implements IVisualization{
 		if (i==0) j+=10;			
 	}
 
+	@Override
+	public void shiftOrdersUp() {
+	}
+
+	@Override
 	public void newCustomerImage() {
 	}
+
+	@Override
+	public void shiftCustomersUp() {
+	}
+
+	@Override
 	public void newOrderImage() {
 	}
+
+	@Override
 	public void deleteOrderImage() {
 	}
 
+	@Override
 	public void resetCustomerCount() {
 		i = 0;
 		j = 10;
