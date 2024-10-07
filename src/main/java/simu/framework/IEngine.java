@@ -15,5 +15,4 @@ public interface IEngine {
     int getChefAmount();
     long getDelay();
     void resetEngine();
-    void setSpecs(HashMap<String, Double> specs);
 }
