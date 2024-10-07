@@ -20,3 +20,9 @@
     -fx-border-color: #B3001B;
 }
 
+.grid-pane {
+    -fx-background-color: #f2dfc2;
+    -fx-border-color: #f2dfc2;
+    -fx-border-width: 20px;
+}
+
