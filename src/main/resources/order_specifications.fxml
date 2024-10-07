@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefWidth="995.0" spacing="20.0" stylesheets="@style_specs.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.SpecsController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="20.0" stylesheets="@style_specs.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.SpecsController">
     <Label text="Specifications" textFill="#b3001b">
         <font>
             <Font name="Cooper Black" size="24.0" />
@@ -20,7 +20,7 @@
             <Insets />
         </VBox.margin>
     </Label>
-    <GridPane alignment="CENTER" hgap="20.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" style="-fx-background-color: #f2dfc2;" vgap="20.0">
+    <GridPane alignment="CENTER" hgap="20.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" style="-fx-background-color: #f2dfc2;" styleClass="grid-pane" vgap="20.0">
         <columnConstraints>
             <ColumnConstraints fillWidth="false" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0" />
             <ColumnConstraints fillWidth="false" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="75.0" />
@@ -40,6 +40,8 @@
             <RowConstraints fillHeight="false" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="30.0" />
             <RowConstraints fillHeight="false" />
             <RowConstraints fillHeight="false" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="30.0" />
+         <RowConstraints fillHeight="false" maxHeight="-Infinity" minHeight="10.0" prefHeight="30.0" />
+         <RowConstraints fillHeight="false" maxHeight="-Infinity" minHeight="10.0" prefHeight="30.0" />
             <RowConstraints fillHeight="false" minHeight="-Infinity" prefHeight="0.0" />
         </rowConstraints>
         <children>
@@ -100,6 +102,15 @@
             <TextField fx:id="waterExp" text="0.1" GridPane.columnIndex="1" GridPane.rowIndex="8" />
             <TextField fx:id="sodaExp" text="1.5" GridPane.columnIndex="3" GridPane.rowIndex="8" />
             <TextField fx:id="beerExp" text="3" GridPane.columnIndex="5" GridPane.rowIndex="8" />
+         <Label text="Distributions" textFill="#579467" GridPane.rowIndex="10">
+            <font>
+               <Font name="Cooper Black" size="18.0" />
+            </font>
+         </Label>
+         <Label text="Mean" GridPane.rowIndex="11" />
+         <Label text="Variance" GridPane.columnIndex="2" GridPane.rowIndex="11" />
+         <TextField fx:id="meanAmount" text="30" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+         <TextField fx:id="varianceAmount" text="0.5" GridPane.columnIndex="3" GridPane.rowIndex="11" />
         </children>
         <padding>
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

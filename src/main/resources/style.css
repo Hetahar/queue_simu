@@ -23,6 +23,8 @@
 .grid-pane {
     -fx-background-color: #f2dfc2;
     -fx-border-color: #f2dfc2;
-    -fx-border-width: 20px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 20px;
 }
 
