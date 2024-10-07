@@ -18,20 +18,23 @@ public class MyEngine extends Engine {
     private ServicePoint[][] servicePoints;
     int customerCounter = 0;
 
+    // constructor with custom specifications
     public MyEngine(IControllerForModel controller, HashMap<String, Double> specs) {
         super(controller);
-        System.out.println("Custom values myengine");
-        orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
+        if (specs.isEmpty()) {
+            DefaultSpecs defaultSpecs = new DefaultSpecs();
+            specs = defaultSpecs.setDefaultSpecs(specs);
+        }
         finance = new Finance(specs);
-        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
+        orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
+        System.out.println("MyEngine specs empty: " + specs.isEmpty());
+        System.out.println("finance created with empty specs: " + specs.isEmpty());
+        // creates the arrival process with the mean and variance from the specs or default values if specs is null
+        arrivalProcess = new ArrivalProcess(new Normal(specs.getOrDefault("mean", 30.0), specs.getOrDefault("variance", 0.5)), eventList);
     }
 
     public MyEngine(IControllerForModel controller) {
-        super(controller);
-        System.out.println("Default values myengine");
-        orderRandomizer = new OrderRandomizer(new RandomGenerator());
-        finance = new Finance();
-        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
+        this(controller, new DefaultSpecs().setDefaultSpecs(new HashMap<>()));
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
@@ -173,7 +176,6 @@ public class MyEngine extends Engine {
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
-
                 break;
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
@@ -206,6 +208,7 @@ public class MyEngine extends Engine {
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 customerCounter++;
+                controller.updateUI(Clock.getInstance().getTime(), customerCounter);
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
@@ -222,6 +225,7 @@ public class MyEngine extends Engine {
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 customerCounter++;
+                controller.updateUI(Clock.getInstance().getTime(), customerCounter);
                 break;
         }
     }
@@ -248,10 +252,8 @@ public class MyEngine extends Engine {
 
 	protected void results() {
 		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
-		System.out.println("Results ... are still missing");
-        controller.showResults(Clock.getInstance().getTime(), customerCounter);
+        controller.showEndResults();
         controller.updateFinanceUI();
-        controller.showReadyCustomers(customerCounter);
 	}
 
 }
