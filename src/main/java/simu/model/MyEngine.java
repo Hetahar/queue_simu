@@ -15,27 +15,23 @@ public class MyEngine extends Engine {
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
     private final Finance finance;
-    private HashMap<String, Double> specs = null;
     private ServicePoint[][] servicePoints;
     int customerCounter = 0;
 
-    public MyEngine(IControllerForModel controller) {
+    public MyEngine(IControllerForModel controller, HashMap<String, Double> specs) {
         super(controller);
-        // initializes the randomizer and finance classes either with default values or provided specs
-        if (specs == null) {
-            orderRandomizer = new OrderRandomizer(new RandomGenerator());
-            finance = new Finance();
-        } else {
-            orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
-            finance = new Finance(specs);
-        }
+        System.out.println("Custom values myengine");
+        orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
+        finance = new Finance(specs);
         arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
     }
 
-    // set specs for the simulation if they are provided
-    @Override
-    public void setSpecs(HashMap<String, Double> specs) {
-        this.specs = specs;
+    public MyEngine(IControllerForModel controller) {
+        super(controller);
+        System.out.println("Default values myengine");
+        orderRandomizer = new OrderRandomizer(new RandomGenerator());
+        finance = new Finance();
+        arrivalProcess = new ArrivalProcess(new Normal(30, 0.5), eventList);
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
