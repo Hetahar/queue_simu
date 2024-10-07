@@ -12,12 +12,14 @@ public class OrderRandomizer {
     public OrderRandomizer(RandomGenerator randomGen, HashMap<String, Double> specs) {
         this.randomGen = randomGen;
         this.specs = specs;
+        System.out.println("OrderRandomizer created with custom specs");
     }
 
     public OrderRandomizer(RandomGenerator randomGen) {
         this.randomGen = randomGen;
         this.specs = new HashMap<>();
         setDefaultSpecs();
+        System.out.println("OrderRandomizer created with default specs");
     }
 
     private void setDefaultSpecs() {
@@ -37,12 +39,12 @@ public class OrderRandomizer {
         double margProb = specs.get("margProb");
         double meatProb = specs.get("meatProb");
 
-        if (rand < margProb) {
-            return PizzaNames.MARGHERITA; // probability for margherita
-        } else if (rand < (margProb + meatProb)) {
-            return PizzaNames.MEATLOVER; // probability for meat lover
-        } else {
-            return PizzaNames.VEGAN; // probability for vegan
+        if (rand < margProb) { // probability for margherita
+            return PizzaNames.MARGHERITA;
+        } else if (rand < (margProb + meatProb)) { // probability for meat lover
+            return PizzaNames.MEATLOVER;
+        } else { // probability for vegan
+            return PizzaNames.VEGAN;
         }
     }
 
@@ -51,12 +53,12 @@ public class OrderRandomizer {
         double sodaProb = specs.get("sodaProb");
         double waterProb = specs.get("waterProb");
 
-        if (rand < sodaProb) {
-            return DrinkNames.SODA; // probability for soda
-        } else if (rand < (sodaProb + waterProb)) {
-            return DrinkNames.WATER; // probability for water
-        } else {
-            return DrinkNames.BEER; // probability for beer
+        if (rand < sodaProb) { // probability for soda
+            return DrinkNames.SODA;
+        } else if (rand < (sodaProb + waterProb)) { // probability for water
+            return DrinkNames.WATER;
+        } else { // probability for beer
+            return DrinkNames.BEER;
         }
     }
 
@@ -65,12 +67,12 @@ public class OrderRandomizer {
         double smallProb = specs.get("smallProb");
         double medProb = specs.get("medProb");
 
-        if (rand < smallProb) {
-            return PizzaSizes.SMALL; // Probability for small
-        } else if (rand < (smallProb + medProb)) {
-            return PizzaSizes.MEDIUM; // Probability for medium
-        } else {
-            return PizzaSizes.LARGE; // Probability for large
+        if (rand < smallProb) { // Probability for small
+            return PizzaSizes.SMALL;
+        } else if (rand < (smallProb + medProb)) { // Probability for medium
+            return PizzaSizes.MEDIUM;
+        } else { // Probability for large
+            return PizzaSizes.LARGE;
         }
     }
 
