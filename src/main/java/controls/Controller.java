@@ -25,8 +25,8 @@ import java.util.HashMap;
 
 public class Controller implements IControllerForModel, IControllerForView {
 
-	private final IEngine engine;
-	private final Finance finance;
+	private IEngine engine;
+	private Finance finance;
 
 	//visualization mid operation
 	private IVisualization screen;
@@ -45,10 +45,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private GridPane resultPane;
 
+	private boolean specsGiven = false;
+	private HashMap<String, Double> specs;
+
 	// constructor
 	public Controller() {
-		this.engine = new MyEngine(this);
-		this.finance = new Finance();
 	}
 
 	// --------- initialization ------------
@@ -87,6 +88,13 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void setEngineParameters() {
 		try {
+			if (specsGiven) {
+				engine = new MyEngine(this, specs);
+				this.finance = new Finance(specs);
+			} else {
+				engine = new MyEngine(this);
+				this.finance = new Finance();
+			}
 			engine.setSimuTime(getTime());
 			engine.setDelay(getDelay());
 			engine.setTableAmount(getIntFromField(tableAmount));
@@ -205,7 +213,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 			resultPane.setVisible(true);
 			setEndTime(time);
 			setReadyCustomers(counter);
-			setButtons(true, false, true, true);
+			setButtons(true, true, true, false);
 		});
 	}
 
@@ -275,15 +283,14 @@ public class Controller implements IControllerForModel, IControllerForView {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource("/order_specifications.fxml"));
 			Parent root = loader.load();
 
-			SpecsController specsController = loader.getController();
-
 			Stage newStage = new Stage();
 			newStage.setTitle("Order Specifications");
 			newStage.setScene(new Scene(root));
 			newStage.showAndWait();
 
-			HashMap<String, Double> specs = specsController.handleSave();
-			engine.setSpecs(specs);
+			SpecsController specsController = loader.getController();
+			specs = specsController.handleSave();
+			specsGiven = true;
 
 		} catch (Exception e) {
 			System.err.println(e.getMessage());
