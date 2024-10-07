@@ -22,30 +22,14 @@ public class Finance {
     public static HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>();
     public static HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>();
 
-    public Finance() {
-        this.specs = new HashMap<>();
-        setDefaultSpecs();
-        initializeMaps();
-    }
-
     public Finance(HashMap<String, Double> specs) {
         this.specs = specs;
         initializeMaps();
     }
 
-    private void setDefaultSpecs() {
-        specs.put("margRev", 9.0);
-        specs.put("margExp", 4.0);
-        specs.put("meatRev", 12.0);
-        specs.put("meatExp", 5.0);
-        specs.put("vegRev", 10.0);
-        specs.put("vegExp", 4.5);
-        specs.put("waterRev", 0.0);
-        specs.put("sodaRev", 4.0);
-        specs.put("beerRev", 6.0);
-        specs.put("waterExp", 0.1);
-        specs.put("sodaExp", 1.5);
-        specs.put("beerExp", 3.0);
+    public Finance() {
+        this.specs = new DefaultSpecs().setDefaultSpecs(new HashMap<>());
+        initializeMaps();
     }
 
     private void initializeMaps() {
