@@ -57,7 +57,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private void initialize() {
 		screen = new Visualization3();
-		screen2 = new Visualization3();
+		screen2 = new Visualization4(500, 100); //pizzaQueue pane size
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 
@@ -70,7 +70,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	private void initLayout() {
 		resultPane.setVisible(false);
-		screen.emptyScreen();
+        screen.emptyScreen();
+        screen2.emptyScreen();
 		errorLabel.setText("");
 		setButtons(false, true, true, true);
 	}
@@ -81,12 +82,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void startSimu() {
 		((Thread) engine).start();
-		((Thread) engine).start();
 	}
 
 	// sets the parameters for the engine
 	@Override
-	public void setEngineParameters() {
+	public void initializeEngine() {
 		try {
 			if (specsGiven) {
 				engine = new MyEngine(this, specs);
@@ -176,23 +176,31 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> getVisu().newCustomerImage());
 	}
 
-	/*
+    @Override
+    public void visualizeOrder() {
+        Platform.runLater(() -> getVisu2().newOrderImage());
+    }
+
+    public void deleteOrderImage() {
+        Platform.runLater(() -> getVisu2().deleteOrderImage());
+    }
+
 	@Override
 	public void updatePizzaCharger(int quarter) {
 		//load and display the appropriate pizza image based on how long the simu has been running
 		String imagePath = "";
 		switch (quarter) {
 			case 1:
-				imagePath = "/QuarterPizza.png";
+				imagePath = "/1of4.png";
 				break;
 			case 2:
-				imagePath = "/HalfPizza.png";
+				imagePath = "/1of2.png";
 				break;
 			case 3:
-				imagePath = "/ThreeQuarters.png";
+				imagePath = "/3of4.png";
 				break;
 			case 4:
-				imagePath = "/FullPizza.png";
+				imagePath = "/fullPizzaCharger.png";
 				break;
 		}
 
@@ -202,7 +210,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
 		pizzaImageView.setImage(pizzaImage);
-	} */
+	}
 
 	// --------- simulation end methods ------------
 
@@ -224,6 +232,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	public void setReadyCustomers(int counter) {
 		readyCustomersAmount.setText(String.valueOf(counter));
+	}
+
+	public IVisualization getVisu2() {
+		return screen2;
 	}
 
 	// methods to update the financial display

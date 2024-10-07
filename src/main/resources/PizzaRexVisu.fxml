@@ -94,8 +94,13 @@
             </SplitPane>
          </children>
       </VBox>
-      <Button fx:id="addSpeedButton" layoutX="23.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Add speed" onAction="#addSpeed" />
-      <Button fx:id="slowDownButton" layoutX="108.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Slow Down" onAction="#slowDown" />
+      <Button fx:id="startButton" layoutX="33.0" layoutY="463.0" mnemonicParsing="false" text="Start simulation">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Button>
+      <Button fx:id="addSpeedButton" layoutX="33.0" layoutY="545.0" mnemonicParsing="false" text="Add speed" />
+      <Button fx:id="slowDownButton" layoutX="108.0" layoutY="545.0" mnemonicParsing="false" text="Slow Down" />
       <Pane fx:id="customerArrival" layoutX="253.0" layoutY="37.0" prefHeight="100.0" prefWidth="500.0" />
       <Pane fx:id="pizzaQueue" layoutX="253.0" layoutY="144.0" prefHeight="99.0" prefWidth="488.0" />
       <Pane fx:id="results" layoutX="669.0" layoutY="370.0" prefHeight="200.0" prefWidth="200.0">
@@ -183,16 +188,7 @@
          </children>
       </HBox>
       <Pane fx:id="pizzaCharger" layoutX="403.0" layoutY="363.0" prefHeight="200.0" prefWidth="200.0" />
-      <HBox alignment="CENTER_LEFT" layoutX="23.0" layoutY="450.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="350.0" spacing="10.0">
-         <children>
-            <Button fx:id="startButton" onAction="#handleStartSimu" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="40.0" prefWidth="150.0" text="Start simulation">
-               <font>
-                  <Font size="18.0" />
-               </font>
-            </Button>
-            <Label fx:id="errorLabel" />
-         </children>
-      </HBox>
-      <Button fx:id="resetButton" onAction="#resetSimu" layoutX="195.0" layoutY="532.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="76.0" text="Reset" />
+      <Label fx:id="errorLabel" layoutX="19.0" layoutY="410.0" text="Label" />
+      <Button fx:id="resetButton" layoutX="841.0" layoutY="10.0" mnemonicParsing="false" text="Reset" />
    </children>
 </AnchorPane>

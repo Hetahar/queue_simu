@@ -79,5 +79,16 @@ public class Visualization3 extends Canvas implements IVisualization {
             this.image = image;
         }
     }
+    public void newOrderImage() {
+    }
+    public void deleteOrderImage() {
+    }
+    public void resetCustomerCount() {
+        i = 0;
+        j = 10;
+        customers.clear();
+    }
+    public void newCustomer() {
+    }
 }
 

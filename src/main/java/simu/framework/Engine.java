@@ -13,11 +13,8 @@ public abstract class Engine extends Thread implements IEngine{
 	protected int waiterAmount = 0;
 	protected int chefAmount = 0;
 	private boolean running = false;
-
 	private static final int MINUTES_IN_DAY = 720;
-	
 	private final Clock clock;
-	
 	protected EventList eventList;
 	protected IControllerForModel controller; //UUSI
 
@@ -73,9 +70,9 @@ public abstract class Engine extends Thread implements IEngine{
 
 	public void run(){
 		presets(); // luodaan mm. ensimmäinen tapahtuma
-        running = true;
 
 		//pizza charger presets
+
 		double quarterSimuTime = simuTime / 4;
 		double halfSimuTime = simuTime / 2;
 		double threeQuarterSimuTime = 3 * simuTime / 4;
@@ -83,40 +80,44 @@ public abstract class Engine extends Thread implements IEngine{
 		boolean halfUpdated = false;
 		boolean threeQuarterUpdated = false;
 
-		while (simulating() && running){
-			delay();
-			if (eventList != null) {
-				Trace.out(Trace.Level.INFO, "\nA-phase: current time " + currentTime());
-				clock.setTime(currentTime());
+		while (simulating()) {
+			running = true;
+			while (simulating() && running) {
+				delay();
 
-				Trace.out(Trace.Level.INFO, "\nB-phase:" );
-				executeBEvents();
+				if (eventList != null) {
+					Trace.out(Trace.Level.INFO, "\nA-phase: current time " + currentTime());
+					clock.setTime(currentTime());
 
-				Trace.out(Trace.Level.INFO, "\nC-phase:" );
-				tryCEvents();
+					Trace.out(Trace.Level.INFO, "\nB-phase:");
+					executeBEvents();
 
-				/*
-                //pizza charger update
-                if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
-                    controller.updatePizzaCharger(1);
-                    quarterUpdated = true;
-                }
+					Trace.out(Trace.Level.INFO, "\nC-phase:");
+					tryCEvents();
 
-                if (!halfUpdated && clock.getTime() >= halfSimuTime) {
-                    controller.updatePizzaCharger(2);
-                    halfUpdated = true;
-                }
+					//pizza charger update
+					if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
+						controller.updatePizzaCharger(1);
+						quarterUpdated = true;
+					}
 
-                if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
-                    controller.updatePizzaCharger(3);
-                    threeQuarterUpdated = true;
-                } */
+					if (!halfUpdated && clock.getTime() >= halfSimuTime) {
+						controller.updatePizzaCharger(2);
+						halfUpdated = true;
+					}
+
+					if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
+						controller.updatePizzaCharger(3);
+						threeQuarterUpdated = true;
+					}
+				}
+			}
+			if (running) {
+				results();
 			}
 		}
-		if (running) {
-			results();
-            //controller.updatePizzaCharger(4);
-		}
+		results();
+		controller.updatePizzaCharger(4);
 	}
 	
 	private void executeBEvents(){
@@ -150,13 +151,17 @@ public abstract class Engine extends Thread implements IEngine{
 		eventList = null;
 	};
 
-	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+	protected abstract void executeEvent(Event t);
+	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
-	protected abstract void tryCEvents();	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+	protected abstract void tryCEvents();
+	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
-	protected abstract void presets(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+	protected abstract void presets();
+	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
-	protected abstract void results(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+	protected abstract void results();
+	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
 
 	protected abstract void setupServicePoints();
 }

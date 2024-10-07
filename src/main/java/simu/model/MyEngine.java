@@ -149,6 +149,7 @@ public class MyEngine extends Engine {
                 c = servicePoints[tableEventId][1].pullFromQueue();
                 servicePoints[tableEventId][2].addToQueue(c);
                 o = orderRandomizer.createOrder(c);
+                controller.visualizeOrder();
                 c.setOrder(o);
                 setToKitchenQueue(o);
                 break;
@@ -158,6 +159,12 @@ public class MyEngine extends Engine {
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
                 setToKitchenQueue(o);
+                controller.visualizeOrder();
+                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
+                    servicePoints[0][1].addOrderToQueue(o);
+                } else {
+                    servicePoints[0][2].addOrderToQueue(o);
+                }
                 break;
             // Pizza preparation servicepoints
             case PREP:
@@ -166,6 +173,7 @@ public class MyEngine extends Engine {
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
+
                 break;
             case OVEN:
                 o = servicePoints[0][0].pullOrderFromQueue();
@@ -180,6 +188,7 @@ public class MyEngine extends Engine {
                 tableEventId = e.getId();
                 o = servicePoints[tableEventId][2].pullOrderFromQueue();
                 c = o.getCustomer();
+                controller.deleteOrderImage();
                 servicePoints[tableEventId][3].addToQueue(c);
                 break;
             // Customer eats followed by payment
@@ -202,6 +211,7 @@ public class MyEngine extends Engine {
             case PACK: // Tässä poistuu order järjestelmästä
                 o = servicePoints[1][1].pullOrderFromQueue();
                 c = o.getCustomer();
+                controller.deleteOrderImage();
                 servicePoints[1][2].addToQueue(c);
                 break;
             case READY:
@@ -241,6 +251,7 @@ public class MyEngine extends Engine {
 		System.out.println("Results ... are still missing");
         controller.showResults(Clock.getInstance().getTime(), customerCounter);
         controller.updateFinanceUI();
+        controller.showReadyCustomers(customerCounter);
 	}
 
 }
