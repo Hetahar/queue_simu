@@ -11,7 +11,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 
@@ -48,16 +47,12 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private boolean specsGiven = false;
 	private HashMap<String, Double> specs;
 
-	// constructor
-	public Controller() {
-	}
-
 	// --------- initialization ------------
 
 	@FXML
 	private void initialize() {
-		screen = new Visualization3();
-		screen2 = new Visualization4(500, 100); //pizzaQueue pane size
+		screen = new Visualization3(500,100);
+		screen2 = new Visualization4(500,100);
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
 
@@ -68,12 +63,13 @@ public class Controller implements IControllerForModel, IControllerForView {
 		initLayout();
 	}
 
+	// method to initialize the layout elements
 	private void initLayout() {
-		resultPane.setVisible(false);
-        screen.emptyScreen();
-        screen2.emptyScreen();
-		errorLabel.setText("");
-		setButtons(false, true, true, true);
+		setVisibility(false, true); // hide the result pane and show the pizza charger
+        screen.emptyScreen(); // clear the customer visualization
+        screen2.emptyScreen(); // clear the order visualization
+		errorLabel.setText(""); // clear the error label
+		setButtons(false, true, true, true); // set the button states
 	}
 
 	// --------- engine control methods ------------
@@ -84,7 +80,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		((Thread) engine).start();
 	}
 
-	// sets the parameters for the engine
+	// initializes the engine and sets the parameters for the simulation
 	@Override
 	public void initializeEngine() {
 		try {
@@ -110,7 +106,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void handleStartSimu() {
 		try {
-			setEngineParameters();
+			initializeEngine();
+			setVisibility(false, true);
 			setButtons(true, false, false, false);
 			startSimu();
 		} catch (Exception e) {
@@ -157,10 +154,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void updateFinanceUI() {
 		Platform.runLater(() -> {
-			updateRevenue(finance.getTotalRevenue());
-			updateExpenses(finance.getTotalExpenses());
-			updateNetProfit(finance.getNetProfit());
-		});
+			updateFinance(revenueAmount, finance.getTotalRevenue());
+			updateFinance(expensesAmount, finance.getTotalExpenses());
+			updateFinance(netProfitAmount, finance.getNetProfit());
+			});
 	}
 
 	// calculate revenue and expenses for the order
@@ -172,15 +169,24 @@ public class Controller implements IControllerForModel, IControllerForView {
 	}
 
 	@Override
-	public void visualizeCustomer() {
-		Platform.runLater(() -> getVisu().newCustomerImage());
+	public void updateUI(double time, int readyCustomers) {
+		Platform.runLater(() -> {
+			setEndTime(time);
+			setReadyCustomers(readyCustomers);
+		});
+
 	}
+
+	@Override
+	public void visualizeCustomer() {
+		Platform.runLater(() -> getVisu().newCustomerImage());}
 
     @Override
     public void visualizeOrder() {
         Platform.runLater(() -> getVisu2().newOrderImage());
     }
 
+	@Override
     public void deleteOrderImage() {
         Platform.runLater(() -> getVisu2().deleteOrderImage());
     }
@@ -190,6 +196,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 		//load and display the appropriate pizza image based on how long the simu has been running
 		String imagePath = "";
 		switch (quarter) {
+			case 0:
+				imagePath = "";
+				break;
 			case 1:
 				imagePath = "/1of4.png";
 				break;
@@ -214,16 +223,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// --------- simulation end methods ------------
 
-	// display the results of the simulation
+	// display the results of the simulation when it ends
 	@Override
-	public void showResults(double time, int counter) {
+	public void showEndResults() {
 		Platform.runLater(() -> {
-			resultPane.setVisible(true);
-			setEndTime(time);
-			setReadyCustomers(counter);
+			setVisibility(true, false);
 			setButtons(true, true, true, false);
 		});
 	}
+
+	// --------- setters ------------
 
 	public void setEndTime(double time) {
 		DecimalFormat formatter = new DecimalFormat("#0.00");
@@ -234,21 +243,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 		readyCustomersAmount.setText(String.valueOf(counter));
 	}
 
-	public IVisualization getVisu2() {
-		return screen2;
-	}
+	// --------- ongoing result update methods ------------
 
-	// methods to update the financial display
-	public void updateRevenue(double revenue) {
-		revenueAmount.setText(String.format("%.2f", revenue));
-	}
-
-	public void updateExpenses(double expenses) {
-		expensesAmount.setText(String.format("%.2f", expenses));
-	}
-
-	public void updateNetProfit(double netProfit) {
-		netProfitAmount.setText(String.format("%.2f", netProfit));
+	public void updateFinance(Label label, double value) {
+		label.setText(String.format("%.2f", value));
 	}
 
 	// --------- helpers ------------
@@ -258,6 +256,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 		addSpeedButton.setDisable(addSpeed);
 		slowDownButton.setDisable(slowDown);
 		resetButton.setDisable(reset);
+	}
+
+	public void setVisibility(boolean resultVisibility, boolean chargerVisibility) {
+		resultPane.setVisible(resultVisibility);
+		pizzaCharger.setVisible(chargerVisibility);
 	}
 
 	public double getTime() throws NumberFormatException {
@@ -276,13 +279,20 @@ public class Controller implements IControllerForModel, IControllerForView {
 		return screen;
 	}
 
+	public IVisualization getVisu2() {
+		return screen2;
+	}
+
 	public void resetLayout() {
-		getVisu().emptyScreen();
-		getVisu().resetCustomerCount();
-		resultPane.setVisible(false);
-		updateExpenses(0);
-		updateRevenue(0);
-		updateNetProfit(0);
+		getVisu().emptyScreen(); // clear the customer visualization
+		getVisu2().emptyScreen(); // clear the order visualization
+		getVisu().resetCustomerCount(); // reset the customer count
+		getVisu2().resetCustomerCount(); // reset the order count
+		setVisibility(false, true);
+		updatePizzaCharger(0);
+		updateFinance(revenueAmount, 0);
+		updateFinance(expensesAmount, 0);
+		updateFinance(netProfitAmount, 0);
 		setButtons(false, true, true, true);
 	}
 
