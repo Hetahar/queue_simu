@@ -168,7 +168,6 @@ public class MyEngine extends Engine {
                 o = s.pullOrderFromQueue();
                 s.updateBusyTime(clock.getTime());
                 finance.addOrderExp(o);
-                controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
                 break;
             case OVEN:
@@ -206,7 +205,6 @@ public class MyEngine extends Engine {
                 s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
-                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 tableList[c.getTable()] = null;
@@ -227,7 +225,6 @@ public class MyEngine extends Engine {
                 s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
-                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 TakeAway.updateTakeAwaysServed();
