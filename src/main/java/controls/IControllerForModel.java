@@ -8,4 +8,6 @@ public interface IControllerForModel {
     public void visualizeCustomer();
 
     public void updateFinanceUI();
+
+    public void updateUI();
 }

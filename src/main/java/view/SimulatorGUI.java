@@ -35,6 +35,13 @@ public class SimulatorGUI extends Application implements ISimuUI {
     private TextField tableAmount;
     private TextField waiterAmount;
     private TextField chefAmount;
+    private TextField customersArrived;
+    private TextField takeAwaysArrived;
+    private TextField customersServed;
+    private TextField takeAwaysServed;
+    private TextField customerThroughput;
+    private TextField takeAwayThroughput;
+    private TextField busyTime;
     private Label result;
     private Label timeLabel;
     private Label delayLabel;
@@ -86,6 +93,8 @@ public class SimulatorGUI extends Application implements ISimuUI {
                         controller.startSimu();
                         controller.updateFinanceUI();
                         startButton.setDisable(true);
+                        slowDownButton.setDisable(false);
+                        addSpeedButton.setDisable(false);
                         //addEventToLog("Simulation started.");
                     }
                 } catch (Exception e) {
@@ -312,5 +321,46 @@ public class SimulatorGUI extends Application implements ISimuUI {
     public void updateNetProfit(double netProfit) {
         netProfitLabel.setText("Net Profit: $" + String.format("%.2f", netProfit));
         //addEventToLog("Net profit updated: $" + String.format("%.2f", netProfit));
+    }
+
+    @Override
+    public void updateTime(double time) {
+        DecimalFormat formatter = new DecimalFormat("#0.00");
+        this.time.setText(formatter.format(time));
+    }
+
+    @Override
+    public void updateCustomersArrived(int amount) {
+        customersArrived.setText(Integer.toString(amount));
+    }
+
+    @Override
+    public void updateTakeAwaysArrived(int amount) {
+        takeAwaysArrived.setText(Integer.toString(amount));
+    }
+
+    @Override
+    public void updateCustomersServed(int amount) {
+        customersServed.setText(Integer.toString(amount));
+    }
+
+    @Override
+    public void updateTakeAwaysServed(int amount) {
+        takeAwaysServed.setText(Integer.toString(amount));
+    }
+
+    @Override
+    public void updateCustomerThroughput(double throughput) {
+        customerThroughput.setText(Double.toString(throughput));
+    }
+
+    @Override
+    public void updateTakeAwayThroughput(double throughput) {
+        takeAwayThroughput.setText(Double.toString(throughput));
+    }
+
+    @Override
+    public void updateBusyTime(double busyTime) {
+        this.busyTime.setText(Double.toString(busyTime));
     }
 }

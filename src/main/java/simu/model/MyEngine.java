@@ -70,7 +70,6 @@ public class MyEngine extends Engine {
             Waiter waiter = new Waiter();
             Waiter.addToWaiterList(waiter);
         }
-
         // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
@@ -104,6 +103,7 @@ public class MyEngine extends Engine {
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
 		AbstractCustomer c;
         Order o;
+        ServicePoint s;
         int tableEventId;
         int chefEventId;
 		switch ((EventType)e.getType()){
@@ -132,13 +132,17 @@ public class MyEngine extends Engine {
             // Customer sits down
             case SEAT:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][0].pullFromQueue();
+                s = servicePoints[tableEventId][0];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 servicePoints[tableEventId][1].addToQueue(c, clock.getTime());
                 break;
             // Waiter takes order from customer
             case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][1].pullFromQueue();
+                s = servicePoints[tableEventId][1];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 servicePoints[tableEventId][2].addToQueue(c, clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
@@ -148,7 +152,9 @@ public class MyEngine extends Engine {
                 break;
             // Waiter reads takeaway order
             case READ: // Tässäkin luodaan uusi tilaus
-                c = servicePoints[1][0].pullFromQueue();
+                s = servicePoints[1][0];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
                 setToKitchenQueue(o);
@@ -158,13 +164,17 @@ public class MyEngine extends Engine {
             // Pizza preparation servicepoints
             case PREP:
                 chefEventId = e.getId();
-                o = servicePoints[0][chefEventId].pullOrderFromQueue();
+                s = servicePoints[0][chefEventId];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
                 break;
             case OVEN:
-                o = servicePoints[0][0].pullOrderFromQueue();
+                s = servicePoints[0][0];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 if (o.getCustomer().getType().equals("Customer")) {
                     servicePoints[o.getCustomer().getTable() + 2][2].addOrderToQueue(o);
                 } else {
@@ -174,42 +184,57 @@ public class MyEngine extends Engine {
             // Waiter serves pizza to customer
             case SERVE: // Tässä poistuu order järjestelmästä
                 tableEventId = e.getId();
-                o = servicePoints[tableEventId][2].pullOrderFromQueue();
+                s = servicePoints[tableEventId][2];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 c = o.getCustomer();
                 servicePoints[tableEventId][3].addToQueue(c, clock.getTime());
                 break;
             // Customer eats followed by payment
             case EAT:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][3].pullFromQueue();
+                s = servicePoints[tableEventId][3];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 c.exitQueue(clock.getTime());
                 servicePoints[tableEventId][4].addToQueue(c, clock.getTime());
                 break;
             case PAY:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][4].pullFromQueue();
+                s = servicePoints[tableEventId][4];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 tableList[c.getTable()] = null;
+                Customer.updateCustomersServed();
+                AbstractCustomer.updateCustomersServed();
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
-                o = servicePoints[1][1].pullOrderFromQueue();
+                s = servicePoints[1][1];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 c = o.getCustomer();
                 servicePoints[1][2].addToQueue(c, clock.getTime());
                 break;
             case READY:
-                c = servicePoints[1][2].pullFromQueue();
+                s = servicePoints[1][2];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
+                TakeAway.updateTakeAwaysServed();
+                AbstractCustomer.updateCustomersServed();
                 break;
         }
+        controller.updateUI();
     }
 
 	protected void tryCEvents(){

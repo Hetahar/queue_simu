@@ -3,6 +3,8 @@ package controls;
 import javafx.application.Platform;
 import simu.framework.*;
 import simu.model.*;
+import simu.model.customerTypes.Customer;
+import simu.model.customerTypes.TakeAway;
 import view.*;
 
 public class Controller implements IControllerForModel, IControllerForView {
@@ -10,6 +12,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private IEngine engine;
 	private ISimuUI ui;
 	private final Finance finance;
+	private final Clock clock = Clock.getInstance();
 
 	public Controller(ISimuUI ui) {
 		this.ui = ui;
@@ -61,6 +64,23 @@ public class Controller implements IControllerForModel, IControllerForView {
 			ui.updateRevenue(finance.getTotalRevenue());
 			ui.updateExpenses(finance.getTotalExpenses());
 			ui.updateNetProfit(finance.getNetProfit());
+		});
+	}
+
+	@Override
+	public void updateUI() {
+		Platform.runLater(() -> {
+			ui.updateRevenue(finance.getTotalRevenue());
+			ui.updateExpenses(finance.getTotalExpenses());
+			ui.updateNetProfit(finance.getNetProfit());
+			ui.updateTime(clock.getTime());
+			ui.updateCustomersArrived(Customer.getCustomerAmount());
+			ui.updateCustomersServed(Customer.getCustomersServed());
+			ui.updateTakeAwaysServed(TakeAway.getTakeAwaysServed());
+			ui.updateTakeAwaysArrived(TakeAway.getTakeAwayAmount());
+			ui.updateCustomerThroughput(Customer.getAverageThroughputTime());
+			ui.updateTakeAwayThroughput(TakeAway.getAverageThroughputTime());
+			ui.updateBusyTime(ServicePoint.getTotalBusyTime());
 		});
 	}
 

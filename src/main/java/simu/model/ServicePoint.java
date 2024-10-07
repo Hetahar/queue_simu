@@ -14,7 +14,6 @@ public class ServicePoint {
 	* Tarjoilijalistasta tarkastetaan, että onko vapaita tarjoilijoita sen lisäksi/sen sijaan, että tarkistetaan että onko servicepoint vapaa.
 	* */
 	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Tietorakennetoteutus
-    private final LinkedList<Pizza> pizzaqueue = new LinkedList<>();
 	private final ContinuousGenerator generator;
 	private final EventList eventList;
 	private final EventType typeToBeScheduled;
@@ -23,6 +22,9 @@ public class ServicePoint {
 	private boolean occupied = false;
 	private static int i = 0;
 	private final int id;
+	private static double totalBusyTime = 0;
+	private double busyTime;
+	protected double serviceStartTime;
 	
 	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
@@ -49,7 +51,8 @@ public class ServicePoint {
 		return id;
 	}
 
-	public void startService(int i, int j, double exit) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+	public void startService(int i, int j, double exit) { //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+		serviceStartTime = exit;
 		assert queue.peek() != null;
 		queue.peek().exitQueue(exit);
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
@@ -107,5 +110,18 @@ public class ServicePoint {
 
 	public AbstractCustomer getCustomerFromQueue() {
 		return queue.peek();
+	}
+
+	public double getBusyTime() {
+		return busyTime;
+	}
+
+	public void updateBusyTime(double serviceStopTime) {
+		this.busyTime += serviceStopTime - serviceStartTime;
+		totalBusyTime += busyTime;
+	}
+
+	public static double getTotalBusyTime() {
+		return totalBusyTime;
 	}
 }

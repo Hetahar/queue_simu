@@ -20,10 +20,13 @@ public abstract class AbstractCustomer {
     private double totalTimeInQueue = 0;
     private double queueStartTime = 0;
     private static double AllCustomerQueueTime = 0;
+    private static int customersArrived = 0;
+    private static int customersServed = 0;
 
     public AbstractCustomer(){
         arrivalTime = Clock.getInstance().getTime();
         id = i++;
+        customersArrived++;
     }
 
     public double getExitTime() {
@@ -82,5 +85,17 @@ public abstract class AbstractCustomer {
 
     public double getTotalTimeInQueue() {
         return totalTimeInQueue;
+    }
+
+    public static int getCustomersArrived() {
+        return customersArrived;
+    }
+
+    public static int getCustomersServed() {
+        return customersServed;
+    }
+
+    public static void updateCustomersServed() {
+        customersServed++;
     }
 }

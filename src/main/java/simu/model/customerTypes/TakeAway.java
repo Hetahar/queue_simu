@@ -9,6 +9,9 @@ import simu.framework.Trace;
 @Table(name = "takeaways")
 public class TakeAway extends AbstractCustomer {
     private static int takeAwayAmount = 0;
+    private static int takeAwaysServed = 0;
+    private static double averageThroughputTime;
+    private static double totalThroughputTime;
     private final String type;
 
     public TakeAway() {
@@ -24,9 +27,9 @@ public class TakeAway extends AbstractCustomer {
         Trace.out(Trace.Level.INFO, "Takeaway "+id+ " arrived: " +arrivalTime);
         Trace.out(Trace.Level.INFO,"Takeaway "+id+ " left: " +exitTime);
         Trace.out(Trace.Level.INFO,"Takeaway "+id+ " took to process: " +(exitTime-arrivalTime));
-        sum += (long)(exitTime-arrivalTime);
-        double average = (double)sum/takeAwayAmount;
-        System.out.println("Takeaway throughput average time: "+ average);
+        totalThroughputTime += (exitTime-arrivalTime);
+        averageThroughputTime = totalThroughputTime/takeAwayAmount;
+        System.out.println("Takeaway throughput average time: "+ averageThroughputTime);
     }
 
     public String getType() {
@@ -35,5 +38,25 @@ public class TakeAway extends AbstractCustomer {
 
     public int getId() {
         return super.getId();
+    }
+
+    public static int getTakeAwayAmount() {
+        return takeAwayAmount;
+    }
+
+    public static int getTakeAwaysServed() {
+        return takeAwaysServed;
+    }
+
+    public static void updateTakeAwaysServed() {
+        takeAwaysServed++;
+    }
+
+    public static double getAverageThroughputTime() {
+        return averageThroughputTime;
+    }
+
+    public static double getTotalThroughputTime() {
+        return totalThroughputTime;
     }
 }
