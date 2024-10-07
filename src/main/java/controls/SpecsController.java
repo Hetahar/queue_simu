@@ -16,7 +16,8 @@ public class SpecsController {
             smallProb, medProb, largeProb,
             waterRev, sodaRev, beerRev,
             waterExp, sodaExp, beerExp,
-            waterProb, sodaProb, beerProb;
+            waterProb, sodaProb, beerProb,
+            meanAmount, varianceAmount;
     @FXML
     private Label errorLabel;
 
@@ -30,6 +31,9 @@ public class SpecsController {
             return null;
         }
         if (!validateProbabilities(fieldValues)) {
+            return null;
+        }
+        if (!validateVariance(fieldValues)) {
             return null;
         }
 
@@ -67,6 +71,10 @@ public class SpecsController {
             fieldValues.put("waterProb", Double.parseDouble(waterProb.getText()) / DIVISOR);
             fieldValues.put("sodaProb", Double.parseDouble(sodaProb.getText()) / DIVISOR);
             fieldValues.put("beerProb", Double.parseDouble(beerProb.getText()) / DIVISOR);
+
+            // mean and variance
+            fieldValues.put("meanAmount", Double.parseDouble(meanAmount.getText()));
+            fieldValues.put("varianceAmount", Double.parseDouble(varianceAmount.getText()));
         } catch (NumberFormatException e) { // if any of the values are not numbers
             errorLabel.setText("Invalid input. Please enter a number.");
             return false;
@@ -78,16 +86,27 @@ public class SpecsController {
     private boolean validateProbabilities(HashMap<String, Double> fieldValues) {
         final double TOLERANCE = 0.001; // allowed tolerance for rounding errors
         // sum of probabilities for each category
-        double totalPizzaProb = fieldValues.get("margProb")+fieldValues.get("meatProb")+fieldValues.get("vegProb");
-        double totalSizeProb = fieldValues.get("smallProb")+fieldValues.get("medProb")+fieldValues.get("largeProb");
-        double totalDrinkProb = fieldValues.get("waterProb")+fieldValues.get("sodaProb")+fieldValues.get("beerProb");
+        double totalPizzaProb = fieldValues.get("margProb") + fieldValues.get("meatProb") + fieldValues.get("vegProb");
+        double totalSizeProb = fieldValues.get("smallProb") + fieldValues.get("medProb") + fieldValues.get("largeProb");
+        double totalDrinkProb = fieldValues.get("waterProb") + fieldValues.get("sodaProb") + fieldValues.get("beerProb");
 
         // check that the probabilities add up to approximately 100%
         if (Math.abs(totalPizzaProb - 1.0) > TOLERANCE ||
-            Math.abs(totalSizeProb - 1.0) > TOLERANCE ||
-            Math.abs(totalDrinkProb - 1.0) > TOLERANCE) {
+                Math.abs(totalSizeProb - 1.0) > TOLERANCE ||
+                Math.abs(totalDrinkProb - 1.0) > TOLERANCE) {
             errorLabel.setText("Probabilities must add up to 100%.");
             return false;
-        } else { return true; }
+        } else {
+            return true;
+        }
+    }
+
+    private boolean validateVariance(HashMap<String, Double> fieldValues) {
+        if (fieldValues.get("varianceAmount") <= 0) {
+            errorLabel.setText("Variance must be greater than 0.");
+            return false;
+        } else {
+            return true;
+        }
     }
 }
