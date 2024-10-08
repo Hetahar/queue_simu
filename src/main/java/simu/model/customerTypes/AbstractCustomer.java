@@ -6,6 +6,7 @@ import simu.model.Order;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Table(name = "Customers")
 public abstract class AbstractCustomer {
     protected double arrivalTime;
     protected double exitTime;

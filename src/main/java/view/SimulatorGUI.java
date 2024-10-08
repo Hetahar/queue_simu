@@ -158,7 +158,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
 
             // result label to display total time
 
-            resultLabel = new Label("Total Time:");
+            resultLabel = new Label("Total Time (minutes):");
             result = new Label();
             result.setPrefWidth(150);
 
@@ -326,7 +326,7 @@ public class SimulatorGUI extends Application implements ISimuUI {
     @Override
     public void updateTime(double time) {
         DecimalFormat formatter = new DecimalFormat("#0.00");
-        this.time.setText(formatter.format(time));
+        this.result.setText(formatter.format(time));
     }
 
     @Override

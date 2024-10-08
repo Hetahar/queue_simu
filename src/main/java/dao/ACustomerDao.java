@@ -2,6 +2,7 @@ package dao;
 
 import datasource.MariaDbJpaConnection;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.List;
@@ -37,5 +38,17 @@ public class ACustomerDao {
         em.getTransaction().begin();
         em.remove(abstractCustomer);
         em.getTransaction().commit();
+    }
+
+    public static void truncateTables() {
+        EntityManager em = MariaDbJpaConnection.getInstance();
+        em.getTransaction().begin();
+        Query query1 = em.createNativeQuery("TRUNCATE TABLE customers");
+        query1.executeUpdate();
+        Query query2 = em.createNativeQuery("TRUNCATE TABLE orders");
+        query2.executeUpdate();
+        em.getTransaction().commit();
+        em.clear();
+        em.getEntityManagerFactory().getCache().evictAll();
     }
 }

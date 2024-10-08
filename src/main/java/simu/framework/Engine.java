@@ -1,6 +1,9 @@
 package simu.framework;
 
 import controls.IControllerForModel;
+import dao.ACustomerDao;
+import dao.OrderDao;
+import jakarta.persistence.EntityManager;
 import simu.model.customerTypes.AbstractCustomer;
 
 import static java.lang.Thread.sleep;
@@ -122,6 +125,7 @@ public abstract class Engine extends Thread implements IEngine{
 		clock.setTime(0);
 		AbstractCustomer.setI(1);
 		eventList = null;
+		ACustomerDao.truncateTables();
 	};
 
 	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
