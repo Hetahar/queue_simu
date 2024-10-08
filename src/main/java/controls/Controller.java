@@ -2,26 +2,33 @@ package controls;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 
+import javafx.stage.Stage;
 import simu.framework.*;
 import simu.model.*;
+import simu.model.customerTypes.Customer;
+import simu.model.customerTypes.TakeAway;
 import view.*;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
-	private final Finance finance;
+	private Finance finance;
+    private final Clock clock = Clock.getInstance();
 
 	//visualization mid operation
 	private IVisualization screen;
@@ -30,85 +37,139 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	//fxml elements
 	@FXML
-	private Label errorLabel;
+	private Button startButton, addSpeedButton, slowDownButton, resetButton;
 	@FXML
-	public Button startButton, addSpeedButton, slowDownButton;
+	private TextField simuTime, delay, tableAmount, waiterAmount, chefAmount;
 	@FXML
-	public TextField simuTime, delay, tableAmount, waiterAmount, chefAmount;
-	@FXML
-	private Label revenueAmount, expensesAmount, netProfitAmount, resultLabel, readyCustomersLabel;
+	private Label revenueAmount, expensesAmount, netProfitAmount, totalTimeAmount, arrivedCustomersAmount,
+			arrivedTakeAwaysAmount, readyCustomersAmount, readyTakeAwaysAmount, customerAvgThroughput,
+			takeAwayAvgThroughput, activeTimeAmount, serviceThroughput, utilization, customerWaitTime, takeAwayWaitTime,
+			responseTime, queueLength, errorLabel;
 	@FXML
 	private Pane customerArrival, pizzaQueue, pizzaCharger;
+	@FXML
+	private GridPane resultPane;
 
-	// constructor
-	public Controller() {
-		this.finance = new Finance();
-	}
+	private boolean specsGiven = false;
+	private HashMap<String, Double> specs;
+
+	// --------- initialization ------------
 
 	@FXML
 	private void initialize() {
-		screen = new Visualization3(500, 100); //customerArrival pane size
-		screen2 = new Visualization3(500, 100); //pizzaQueue pane size
-
+		screen = new Visualization3(500,100);
+		screen2 = new Visualization4(500,100);
 		customerArrival.getChildren().add((Canvas) screen);
 		pizzaQueue.getChildren().add((Canvas) screen2);
-		screen.emptyScreen();
 
+		// pizza charger
 		pizzaImageView = new ImageView();
 		pizzaCharger.getChildren().add(pizzaImageView);
+
+		initLayout();
 	}
 
+	// method to initialize the layout elements
+	private void initLayout() {
+		setVisibility(false, true); // hide the result pane and show the pizza charger
+        screen.emptyScreen(); // clear the customer visualization
+        screen2.emptyScreen(); // clear the order visualization
+		errorLabel.setText(""); // clear the error label
+		setButtons(false, true, true, true); // set the button states
+	}
+
+	// --------- engine control methods ------------
+
+	// starts the simulation
 	@Override
 	public void startSimu() {
-		engine = new MyEngine(this);
-		setEngineParameters();
 		((Thread) engine).start();
 	}
 
-	// sets the parameters for the engine
+	// initializes the engine and sets the parameters for the simulation
 	@Override
-	public void setEngineParameters() {
+	public void initializeEngine() {
 		try {
+			if (specsGiven) {
+				engine = new MyEngine(this, specs);
+				this.finance = new Finance(specs);
+			} else {
+				engine = new MyEngine(this);
+				this.finance = new Finance();
+			}
 			engine.setSimuTime(getTime());
 			engine.setDelay(getDelay());
-			engine.setTableAmount(getTableAmount());
-			engine.setWaiterAmount(getWaiterAmount());
-			engine.setChefAmount(getChefAmount());
+			engine.setTableAmount(getIntFromField(tableAmount));
+			engine.setWaiterAmount(getIntFromField(waiterAmount));
+			engine.setChefAmount(getIntFromField(chefAmount));
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Input must be a number");
 		}
 	}
 
-	// method to handle simulation start when the start button is pressed
+	// handle the start button press
 	@FXML
 	@Override
 	public void handleStartSimu() {
-		errorLabel.setText("");
 		try {
+			initializeEngine();
+			setVisibility(false, true);
+			setButtons(true, false, false, false);
 			startSimu();
-			startButton.setDisable(true);
 		} catch (Exception e) {
 			errorLabel.setText(e.getMessage());
 		}
 	}
 
-	// method to slow down the simulation
+	// handle the reset button press
+	@FXML
+	@Override
+	public void resetSimu() {
+		if (engine != null && engine instanceof Thread) {
+			((Thread) engine).interrupt();
+			engine.resetEngine();
+		}
+		finance.reset();
+		resetLayout();
+	}
+
+	// --------- speed control methods ------------
+
+	// adjust delay to slow down the simulation
 	@FXML
 	@Override
 	public void slowDown() { // hidastetaan moottorisäiettä
 		adjustDelay(1.1);
 	}
 
-	// method to speed up the simulation
+	// adjust delay to speed up the simulation
 	@FXML
 	@Override
 	public void addSpeed() { // nopeutetaan moottorisäiettä
 		adjustDelay(0.9);
 	}
 
-	// method to adjust the delay of the engine
+	// method to adjust the delay by a factor
 	public void adjustDelay(double factor) {
 		engine.setDelay((long) (engine.getDelay() * factor));
+	}
+
+    @Override
+    public void toggleDiscountDay() {
+        Pizza.setDiscountDay(!Pizza.isDiscountDay());
+        ArrivalProcess.setDiscountDay(!ArrivalProcess.isDiscountDay());
+    }
+
+	// --------- UI update methods ------------
+
+	// updates the finance values in the UI
+	@Override
+	public void updateFinanceUI() {
+		Platform.runLater(() -> {
+			setDouble(revenueAmount, finance.getTotalRevenue());
+			setDouble(expensesAmount, finance.getTotalExpenses());
+			setDouble(netProfitAmount, finance.getNetProfit());
+			});
 	}
 
 	// calculate revenue and expenses for the order
@@ -119,38 +180,54 @@ public class Controller implements IControllerForModel, IControllerForView {
 		updateFinanceUI(); // update the UI with the finance data
 	}
 
-	// updates the finance display in the UI
+	// updates the finance display in the UI while the simulation is running
 	@Override
-	public void updateFinanceUI() {
+	public void updateUI() {
 		Platform.runLater(() -> {
-			updateRevenue(finance.getTotalRevenue());
-			updateExpenses(finance.getTotalExpenses());
-			updateNetProfit(finance.getNetProfit());
+            setInt(arrivedCustomersAmount, Customer.getCustomerAmount());
+            setInt(readyCustomersAmount, Customer.getCustomersServed());
+            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwaysServed());
+            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+			setDouble(totalTimeAmount, clock.getTime());
+            setDouble(customerAvgThroughput, Customer.getAverageThroughputTime());
+            setDouble(takeAwayAvgThroughput, TakeAway.getAverageThroughputTime());
+            setDouble(activeTimeAmount, ServicePoint.getTotalBusyTime());
 		});
 	}
 
 	@Override
-	public void showReadyCustomers(int counter) {
-		Platform.runLater(() -> setReadyCustomers(counter));
-	}
+	public void visualizeCustomer() {
+		Platform.runLater(() -> getVisu().newCustomerImage());}
 
-	/*
+    @Override
+    public void visualizeOrder() {
+        Platform.runLater(() -> getVisu2().newOrderImage());
+    }
+
+	@Override
+    public void deleteOrderImage() {
+        Platform.runLater(() -> getVisu2().deleteOrderImage());
+    }
+
 	@Override
 	public void updatePizzaCharger(int quarter) {
 		//load and display the appropriate pizza image based on how long the simu has been running
 		String imagePath = "";
 		switch (quarter) {
+			case 0:
+				imagePath = "";
+				break;
 			case 1:
-				imagePath = "/QuarterPizza.png";
+				imagePath = "/1of4.png";
 				break;
 			case 2:
-				imagePath = "/HalfPizza.png";
+				imagePath = "/1of2.png";
 				break;
 			case 3:
-				imagePath = "/ThreeQuarters.png";
+				imagePath = "/3of4.png";
 				break;
 			case 4:
-				imagePath = "/FullPizza.png";
+				imagePath = "/fullPizzaCharger.png";
 				break;
 		}
 
@@ -160,95 +237,122 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
 		pizzaImageView.setImage(pizzaImage);
-	} */
-
-	@Override
-	public void showEndTime(double time) {
-		Platform.runLater(() -> setEndTime(time));
 	}
 
+	// --------- simulation end methods ------------
+
+	// display the results of the simulation when it ends
 	@Override
-	public void visualizeCustomer() {
-		Platform.runLater(() -> getVisu().newCustomerImage());
+	public void showEndResults() {
+		Platform.runLater(() -> {
+			setVisibility(true, false);
+			System.out.println("reslt pane visible" + resultPane.isVisible());
+			setButtons(true, true, true, false);
+			setDouble(serviceThroughput, engine.getAverageThroughput());
+			setDouble(utilization, engine.getUtilization());
+			setDouble(customerWaitTime, engine.getCustomerWaitTime());
+			setDouble(takeAwayWaitTime, engine.getTakeAwayWaitTime());
+			setDouble(responseTime, engine.getResponseTime());
+			setDouble(queueLength, engine.getAvgQueueLength());
+		});
 	}
 
-	public double getTime() {
+	// --------- setters ------------
+
+	public void setDouble(Label label, double value) {
+		label.setText(String.format("%.2f", value));
+	}
+
+	public void setInt(Label label, int value) {
+		label.setText(String.valueOf(value));
+	}
+
+	// --------- helpers ------------
+
+	public void setButtons(boolean start, boolean addSpeed, boolean slowDown, boolean reset) {
+		startButton.setDisable(start);
+		addSpeedButton.setDisable(addSpeed);
+		slowDownButton.setDisable(slowDown);
+		resetButton.setDisable(reset);
+	}
+
+	public void setVisibility(boolean resultVisibility, boolean chargerVisibility) {
+		resultPane.setVisible(resultVisibility);
+		pizzaCharger.setVisible(chargerVisibility);
+	}
+
+	public double getTime() throws NumberFormatException {
 		return Double.parseDouble(simuTime.getText());
 	}
 
-	public long getDelay() {
+	public long getDelay() throws NumberFormatException {
 		return Long.parseLong(delay.getText());
 	}
 
-
-	public int getTableAmount() {
-		return Integer.parseInt(tableAmount.getText());
-	}
-
-	public int getWaiterAmount() {
-		return Integer.parseInt(waiterAmount.getText());
-	}
-
-	public int getChefAmount() {
-		return Integer.parseInt(chefAmount.getText());
-	}
-
-	public void setEndTime(double time) {
-		DecimalFormat formatter = new DecimalFormat("#0.00");
-		this.resultLabel.setText("Total time: " + formatter.format(time));
-		disableSpeedButtons();
-	}
-
-	public void setReadyCustomers(int counter) {
-		this.readyCustomersLabel.setText("Ready customers: " + counter);
-	}
-
-	public void disableSpeedButtons() {
-		addSpeedButton.setDisable(true);
-		slowDownButton.setDisable(true);
+	public int getIntFromField(TextField field) throws NumberFormatException {
+		return Integer.parseInt(field.getText());
 	}
 
 	public IVisualization getVisu() {
 		return screen;
 	}
 
-	// methods to update the financial display
-	public void updateRevenue(double revenue) {
-		revenueAmount.setText(String.format("%.2f", revenue));
+	public IVisualization getVisu2() {
+		return screen2;
 	}
 
-	public void updateExpenses(double expenses) {
-		expensesAmount.setText(String.format("%.2f", expenses));
+	public void resetLayout() {
+		getVisu().emptyScreen(); // clear the customer visualization
+		getVisu2().emptyScreen(); // clear the order visualization
+		getVisu().resetCustomerCount(); // reset the customer count
+		getVisu2().resetCustomerCount(); // reset the order count
+		setVisibility(false, true);
+		updatePizzaCharger(0);
+		resetResults();
+		setButtons(false, true, true, true);
 	}
 
-	public void updateNetProfit(double netProfit) {
-		netProfitAmount.setText(String.format("%.2f", netProfit));
+	public void resetResults() {
+		setInt(arrivedCustomersAmount, 0);
+		setInt(readyCustomersAmount, 0);
+		setInt(arrivedTakeAwaysAmount, 0);
+		setInt(readyTakeAwaysAmount, 0);
+		setDouble(totalTimeAmount, 0);
+		setDouble(customerAvgThroughput, 0);
+		setDouble(takeAwayAvgThroughput, 0);
+		setDouble(activeTimeAmount, 0);
+		setDouble(revenueAmount, 0);
+		setDouble(expensesAmount, 0);
+		setDouble(netProfitAmount, 0);
+		setDouble(serviceThroughput, 0);
+		setDouble(utilization, 0);
+		setDouble(customerWaitTime, 0);
+		setDouble(takeAwayWaitTime, 0);
+		setDouble(responseTime, 0);
+		setDouble(queueLength, 0);
 	}
 
+	// --------- order specifications ------------
+
+	// opens the order specifications window when the specification button is pressed
 	@FXML
-    @Override
-    public void resetSimu() {
-        if (engine != null && engine instanceof Thread) {
-            ((Thread) engine).interrupt();
-            engine.resetEngine();
-        }
-        finance.reset();
-        getVisu().resetCustomerCount();
-        Platform.runLater(() -> {
-            getVisu().emptyScreen();
-			getVisu().resetCustomerCount();
-            updateRevenue(0);
-            updateExpenses(0);
-            updateNetProfit(0);
-			setReadyCustomers(0);
-            setEndTime(0);
-        });
-    }
-	// method to toggle discount day
-	@Override
-	public void toggleDiscountDay() {
-		Pizza.setDiscountDay(!Pizza.isDiscountDay());
-		ArrivalProcess.setDiscountDay(!ArrivalProcess.isDiscountDay());
-		//errorLabel.setText("Discount day: " + Pizza.isDiscountDay());
+	public void openSpecWindow() {
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource("/order_specifications.fxml"));
+			Parent root = loader.load();
+
+			Stage newStage = new Stage();
+			newStage.setTitle("Order Specifications");
+			newStage.setScene(new Scene(root));
+			newStage.showAndWait();
+
+			SpecsController specsController = loader.getController();
+			specs = specsController.handleSave();
+			specsGiven = true;
+
+		} catch (Exception e) {
+			System.err.println(e.getMessage());
+			errorLabel.setText("Error opening order specifications");
+		}
 	}
 }

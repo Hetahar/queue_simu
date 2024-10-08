@@ -11,26 +11,20 @@
     -fx-text-fill: white;
 }
 
-.text-field {
-    -fx-background-color: #F3C98B;
+.choice-box, checkbox {
     -fx-border-color: #B3001B;
-}
-
-.combo-box, .check-box {
     -fx-background-color: white;
+}
+
+.text-field {
     -fx-border-color: #B3001B;
 }
 
-.pane {
-    -fx-background-color: #F3C98B;
-}
-
-.vbox, .hbox {
-    -fx-padding: 10px;
-    -fx-spacing: 10px;
-}
-
-.label-large {
-    -fx-text-fill: #B3001B;
+.grid-pane {
+    -fx-background-color: #f2dfc2;
+    -fx-border-color: #f2dfc2;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 20px;
 }
 

@@ -1,57 +1,46 @@
 package simu.framework;
 
 import controls.IControllerForModel;
-import controls.Controller;
+import dao.ACustomerDao;
+import dao.OrderDao;
+import jakarta.persistence.EntityManager;
 import simu.model.customerTypes.AbstractCustomer;
 
-import static java.lang.Thread.sleep;
+import java.util.HashMap;
 
 public abstract class Engine extends Thread implements IEngine{
-	private double simuTime = 0;
-	private long delay = 0; //UUSI
-	protected int tableAmount = 0;
-	protected int waiterAmount = 0;
-	protected int chefAmount = 0;
-	private boolean running = false;
+	private static final int MINUTES_IN_DAY = 720; // for converting the days (restaurant opening hours) to minutes
+	// simulation parameters
+	private double simuTime = 0; // simulation time in minutes
+	private long delay = 0;
+	protected int tableAmount = 0, waiterAmount = 0, chefAmount = 0;
 
-	private static final int MINUTES_IN_DAY = 720;
-	
+	// pizza charger variables
+	private double quarterSimuTime, halfSimuTime, threeQuarterSimuTime, fullPizzaSimuTime;
+	private boolean quarterUpdated = false, halfUpdated = false, threeQuarterUpdated = false;
+
+	private boolean running = false; // simulation state
 	private final Clock clock;
-	
 	protected EventList eventList;
-	protected IControllerForModel controller; //UUSI
+	protected IControllerForModel controller;
 
+	// constructor
 	public Engine(IControllerForModel controller) {
-
 		this.controller = controller;
-
-		clock = Clock.getInstance(); // Otetaan kello muuttujaan yksinkertaistamaan koodia
-		
+		clock = Clock.getInstance();
 		eventList = new EventList();
-		
-		// Palvelupisteet luodaan simu.model-pakkauksessa Moottorin aliluokassa
 	}
+
+	// setters and getters for the simulation parameters
 
 	@Override
-	public void setSimuTime(double time) {
-		simuTime = convertTime(time);
-	}
+	public void setSimuTime(double time) { simuTime = convertTime(time); }
 
-	// Converts the time from days to minutes
 	@Override
-	public double convertTime(double time) {
-		return time * MINUTES_IN_DAY;
-	}
+	public void setDelay(long delay) { this.delay = delay; }
 
-	@Override //UUSI
-	public void setDelay(long delay) {
-		this.delay = delay;
-	}
-
-	@Override //UUSI
-	public long getDelay() {
-		return delay;
-	}
+	@Override
+	public long getDelay() { return delay; }
 
 	@Override
 	public void setTableAmount(int amount) { this.tableAmount = amount; }
@@ -71,70 +60,62 @@ public abstract class Engine extends Thread implements IEngine{
 	@Override
 	public int getChefAmount() { return chefAmount; }
 
+	private double currentTime(){
+		return eventList.getNextTime();
+	}
+
+	// Converts the time from days to minutes (restaurant opening hours)
+	@Override
+	public double convertTime(double time) { return time * MINUTES_IN_DAY; }
+
 	public void run(){
-		presets(); // luodaan mm. ensimmäinen tapahtuma
-        running = true;
+		running = true;
+		presets(); // initialize the first event
 
-		//pizza charger presets
-		double quarterSimuTime = simuTime / 4;
-		double halfSimuTime = simuTime / 2;
-		double threeQuarterSimuTime = 3 * simuTime / 4;
-		boolean quarterUpdated = false;
-		boolean halfUpdated = false;
-		boolean threeQuarterUpdated = false;
+		setUpPizzaChargerPresets();
 
-		while (simulating() && running){
+		while (simulating() && running) {
 			delay();
+
 			if (eventList != null) {
 				Trace.out(Trace.Level.INFO, "\nA-phase: current time " + currentTime());
 				clock.setTime(currentTime());
 
-				Trace.out(Trace.Level.INFO, "\nB-phase:" );
+				Trace.out(Trace.Level.INFO, "\nB-phase:");
 				executeBEvents();
 
-				Trace.out(Trace.Level.INFO, "\nC-phase:" );
+				Trace.out(Trace.Level.INFO, "\nC-phase:");
 				tryCEvents();
 
-				/*
-                //pizza charger update
-                if (!quarterUpdated && clock.getTime() >= quarterSimuTime) {
-                    controller.updatePizzaCharger(1);
-                    quarterUpdated = true;
-                }
-
-                if (!halfUpdated && clock.getTime() >= halfSimuTime) {
-                    controller.updatePizzaCharger(2);
-                    halfUpdated = true;
-                }
-
-                if (!threeQuarterUpdated && clock.getTime() >= threeQuarterSimuTime) {
-                    controller.updatePizzaCharger(3);
-                    threeQuarterUpdated = true;
-                } */
+				updatePizzaCharger();
 			}
 		}
-		if (running) {
-			results();
-            //controller.updatePizzaCharger(4);
-		}
+		results();
 	}
-	
+
+	// sets up the pizza charger presets for the updates
+	private void setUpPizzaChargerPresets() {
+		quarterSimuTime = simuTime / 4;
+		halfSimuTime = simuTime / 2;
+		threeQuarterSimuTime = 3 * simuTime / 4;
+		fullPizzaSimuTime = simuTime-10; // to update the pizza charger to full right before the simulation ends
+	}
+
+	// executes the events in the event list
 	private void executeBEvents(){
 		while (eventList.getNextTime() == clock.getTime()){
 			executeEvent(eventList.remove());
 		}
 	}
 
-	private double currentTime(){
-		return eventList.getNextTime();
-	}
-	
+	// returns true if the simulation will continue
 	private boolean simulating(){
 		Trace.out(Trace.Level.INFO, "Clock time: " + clock.getTime());
 		return clock.getTime() < simuTime;
 	}
 
-	private void delay() { // UUSI
+	// delays the simulation
+	private void delay() {
 		Trace.out(Trace.Level.INFO, "Delay " + delay);
 		try {
 			sleep(delay);
@@ -143,20 +124,43 @@ public abstract class Engine extends Thread implements IEngine{
 		}
 	}
 
+	// stops the simulation when reset
+	@Override
 	public void resetEngine() {
 		running = false;
 		clock.setTime(0);
 		AbstractCustomer.setI(1);
 		eventList = null;
+		ACustomerDao.truncateTables();
 	};
 
-	protected abstract void executeEvent(Event t);  // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+	// updates the pizza charger based on the simulation time
+	private void updatePizzaCharger() {
+		double currentTime = clock.getTime();
+		if (!quarterUpdated && currentTime >= quarterSimuTime) {
+			controller.updatePizzaCharger(1);
+			quarterUpdated = true;
+		}
 
-	protected abstract void tryCEvents();	// Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+		if (!halfUpdated && currentTime >= halfSimuTime) {
+			controller.updatePizzaCharger(2);
+			halfUpdated = true;
+		}
 
-	protected abstract void presets(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+		if (!threeQuarterUpdated && currentTime >= threeQuarterSimuTime) {
+			controller.updatePizzaCharger(3);
+			threeQuarterUpdated = true;
+		}
 
-	protected abstract void results(); // Määritellään simu.model-pakkauksessa Moottorin aliluokassa
+		if (threeQuarterUpdated && currentTime >= fullPizzaSimuTime) {
+			controller.updatePizzaCharger(4);
+		}
+	}
 
+	// abstract methods implemented in the subclasses
+	protected abstract void executeEvent(Event t);
+	protected abstract void tryCEvents();
+	protected abstract void presets();
+	protected abstract void results();
 	protected abstract void setupServicePoints();
 }

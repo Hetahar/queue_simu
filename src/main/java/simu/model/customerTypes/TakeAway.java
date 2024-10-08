@@ -1,10 +1,17 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import simu.framework.Trace;
 
+@Entity
+@Table(name = "takeaways")
 public class TakeAway extends AbstractCustomer {
     private static int takeAwayAmount = 0;
-    private static long totalResponseTime = 0;
+    private static int takeAwaysServed = 0;
+    private static double averageThroughputTime;
+    private static double totalThroughputTime;
     private final String type;
 
     public TakeAway() {
@@ -15,15 +22,14 @@ public class TakeAway extends AbstractCustomer {
     }
 
     @Override
-    public void report() {
-        Trace.out(Trace.Level.INFO, "\nTakeaway " + id + " ready! ");
-        Trace.out(Trace.Level.INFO, "Takeaway " + id + " arrived: " + arrivalTime);
-        Trace.out(Trace.Level.INFO, "Takeaway " + id + " left: " + exitTime);
-        Trace.out(Trace.Level.INFO, "Takeaway " + id + " took to process: " + getResponseTime());
-        lastResponseTime = getResponseTime();
-        totalResponseTime += lastResponseTime;
-        double average = (double) totalResponseTime / takeAwayAmount;
-        System.out.println("Takeaway throughput average time: " + average);
+    public void report(){
+        Trace.out(Trace.Level.INFO, "\nTakeaway "+ id + " ready! ");
+        Trace.out(Trace.Level.INFO, "Takeaway "+id+ " arrived: " +arrivalTime);
+        Trace.out(Trace.Level.INFO,"Takeaway "+id+ " left: " +exitTime);
+        Trace.out(Trace.Level.INFO,"Takeaway "+id+ " took to process: " +(exitTime-arrivalTime));
+        totalThroughputTime += (exitTime-arrivalTime);
+        averageThroughputTime = totalThroughputTime/takeAwayAmount;
+        System.out.println("Takeaway throughput average time: "+ averageThroughputTime);
     }
 
     public String getType() {
@@ -34,7 +40,23 @@ public class TakeAway extends AbstractCustomer {
         return super.getId();
     }
 
-    public static long getTotalResponseTime() {
-        return totalResponseTime;
+    public static int getTakeAwayAmount() {
+        return takeAwayAmount;
+    }
+
+    public static int getTakeAwaysServed() {
+        return takeAwaysServed;
+    }
+
+    public static void updateTakeAwaysServed() {
+        takeAwaysServed++;
+    }
+
+    public static double getAverageThroughputTime() {
+        return averageThroughputTime;
+    }
+
+    public static double getTotalThroughputTime() {
+        return totalThroughputTime;
     }
 }

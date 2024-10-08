@@ -1,90 +1,59 @@
 package simu.model;
 
-import eduni.distributions.ContinuousGenerator;
-import eduni.distributions.Uniform;
+import eduni.distributions.RandomGenerator;
 import simu.model.customerTypes.AbstractCustomer;
 
+import java.util.HashMap;
+
 public class OrderRandomizer {
-    private final ContinuousGenerator randomGen;
+    private final RandomGenerator randomGen;
+    private final HashMap<String, Double> specs;
 
-    // adjustable probability variables
-    private double margheritaProbability = 0.1;
-    private double meatLoverProbability = 0.5;
-    // private double veganProbability = 0.1;
-
-    private double sodaProbability = 0.5;
-    private double waterProbability = 0.3;
-    // private double beerProbability = 0.2;
-
-    private double smallSizeProbability = 0.25;
-    private double mediumSizeProbability = 0.55;
-    // private double largeSizeProbability = 0.2;
-
-    public OrderRandomizer(ContinuousGenerator randomGen) {
+    public OrderRandomizer(RandomGenerator randomGen, HashMap<String, Double> specs) {
         this.randomGen = randomGen;
-    }
-
-    // setters for changing probabilities
-    public void setPizzaProbabilities(double margherita, double meatLover) {
-        if (margherita + meatLover <= 0 || margherita + meatLover >= 1) {
-            throw new IllegalArgumentException("The sum of pizza probabilities must be greater than 0 and less than 1.");
-        }
-        this.margheritaProbability = margherita;
-        this.meatLoverProbability = meatLover;
-        // this.veganProbability = 1 - (margherita + meatLover);
-    }
-
-    public void setDrinkProbabilities(double soda, double water) {
-        if (soda + water <= 0 || soda + water >= 1) {
-            throw new IllegalArgumentException("The sum of drink probabilities must be greater than 0 and less than 1.");
-        }
-        this.sodaProbability = soda;
-        this.waterProbability = water;
-        // this.beerProbability = 1 - (soda + water);
-    }
-
-
-    public void setSizeProbabilities(double small, double medium) {
-        if (small + medium <= 0 || small + medium >= 1) {
-            throw new IllegalArgumentException("The sum of size probabilities must be greater than 0 and less than 1.");
-        }
-        this.smallSizeProbability = small;
-        this.mediumSizeProbability = medium;
-        // this.largeSizeProbability = 1 - (small + medium);
+        this.specs = specs;
     }
 
     public PizzaNames generateRandomPizza() {
         double rand = randomGen.sample();
+        double margProb = specs.get("margProb");
+        double meatProb = specs.get("meatProb");
 
-        if (rand < margheritaProbability) {
+        if (rand < margProb) { // probability for margherita
             return PizzaNames.MARGHERITA;
-        } else if (rand < margheritaProbability + meatLoverProbability) {
+        } else if (rand < (margProb + meatProb)) { // probability for meat lover
             return PizzaNames.MEATLOVER;
-        } else {
+        } else { // probability for vegan
             return PizzaNames.VEGAN;
         }
     }
 
     public DrinkNames generateRandomDrink() {
         double rand = randomGen.sample();
+        double sodaProb = specs.get("sodaProb");
+        System.out.println("sodaProb: " + sodaProb);
+        double waterProb = specs.get("waterProb");
+        System.out.println("waterProb: " + waterProb);
 
-        if (rand < sodaProbability) {
+        if (rand < sodaProb) { // probability for soda
             return DrinkNames.SODA;
-        } else if (rand < sodaProbability + waterProbability) {
+        } else if (rand < (sodaProb + waterProb)) { // probability for water
             return DrinkNames.WATER;
-        } else {
+        } else { // probability for beer
             return DrinkNames.BEER;
         }
     }
 
     public PizzaSizes generateRandomSize() {
         double rand = randomGen.sample();
+        double smallProb = specs.get("smallProb");
+        double medProb = specs.get("medProb");
 
-        if (rand < smallSizeProbability) {
+        if (rand < smallProb) { // Probability for small
             return PizzaSizes.SMALL;
-        } else if (rand < smallSizeProbability + mediumSizeProbability) {
+        } else if (rand < (smallProb + medProb)) { // Probability for medium
             return PizzaSizes.MEDIUM;
-        } else {
+        } else { // Probability for large
             return PizzaSizes.LARGE;
         }
     }

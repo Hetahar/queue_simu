@@ -9,12 +9,11 @@ import simu.model.customerTypes.AbstractCustomer;
 // TODO:
 // Implement service point-specific functionalities, calculations (+ necessary variables), and reporting.
 public class ServicePoint {
-	// In the final version, there can be multiple service points of the same type (like multiple tables).
-	// Whenever a service point (requiring a waiter) starts being used, a waiter is assigned to it.
-	// The waiter list is checked for available waiters in addition to checking if the service point is free.
-
-	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Queue data structure implementation
-	private final LinkedList<Pizza> pizzaQueue = new LinkedList<>();
+	/* Lopullisessa versiossa voi olla useampia samoja servicepointteja (koska monta pöytää)
+	* Aina, kun servicepointin (joka vaatii tarjoilijan) käyttö aloitetaan, niin siihen liitetään tarjoilija.
+	* Tarjoilijalistasta tarkastetaan, että onko vapaita tarjoilijoita sen lisäksi/sen sijaan, että tarkistetaan että onko servicepoint vapaa.
+	* */
+	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Tietorakennetoteutus
 	private final ContinuousGenerator generator;
 	private final EventList eventList;
 	private final EventType typeToBeScheduled;
@@ -23,11 +22,12 @@ public class ServicePoint {
 	private boolean occupied = false;
 	private static int i = 0;
 	private final int id;
-	private static double totalBusyTime = 0.0;
+	private static double totalBusyTime = 0;
+	private double busyTime;
+	protected double serviceStartTime;
 
-	// queue strategy; // order of the customers in the queue
+	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
-	private double busyTime = 0.0; // B, active time in service point (unique time for each service point)
 
 	public ServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
 		this.eventList = eventList;
@@ -36,13 +36,12 @@ public class ServicePoint {
 		id = i++;
 	}
 
-	// add a customer to the queue
-	public void addToQueue(AbstractCustomer c) { // first customer from the queue is in service
+	public void addToQueue(AbstractCustomer c, double start){   // Jonon 1. asiakas aina palvelussa
 		queue.add(c);
+		c.enterQueue(start);
 	}
 
-	// remove the customer who was being served
-	public AbstractCustomer pullFromQueue() {
+	public AbstractCustomer pullFromQueue(){  // Poistetaan palvelussa ollut
 		occupied = false;
 		releaseWaiter();
 		return queue.poll();
@@ -52,19 +51,17 @@ public class ServicePoint {
 		return id;
 	}
 
-    // start a new service; the customer is in the queue during service
-	public void startService(int i, int j) {
+	public void startService(int i, int j, double exit) { //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+		serviceStartTime = exit;
 		assert queue.peek() != null;
+		queue.peek().exitQueue(exit);
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
-
 		occupied = true;
 		if (j != 3) { // j is 3 if customer event is eat.
 			assignWaiter();
 		}
-		double serviceTime = generator.sample();
-        busyTime += serviceTime; // add service time to busy time
-		totalBusyTime += busyTime; // update total busy time
-        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+serviceTime, i));
+		double servicetime = generator.sample();
+		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 
     // check if the service point is occupied
@@ -85,8 +82,7 @@ public class ServicePoint {
         return Waiter.getAvailableWaiter(waiterList) != null;
     }
 
-    // assign a waiter to the service point
-	private void assignWaiter() {
+	private void assignWaiter() { //aseta waiter servicepointin käyttöön
 			waiter = Waiter.getAvailableWaiter(waiterList);
 			if (waiter != null) {
 				waiter.setOccupied(true);
@@ -94,8 +90,7 @@ public class ServicePoint {
 			}
 	}
 
-	// release the waiter when done
-	public void releaseWaiter() {
+	private void releaseWaiter() { //vapauta tarjoilija
 		if (waiter != null) {
 			System.out.println("Released waiter: " + waiter.getId());
 			waiter.setOccupied(false);
@@ -105,22 +100,30 @@ public class ServicePoint {
 
 	// report the exit of a customer from the system
 	public void report() {
-		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Should be done before polling the customer
+		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Tehtävä ennen asiakkaan pollaamista(?)
+	}
+
+	public void addOrderToQueue(Order p) {
+	}
+
+	public Order pullOrderFromQueue() {
+		return null;
+	}
+
+	public AbstractCustomer getCustomerFromQueue() {
+		return queue.peek();
 	}
 
 	public double getBusyTime() {
 		return busyTime;
 	}
 
+	public void updateBusyTime(double serviceStopTime) {
+		this.busyTime += serviceStopTime - serviceStartTime;
+		totalBusyTime += busyTime;
+	}
+
 	public static double getTotalBusyTime() {
 		return totalBusyTime;
-	}
-
-	// additional methods for handling pizza orders if needed
-	public void addOrderToQueue(Order p) {
-	}
-
-	public Order pullOrderFromQueue() {
-		return null;
 	}
 }

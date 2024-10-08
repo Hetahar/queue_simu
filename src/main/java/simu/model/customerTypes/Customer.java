@@ -1,33 +1,56 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.*;
 import simu.framework.*;
+import simu.model.customerTypes.AbstractCustomer;
 
+@Entity
+@Table(name = "customers")
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
-	private static long totalResponseTime = 0;
-	private final String type;
-	private final int table;
-	private double averageThroughput;
+	private static int customersServed = 0;
+	private static double averageThroughputTime;
+	private static double totalThroughputTime;
+	private String type;
 
-	public Customer(int table) {
+	public Customer(int table){
 		super();
-		this.table = table;
+		setTable(table);
 		type = "Customer";
 		customerAmount++;
 		arrivalTime = Clock.getInstance().getTime();
-		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at " + arrivalTime);
+		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at "+arrivalTime);
+	}
+
+	public Customer() {
 	}
 
 	@Override
-	public void report() {
-		Trace.out(Trace.Level.INFO, "\nCustomer " + id + " ready! ");
-		Trace.out(Trace.Level.INFO, "Customer " + id + " arrived: " + arrivalTime);
-		Trace.out(Trace.Level.INFO, "Customer " + id + " exited: " + exitTime);
-		Trace.out(Trace.Level.INFO, "Customer " + id + " stayed for: " + getResponseTime());
-		lastResponseTime = getResponseTime();
-		totalResponseTime += lastResponseTime;
-		averageThroughput = (double) totalResponseTime / customerAmount;
-		System.out.println("Customer throughput average time: " + averageThroughput);
+	public double getExitTime() {
+		return exitTime;
+	}
+    @Override
+	public void setExitTime(double exitTime) {
+		this.exitTime = exitTime;
+	}
+    @Override
+	public double getArrivalTime() {
+		return arrivalTime;
+	}
+    @Override
+	public void setArrivalTime(double arrivalTime) {
+		this.arrivalTime = arrivalTime;
+	}
+
+	@Override
+	public void report(){
+		Trace.out(Trace.Level.INFO, "\nCustomer "+id+ " ready! ");
+		Trace.out(Trace.Level.INFO, "Customer "+id+ " arrived: " +arrivalTime);
+		Trace.out(Trace.Level.INFO,"Customer "+id+ " exited: " +exitTime);
+		Trace.out(Trace.Level.INFO,"Customer "+id+ " stayed for: " +(exitTime-arrivalTime));
+		totalThroughputTime += (exitTime-arrivalTime);
+		averageThroughputTime = totalThroughputTime/customerAmount;
+		System.out.println("The average throughput time of customers so far "+ averageThroughputTime);
 	}
 
 	public String getType() {
@@ -38,12 +61,23 @@ public class Customer extends AbstractCustomer {
 		return super.getId();
 	}
 
-	@Override
-	public int getTable() {
-		return table;
+	public static int getCustomerAmount() {
+		return customerAmount;
 	}
 
-	public static long getTotalResponseTime() {
-		return totalResponseTime;
+	public static int getCustomersServed() {
+		return customersServed;
+	}
+
+	public static void updateCustomersServed() {
+		customersServed++;
+	}
+
+	public static double getAverageThroughputTime() {
+		return averageThroughputTime;
+	}
+
+	public static double getTotalThroughputTime() {
+		return totalThroughputTime;
 	}
 }

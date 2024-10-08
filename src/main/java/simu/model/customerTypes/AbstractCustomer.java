@@ -1,21 +1,33 @@
 package simu.model.customerTypes;
 
+import jakarta.persistence.*;
 import simu.framework.Clock;
 import simu.model.Order;
 
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Table(name = "Customers")
 public abstract class AbstractCustomer {
     protected double arrivalTime;
     protected double exitTime;
-    protected final int id;
+    @Id
+    protected int id;
     private static int i = 1;
     protected static long sum = 0;
-    private int table = 0;
+    @Column(name = "`table`")
+    private int table;
+    @OneToOne
     private Order order;
-    protected static long lastResponseTime = 0;
+    private double totalTimeInQueue = 0;
+    private double queueStartTime = 0;
+    private static double AllCustomerQueueTime = 0;
+    private static int customersArrived = 0;
+    private static int customersServed = 0;
 
     public AbstractCustomer(){
-        id = i++;
         arrivalTime = Clock.getInstance().getTime();
+        id = i++;
+        customersArrived++;
     }
 
     public double getExitTime() {
@@ -38,16 +50,16 @@ public abstract class AbstractCustomer {
         return id;
     }
 
-    public static int getI() {
-        return i;
-    }
-
     public abstract void report();
 
     public abstract String getType();
 
     public int getTable() {
         return table;
+    }
+
+    public void setTable(int table) {
+        this.table = table;
     }
 
     public void setOrder(Order order) {
@@ -58,15 +70,33 @@ public abstract class AbstractCustomer {
         return order;
     }
 
-    public static void setI(int num) {
-        i = num;
+    public static void setI(int i) {
+        AbstractCustomer.i = i;
     }
 
-    public long getResponseTime() {
-        return (long) (exitTime - arrivalTime);
+    public void enterQueue(double start) {
+        queueStartTime = start;
     }
 
-    public static long getLastResponseTime() {
-        return lastResponseTime;
+    public void exitQueue(double end) {
+        double queueTime = end - queueStartTime;
+        totalTimeInQueue += queueTime;
+        AbstractCustomer.AllCustomerQueueTime += queueTime;
+    }
+
+    public double getTotalTimeInQueue() {
+        return totalTimeInQueue;
+    }
+
+    public static int getCustomersArrived() {
+        return customersArrived;
+    }
+
+    public static int getCustomersServed() {
+        return customersServed;
+    }
+
+    public static void updateCustomersServed() {
+        customersServed++;
     }
 }
