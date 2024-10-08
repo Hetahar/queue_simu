@@ -7,6 +7,9 @@ import simu.framework.*;
 @Table(name = "customers")
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
+	private static int customersServed = 0;
+	private static double averageThroughputTime;
+	private static double totalThroughputTime;
 	private String type;
 
 	public Customer(int table){
@@ -44,9 +47,9 @@ public class Customer extends AbstractCustomer {
 		Trace.out(Trace.Level.INFO, "Customer "+id+ " arrived: " +arrivalTime);
 		Trace.out(Trace.Level.INFO,"Customer "+id+ " exited: " +exitTime);
 		Trace.out(Trace.Level.INFO,"Customer "+id+ " stayed for: " +(exitTime-arrivalTime));
-		sum += (long)(exitTime-arrivalTime);
-		double average = (double)sum/customerAmount;
-		System.out.println("The average throughput time of customers so far "+ average);
+		totalThroughputTime += (exitTime-arrivalTime);
+		averageThroughputTime = totalThroughputTime/customerAmount;
+		System.out.println("The average throughput time of customers so far "+ averageThroughputTime);
 	}
 
 	public String getType() {
@@ -57,4 +60,23 @@ public class Customer extends AbstractCustomer {
 		return super.getId();
 	}
 
+	public static int getCustomerAmount() {
+		return customerAmount;
+	}
+
+	public static int getCustomersServed() {
+		return customersServed;
+	}
+
+	public static void updateCustomersServed() {
+		customersServed++;
+	}
+
+	public static double getAverageThroughputTime() {
+		return averageThroughputTime;
+	}
+
+	public static double getTotalThroughputTime() {
+		return totalThroughputTime;
+	}
 }

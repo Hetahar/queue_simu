@@ -20,4 +20,20 @@ public interface ISimuUI {
 	void updateExpenses(double totalExpenses);
 
 	void updateNetProfit(double netProfit);
+
+	void updateTime(double time);
+
+	void updateCustomersArrived(int amount);
+
+	void updateTakeAwaysArrived(int amount);
+
+	void updateCustomersServed(int amount);
+
+	void updateTakeAwaysServed(int amount);
+
+	void updateCustomerThroughput(double throughput);
+
+	void updateTakeAwayThroughput(double throughput);
+
+	void updateBusyTime(double busyTime);
 }

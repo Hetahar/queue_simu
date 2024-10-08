@@ -1,6 +1,9 @@
 package simu.framework;
 
 import controls.IControllerForModel;
+import dao.ACustomerDao;
+import dao.OrderDao;
+import jakarta.persistence.EntityManager;
 import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.HashMap;
@@ -125,10 +128,11 @@ public abstract class Engine extends Thread implements IEngine{
 	@Override
 	public void resetEngine() {
 		running = false;
-		clock.setTime(0); // reset the clock
-		AbstractCustomer.setI(1); // reset the customer counter
-		eventList = null; // reset the event list
-	}
+		clock.setTime(0);
+		AbstractCustomer.setI(1);
+		eventList = null;
+		ACustomerDao.truncateTables();
+	};
 
 	// updates the pizza charger based on the simulation time
 	private void updatePizzaCharger() {

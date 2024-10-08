@@ -17,6 +17,8 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import simu.framework.*;
 import simu.model.*;
+import simu.model.customerTypes.Customer;
+import simu.model.customerTypes.TakeAway;
 import view.*;
 
 import java.text.DecimalFormat;
@@ -26,6 +28,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
 	private Finance finance;
+    private ISimuUI ui;
+    private final Clock clock = Clock.getInstance();
 
 	//visualization mid operation
 	private IVisualization screen;
@@ -168,13 +172,21 @@ public class Controller implements IControllerForModel, IControllerForView {
 		updateFinanceUI(); // update the UI with the finance data
 	}
 
+	// updates the finance display in the UI
 	@Override
 	public void updateUI(double time, int readyCustomers) {
 		Platform.runLater(() -> {
 			setEndTime(time);
 			setReadyCustomers(readyCustomers);
+            ui.updateTime(clock.getTime());
+            ui.updateCustomersArrived(Customer.getCustomerAmount());
+            ui.updateCustomersServed(Customer.getCustomersServed());
+            ui.updateTakeAwaysServed(TakeAway.getTakeAwaysServed());
+            ui.updateTakeAwaysArrived(TakeAway.getTakeAwayAmount());
+            ui.updateCustomerThroughput(Customer.getAverageThroughputTime());
+            ui.updateTakeAwayThroughput(TakeAway.getAverageThroughputTime());
+            ui.updateBusyTime(ServicePoint.getTotalBusyTime());
 		});
-
 	}
 
 	@Override

@@ -1,6 +1,8 @@
 package simu.model;
 
 import controls.IControllerForModel;
+import dao.ACustomerDao;
+import dao.OrderDao;
 import simu.framework.*;
 import eduni.distributions.Normal;
 import eduni.distributions.RandomGenerator;
@@ -9,14 +11,26 @@ import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
+    private final ACustomerDao aCustomerDao;
+    private final OrderDao orderDao;
     private final Finance finance;
+    private final Clock clock = Clock.getInstance();
     private ServicePoint[][] servicePoints;
-    int customerCounter = 0;
+    private AbstractCustomer[] tableList;
+    private double totalTimeInQueue;
+    private double averageThroughput;
+    private double utilization;
+    private double customerWaitTime;
+    private double takeAwayWaitTime;
+    private double responseTime;
+    private double avgQueueLength;
+
 
     // constructor with custom specifications
     public MyEngine(IControllerForModel controller, HashMap<String, Double> specs) {
@@ -30,6 +44,8 @@ public class MyEngine extends Engine {
         // creates the arrival process with the mean and variance from the specs or default values if specs is null
         System.out.println("Mean: " + specs.get("mean") + " Variance: " + specs.get("variance"));
         arrivalProcess = new ArrivalProcess(new Normal(specs.get("meanAmount"), specs.get("varianceAmount")), eventList);
+        aCustomerDao = new ACustomerDao();
+        orderDao = new OrderDao();
     }
 
     public MyEngine(IControllerForModel controller) {
@@ -43,6 +59,7 @@ public class MyEngine extends Engine {
         int tables = getTableAmount();
         int waiters = getWaiterAmount();
         int chefs = getChefAmount();
+        tableList = new AbstractCustomer[tables];
 
         servicePoints = new ServicePoint[tables + 2][];
         ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
@@ -72,7 +89,6 @@ public class MyEngine extends Engine {
             Waiter waiter = new Waiter();
             Waiter.addToWaiterList(waiter);
         }
-
         // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
@@ -104,9 +120,9 @@ public class MyEngine extends Engine {
 
 	@Override
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
-
 		AbstractCustomer c;
         Order o;
+        ServicePoint s;
         int shortestQueue = 0;
         int currentQueue;
         int shortest = 0;
@@ -115,71 +131,77 @@ public class MyEngine extends Engine {
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                // Adds customer to first free table
-                currentQueue = servicePoints[2][0].getQueueSize();
-                for (int i = 2; i < servicePoints.length; i++) {
-                    if (servicePoints[i][0].getQueueSize() <= shortestQueue) {
-                        servicePoints[i][0].addToQueue(new Customer(i));
-                        arrivalProcess.generateNext();
-                        controller.visualizeCustomer();
-                        break;
-                    } else if (servicePoints[i][0].getQueueSize() < currentQueue) {
-                        currentQueue = servicePoints[i][0].getQueueSize();
-                        shortest = i;
+                // Adds customer to first free table. If no free tables, customer gets turned around
+                    for (int i = 0; i < tableList.length; i++) {
+                        if (tableList[i] == null) {
+                            AbstractCustomer customer = new Customer(i);
+                            tableList[i] = customer;
+                            servicePoints[i + 2][0].addToQueue(customer, clock.getTime());
+                            aCustomerDao.persist(customer);
+                            controller.visualizeCustomer();
+                            break;
+                        }
                     }
-                } // If no free tables, adds customer to table with the shortest queue.
-                if (currentQueue > shortestQueue) {
-                    servicePoints[shortest][0].addToQueue(new Customer(shortest));
-                    arrivalProcess.generateNext();
-                    controller.visualizeCustomer();
-                }
-                break;
+                    arrivalProcess.generateNext(); // generates next customer regardless of previous outcome
+                    break;
             case ARR2:
-                servicePoints[1][0].addToQueue(new TakeAway());
+                AbstractCustomer takeAway = new TakeAway();
+                servicePoints[1][0].addToQueue(takeAway, clock.getTime());
+                aCustomerDao.persist(takeAway);
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
                 break;
             // Customer sits down
             case SEAT:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][0].pullFromQueue();
-                servicePoints[tableEventId][1].addToQueue(c);
+                s = servicePoints[tableEventId][0];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
+                servicePoints[tableEventId][1].addToQueue(c, clock.getTime());
                 break;
             // Waiter takes order from customer
             case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][1].pullFromQueue();
-                servicePoints[tableEventId][2].addToQueue(c);
+                s = servicePoints[tableEventId][1];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
+                servicePoints[tableEventId][2].addToQueue(c, clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 controller.visualizeOrder();
                 c.setOrder(o);
                 setToKitchenQueue(o);
+                orderDao.persist(o);
+                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 break;
             // Waiter reads takeaway order
             case READ: // Tässäkin luodaan uusi tilaus
-                c = servicePoints[1][0].pullFromQueue();
+                s = servicePoints[1][0];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
+                servicePoints[1][1].addToQueue(c, clock.getTime());
                 setToKitchenQueue(o);
+                orderDao.persist(o);
+                aCustomerDao.update(aCustomerDao.find(c.getId()));
                 controller.visualizeOrder();
-                if (servicePoints[0][1].getQueueSize() <= servicePoints[0][2].getQueueSize()) {
-                    servicePoints[0][1].addOrderToQueue(o);
-                } else {
-                    servicePoints[0][2].addOrderToQueue(o);
-                }
                 break;
             // Pizza preparation servicepoints
             case PREP:
                 chefEventId = e.getId();
-                o = servicePoints[0][chefEventId].pullOrderFromQueue();
+                s = servicePoints[0][chefEventId];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 finance.addOrderExp(o);
                 controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
                 break;
             case OVEN:
-                o = servicePoints[0][0].pullOrderFromQueue();
+                s = servicePoints[0][0];
+                o = s.pullOrderFromQueue();
+                s.updateBusyTime(clock.getTime());
                 if (o.getCustomer().getType().equals("Customer")) {
-                    servicePoints[o.getCustomer().getTable()][2].addOrderToQueue(o);
+                    servicePoints[o.getCustomer().getTable() + 2][2].addOrderToQueue(o);
                 } else {
                     servicePoints[1][1].addOrderToQueue(o);
                 }
@@ -187,72 +209,120 @@ public class MyEngine extends Engine {
             // Waiter serves pizza to customer
             case SERVE: // Tässä poistuu order järjestelmästä
                 tableEventId = e.getId();
-                o = servicePoints[tableEventId][2].pullOrderFromQueue();
-                c = o.getCustomer();
+                s = servicePoints[tableEventId][2];
+                o = s.pullOrderFromQueue();
+                c = s.pullFromQueue();
                 controller.deleteOrderImage();
-                servicePoints[tableEventId][3].addToQueue(c);
+                s.updateBusyTime(clock.getTime());
+                servicePoints[tableEventId][3].addToQueue(c, clock.getTime());
                 break;
             // Customer eats followed by payment
             case EAT:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][3].pullFromQueue();
-                servicePoints[tableEventId][4].addToQueue(c);
+                s = servicePoints[tableEventId][3];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
+                c.exitQueue(clock.getTime());
+                servicePoints[tableEventId][4].addToQueue(c, clock.getTime());
                 break;
             case PAY:
                 tableEventId = e.getId();
-                c = servicePoints[tableEventId][4].pullFromQueue();
+                s = servicePoints[tableEventId][4];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
-                customerCounter++;
-                controller.updateUI(Clock.getInstance().getTime(), customerCounter);
+                tableList[c.getTable()] = null;
+                Customer.updateCustomersServed();
+                AbstractCustomer.updateCustomersServed();
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
-                o = servicePoints[1][1].pullOrderFromQueue();
-                c = o.getCustomer();
+                s = servicePoints[1][1];
+                o = s.pullOrderFromQueue();
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
+                servicePoints[1][2].addToQueue(c, clock.getTime());
                 controller.deleteOrderImage();
-                servicePoints[1][2].addToQueue(c);
                 break;
             case READY:
-                c = servicePoints[1][2].pullFromQueue();
+                s = servicePoints[1][2];
+                c = s.pullFromQueue();
+                s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
                 controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
-                customerCounter++;
-                controller.updateUI(Clock.getInstance().getTime(), customerCounter);
+                TakeAway.updateTakeAwaysServed();
+                AbstractCustomer.updateCustomersServed();
                 break;
         }
+        controller.updateUI();
     }
 
 	protected void tryCEvents(){
         for (int i = 0; i < servicePoints[0].length; i++) {
             if (!servicePoints[0][i].isOccupied() && servicePoints[0][i].isInQueue()) {
-                servicePoints[0][i].startService(i, -1);
+                servicePoints[0][i].startService(i, -1, clock.getTime());
             }
         }
         for (int i = 0; i < servicePoints[1].length; i++) {
             if (!servicePoints[1][i].isOccupied() && servicePoints[1][i].isInQueue()) {
-                servicePoints[1][i].startService(i, -1);
+                servicePoints[1][i].startService(i, -1, clock.getTime());
             }
         }
         for (int i = 2; i < servicePoints.length; i++) {
             for (int j = 0; j < servicePoints[i].length; j++) {
                 if (!servicePoints[i][j].isOccupied() && servicePoints[i][j].isInQueue()) {
-                    servicePoints[i][j].startService(i, j);
+                    servicePoints[i][j].startService(i, j, clock.getTime());
                 }
             }
         }
 	}
 
-	protected void results() {
-		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
-        controller.showEndResults();
-        controller.updateFinanceUI();
+	public void results() {
+        for (AbstractCustomer abstractCustomer: aCustomerDao.findAll()) {
+           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue();
+            if (abstractCustomer.getType().equals("Customer")) {
+                customerWaitTime += abstractCustomer.getTotalTimeInQueue();
+            } else if (abstractCustomer.getType().equals("Takeaway")) {
+                takeAwayWaitTime += abstractCustomer.getTotalTimeInQueue();
+            }
+        }
+        averageThroughput = AbstractCustomer.getCustomersServed() / clock.getTime();
+        utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
+        responseTime = totalTimeInQueue / AbstractCustomer.getCustomersServed();
+        avgQueueLength = totalTimeInQueue / clock.getTime();
+        System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
+        System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
+        controller.showEndTime(Clock.getInstance().getTime());
 	}
 
+    public double getAverageThroughput() {
+        return averageThroughput;
+    }
+
+    public double getAvgQueueLength() {
+        return avgQueueLength;
+    }
+
+    public double getCustomerWaitTime() {
+        return customerWaitTime;
+    }
+
+    public double getTakeAwayWaitTime() {
+        return takeAwayWaitTime;
+    }
+
+    public double getResponseTime() {
+        return responseTime;
+    }
+
+    public double getUtilization() {
+        return utilization;
+    }
 }

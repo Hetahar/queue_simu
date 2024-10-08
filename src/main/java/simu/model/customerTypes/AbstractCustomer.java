@@ -6,6 +6,7 @@ import simu.model.Order;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Table(name = "Customers")
 public abstract class AbstractCustomer {
     protected double arrivalTime;
     protected double exitTime;
@@ -17,10 +18,16 @@ public abstract class AbstractCustomer {
     private int table;
     @OneToOne
     private Order order;
+    private double totalTimeInQueue = 0;
+    private double queueStartTime = 0;
+    private static double AllCustomerQueueTime = 0;
+    private static int customersArrived = 0;
+    private static int customersServed = 0;
 
     public AbstractCustomer(){
         arrivalTime = Clock.getInstance().getTime();
         id = i++;
+        customersArrived++;
     }
 
     public double getExitTime() {
@@ -65,5 +72,31 @@ public abstract class AbstractCustomer {
 
     public static void setI(int i) {
         AbstractCustomer.i = i;
+    }
+
+    public void enterQueue(double start) {
+        queueStartTime = start;
+    }
+
+    public void exitQueue(double end) {
+        double queueTime = end - queueStartTime;
+        totalTimeInQueue += queueTime;
+        AbstractCustomer.AllCustomerQueueTime += queueTime;
+    }
+
+    public double getTotalTimeInQueue() {
+        return totalTimeInQueue;
+    }
+
+    public static int getCustomersArrived() {
+        return customersArrived;
+    }
+
+    public static int getCustomersServed() {
+        return customersServed;
+    }
+
+    public static void updateCustomersServed() {
+        customersServed++;
     }
 }

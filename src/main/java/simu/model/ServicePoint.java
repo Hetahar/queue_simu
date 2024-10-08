@@ -14,7 +14,6 @@ public class ServicePoint {
 	* Tarjoilijalistasta tarkastetaan, että onko vapaita tarjoilijoita sen lisäksi/sen sijaan, että tarkistetaan että onko servicepoint vapaa.
 	* */
 	private final LinkedList<AbstractCustomer> queue = new LinkedList<>(); // Tietorakennetoteutus
-    private final LinkedList<Pizza> pizzaqueue = new LinkedList<>();
 	private final ContinuousGenerator generator;
 	private final EventList eventList;
 	private final EventType typeToBeScheduled;
@@ -23,6 +22,9 @@ public class ServicePoint {
 	private boolean occupied = false;
 	private static int i = 0;
 	private final int id;
+	private static double totalBusyTime = 0;
+	private double busyTime;
+	protected double serviceStartTime;
 	
 	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
@@ -34,8 +36,9 @@ public class ServicePoint {
 		id = i++;
 	}
 
-	public void addToQueue(AbstractCustomer c){   // Jonon 1. asiakas aina palvelussa
+	public void addToQueue(AbstractCustomer c, double start){   // Jonon 1. asiakas aina palvelussa
 		queue.add(c);
+		c.enterQueue(start);
 	}
 
 	public AbstractCustomer pullFromQueue(){  // Poistetaan palvelussa ollut
@@ -48,8 +51,10 @@ public class ServicePoint {
 		return id;
 	}
 
-	public void startService(int i, int j) {  //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+	public void startService(int i, int j, double exit) { //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+		serviceStartTime = exit;
 		assert queue.peek() != null;
+		queue.peek().exitQueue(exit);
 		Trace.out(Trace.Level.INFO, "Starting service for customer " + queue.peek().getId());
 		occupied = true;
 		if (j != 3) { // j is 3 if customer event is eat.
@@ -62,7 +67,6 @@ public class ServicePoint {
 	public boolean isOccupied(){
         return !isWaiterAvailable() || occupied;
     }
-
 
 	public boolean isInQueue() {
 		return !queue.isEmpty();
@@ -102,5 +106,22 @@ public class ServicePoint {
 
 	public Order pullOrderFromQueue() {
 		return null;
+	}
+
+	public AbstractCustomer getCustomerFromQueue() {
+		return queue.peek();
+	}
+
+	public double getBusyTime() {
+		return busyTime;
+	}
+
+	public void updateBusyTime(double serviceStopTime) {
+		this.busyTime += serviceStopTime - serviceStartTime;
+		totalBusyTime += busyTime;
+	}
+
+	public static double getTotalBusyTime() {
+		return totalBusyTime;
 	}
 }
