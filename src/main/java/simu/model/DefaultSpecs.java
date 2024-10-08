@@ -25,7 +25,8 @@ public class DefaultSpecs {
         specs.put("waterProb", 0.3);
         specs.put("sodaProb", 0.5);
         specs.put("beerProb", 0.2);
-
+        specs.put("meanAmount", 30.0);
+        specs.put("varianceAmount", 0.5);
         return specs;
     }
 }

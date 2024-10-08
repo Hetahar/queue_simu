@@ -29,6 +29,15 @@ public class Order {
         this.aC = c;
         this.orderRevenue = pizza.getPrice() + drinkPrice;
         this.orderExpense = pizza.getExpense() + drinkExpense;
+        printOrder();
+    }
+
+    public void printOrder() {
+        System.out.println("Order ID: " + id);
+        System.out.println("Pizza: " + pizza.getName() + " " + pizza.getSize());
+        System.out.println("Drink: " + drinkType);
+        System.out.println("Order Revenue: " + orderRevenue);
+        System.out.println("Order Expense: " + orderExpense);
     }
 
     public Order() {

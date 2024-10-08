@@ -27,10 +27,9 @@ public class MyEngine extends Engine {
         }
         finance = new Finance(specs);
         orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
-        System.out.println("MyEngine specs empty: " + specs.isEmpty());
-        System.out.println("finance created with empty specs: " + specs.isEmpty());
         // creates the arrival process with the mean and variance from the specs or default values if specs is null
-        arrivalProcess = new ArrivalProcess(new Normal(specs.getOrDefault("mean", 30.0), specs.getOrDefault("variance", 0.5)), eventList);
+        System.out.println("Mean: " + specs.get("mean") + " Variance: " + specs.get("variance"));
+        arrivalProcess = new ArrivalProcess(new Normal(specs.get("meanAmount"), specs.get("varianceAmount")), eventList);
     }
 
     public MyEngine(IControllerForModel controller) {
