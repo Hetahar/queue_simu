@@ -23,6 +23,13 @@ public class MyEngine extends Engine {
     private AbstractCustomer[] tableList;
     private final Clock clock = Clock.getInstance();
     private double totalTimeInQueue;
+    private double averageThroughput;
+    private double utilization;
+    private double customerWaitTime;
+    private double takeAwayWaitTime;
+    private double responseTime;
+    private double avgQueueLength;
+
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
@@ -157,6 +164,7 @@ public class MyEngine extends Engine {
                 s.updateBusyTime(clock.getTime());
                 o = orderRandomizer.createOrder(c);
                 c.setOrder(o);
+                servicePoints[1][1].addToQueue(c, clock.getTime());
                 setToKitchenQueue(o);
                 orderDao.persist(o);
                 aCustomerDao.update(aCustomerDao.find(c.getId()));
@@ -185,8 +193,8 @@ public class MyEngine extends Engine {
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][2];
                 o = s.pullOrderFromQueue();
+                c = s.pullFromQueue();
                 s.updateBusyTime(clock.getTime());
-                c = o.getCustomer();
                 servicePoints[tableEventId][3].addToQueue(c, clock.getTime());
                 break;
             // Customer eats followed by payment
@@ -215,8 +223,8 @@ public class MyEngine extends Engine {
             case PACK: // Tässä poistuu order järjestelmästä
                 s = servicePoints[1][1];
                 o = s.pullOrderFromQueue();
+                c = s.pullFromQueue();
                 s.updateBusyTime(clock.getTime());
-                c = o.getCustomer();
                 servicePoints[1][2].addToQueue(c, clock.getTime());
                 break;
             case READY:
@@ -255,13 +263,21 @@ public class MyEngine extends Engine {
         }
 	}
 
-	protected void results() {
-		System.out.println("Simulation ended at " + Clock.getInstance().getTime());
-		System.out.println("Results ... are still missing");
+	public void results() {
         for (AbstractCustomer abstractCustomer: aCustomerDao.findAll()) {
-           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue(); // placeholder tulos
+           totalTimeInQueue += abstractCustomer.getTotalTimeInQueue();
+            if (abstractCustomer.getType().equals("Customer")) {
+                customerWaitTime += abstractCustomer.getTotalTimeInQueue();
+            } else if (abstractCustomer.getType().equals("Takeaway")) {
+                takeAwayWaitTime += abstractCustomer.getTotalTimeInQueue();
+            }
         }
-        System.out.println(totalTimeInQueue);
+        averageThroughput = AbstractCustomer.getCustomersServed() / clock.getTime();
+        utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
+        responseTime = totalTimeInQueue / AbstractCustomer.getCustomersServed();
+        avgQueueLength = totalTimeInQueue / clock.getTime();
+        System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
+        System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
         controller.showEndTime(Clock.getInstance().getTime());
 	}
 
