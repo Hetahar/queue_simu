@@ -13,4 +13,5 @@ public interface IControllerForView {
     void handleOrderCompletion(Order order);
     void updateFinanceUI();
     void updateUI();
+    void displayResults();
 }

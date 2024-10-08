@@ -281,4 +281,27 @@ public class MyEngine extends Engine {
         controller.showEndTime(Clock.getInstance().getTime());
 	}
 
+    public double getAverageThroughput() {
+        return averageThroughput;
+    }
+
+    public double getAvgQueueLength() {
+        return avgQueueLength;
+    }
+
+    public double getCustomerWaitTime() {
+        return customerWaitTime;
+    }
+
+    public double getTakeAwayWaitTime() {
+        return takeAwayWaitTime;
+    }
+
+    public double getResponseTime() {
+        return responseTime;
+    }
+
+    public double getUtilization() {
+        return utilization;
+    }
 }

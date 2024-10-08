@@ -68,7 +68,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	}
 
 	@Override
-	public void updateUI() {
+	public void updateUI() { // Tätä pitää muuttaa. Getterit Customer, takeaway, finance, clock, ja servicepoint luokissa.
 		Platform.runLater(() -> {
 			ui.updateRevenue(finance.getTotalRevenue());
 			ui.updateExpenses(finance.getTotalExpenses());
@@ -81,6 +81,13 @@ public class Controller implements IControllerForModel, IControllerForView {
 			ui.updateCustomerThroughput(Customer.getAverageThroughputTime());
 			ui.updateTakeAwayThroughput(TakeAway.getAverageThroughputTime());
 			ui.updateBusyTime(ServicePoint.getTotalBusyTime());
+		});
+	}
+
+	@Override
+	public void displayResults() {
+		Platform.runLater(() -> {
+			// getterit on myEnginen lopussa.
 		});
 	}
 
