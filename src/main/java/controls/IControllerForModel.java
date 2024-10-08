@@ -10,5 +10,5 @@ public interface IControllerForModel {
     void updateFinanceUI();
     void updatePizzaCharger(int quarter);
     void deleteOrderImage();
-    void updateUI(double time, int customerCounter);
+    void updateUI();
 }

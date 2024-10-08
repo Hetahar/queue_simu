@@ -28,7 +28,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
 	private Finance finance;
-    private ISimuUI ui;
     private final Clock clock = Clock.getInstance();
 
 	//visualization mid operation
@@ -42,7 +41,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private TextField simuTime, delay, tableAmount, waiterAmount, chefAmount;
 	@FXML
-	private Label revenueAmount, expensesAmount, netProfitAmount, totalTimeAmount, readyCustomersAmount, errorLabel;
+	private Label revenueAmount, expensesAmount, netProfitAmount, totalTimeAmount, arrivedCustomersAmount,
+			arrivedTakeAwaysAmount, readyCustomersAmount, readyTakeAwaysAmount, customerAvgThroughput,
+			takeAwayAvgThroughput, activeTimeAmount, serviceThroughput, utilization, customerWaitTime, takeAwayWaitTime,
+			responseTime, queueLength, errorLabel;
 	@FXML
 	private Pane customerArrival, pizzaQueue, pizzaCharger;
 	@FXML
@@ -158,9 +160,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void updateFinanceUI() {
 		Platform.runLater(() -> {
-			updateFinance(revenueAmount, finance.getTotalRevenue());
-			updateFinance(expensesAmount, finance.getTotalExpenses());
-			updateFinance(netProfitAmount, finance.getNetProfit());
+			setDouble(revenueAmount, finance.getTotalRevenue());
+			setDouble(expensesAmount, finance.getTotalExpenses());
+			setDouble(netProfitAmount, finance.getNetProfit());
 			});
 	}
 
@@ -172,20 +174,18 @@ public class Controller implements IControllerForModel, IControllerForView {
 		updateFinanceUI(); // update the UI with the finance data
 	}
 
-	// updates the finance display in the UI
+	// updates the finance display in the UI while the simulation is running
 	@Override
-	public void updateUI(double time, int readyCustomers) {
+	public void updateUI() {
 		Platform.runLater(() -> {
-			setEndTime(time);
-			setReadyCustomers(readyCustomers);
-            ui.updateTime(clock.getTime());
-            ui.updateCustomersArrived(Customer.getCustomerAmount());
-            ui.updateCustomersServed(Customer.getCustomersServed());
-            ui.updateTakeAwaysServed(TakeAway.getTakeAwaysServed());
-            ui.updateTakeAwaysArrived(TakeAway.getTakeAwayAmount());
-            ui.updateCustomerThroughput(Customer.getAverageThroughputTime());
-            ui.updateTakeAwayThroughput(TakeAway.getAverageThroughputTime());
-            ui.updateBusyTime(ServicePoint.getTotalBusyTime());
+            setInt(arrivedCustomersAmount, Customer.getCustomerAmount());
+            setInt(readyCustomersAmount, Customer.getCustomersServed());
+            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwaysServed());
+            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+			setDouble(totalTimeAmount, clock.getTime());
+            setDouble(customerAvgThroughput, Customer.getAverageThroughputTime());
+            setDouble(takeAwayAvgThroughput, TakeAway.getAverageThroughputTime());
+            setDouble(activeTimeAmount, ServicePoint.getTotalBusyTime());
 		});
 	}
 
@@ -240,25 +240,25 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void showEndResults() {
 		Platform.runLater(() -> {
 			setVisibility(true, false);
+			System.out.println("reslt pane visible" + resultPane.isVisible());
 			setButtons(true, true, true, false);
+			setDouble(serviceThroughput, engine.getAverageThroughput());
+			setDouble(utilization, engine.getUtilization());
+			setDouble(customerWaitTime, engine.getCustomerWaitTime());
+			setDouble(takeAwayWaitTime, engine.getTakeAwayWaitTime());
+			setDouble(responseTime, engine.getResponseTime());
+			setDouble(queueLength, engine.getAvgQueueLength());
 		});
 	}
 
 	// --------- setters ------------
 
-	public void setEndTime(double time) {
-		DecimalFormat formatter = new DecimalFormat("#0.00");
-		totalTimeAmount.setText(formatter.format(time));
-	}
-
-	public void setReadyCustomers(int counter) {
-		readyCustomersAmount.setText(String.valueOf(counter));
-	}
-
-	// --------- ongoing result update methods ------------
-
-	public void updateFinance(Label label, double value) {
+	public void setDouble(Label label, double value) {
 		label.setText(String.format("%.2f", value));
+	}
+
+	public void setInt(Label label, int value) {
+		label.setText(String.valueOf(value));
 	}
 
 	// --------- helpers ------------
@@ -302,10 +302,28 @@ public class Controller implements IControllerForModel, IControllerForView {
 		getVisu2().resetCustomerCount(); // reset the order count
 		setVisibility(false, true);
 		updatePizzaCharger(0);
-		updateFinance(revenueAmount, 0);
-		updateFinance(expensesAmount, 0);
-		updateFinance(netProfitAmount, 0);
+		resetResults();
 		setButtons(false, true, true, true);
+	}
+
+	public void resetResults() {
+		setInt(arrivedCustomersAmount, 0);
+		setInt(readyCustomersAmount, 0);
+		setInt(arrivedTakeAwaysAmount, 0);
+		setInt(readyTakeAwaysAmount, 0);
+		setDouble(totalTimeAmount, 0);
+		setDouble(customerAvgThroughput, 0);
+		setDouble(takeAwayAvgThroughput, 0);
+		setDouble(activeTimeAmount, 0);
+		setDouble(revenueAmount, 0);
+		setDouble(expensesAmount, 0);
+		setDouble(netProfitAmount, 0);
+		setDouble(serviceThroughput, 0);
+		setDouble(utilization, 0);
+		setDouble(customerWaitTime, 0);
+		setDouble(takeAwayWaitTime, 0);
+		setDouble(responseTime, 0);
+		setDouble(queueLength, 0);
 	}
 
 	// --------- order specifications ------------

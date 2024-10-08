@@ -41,8 +41,6 @@ public class MyEngine extends Engine {
         }
         finance = new Finance(specs);
         orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
-        // creates the arrival process with the mean and variance from the specs or default values if specs is null
-        System.out.println("Mean: " + specs.get("mean") + " Variance: " + specs.get("variance"));
         arrivalProcess = new ArrivalProcess(new Normal(specs.get("meanAmount"), specs.get("varianceAmount")), eventList);
         aCustomerDao = new ACustomerDao();
         orderDao = new OrderDao();
@@ -123,9 +121,6 @@ public class MyEngine extends Engine {
 		AbstractCustomer c;
         Order o;
         ServicePoint s;
-        int shortestQueue = 0;
-        int currentQueue;
-        int shortest = 0;
         int tableEventId;
         int chefEventId;
 		switch ((EventType)e.getType()){
@@ -297,9 +292,9 @@ public class MyEngine extends Engine {
         utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
         responseTime = totalTimeInQueue / AbstractCustomer.getCustomersServed();
         avgQueueLength = totalTimeInQueue / clock.getTime();
+        controller.showEndResults();
         System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
         System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
-        controller.showEndTime(Clock.getInstance().getTime());
 	}
 
     public double getAverageThroughput() {
