@@ -1,6 +1,7 @@
 package simu.model;
 
 import controls.IControllerForModel;
+import eduni.distributions.Uniform;
 import simu.framework.*;
 import eduni.distributions.Normal;
 import eduni.distributions.RandomGenerator;
@@ -15,11 +16,15 @@ public class MyEngine extends Engine {
     private ServicePoint[][] servicePoints;
     private final Finance finance;
     int customerCounter = 0;
+    private int arrivalCustomerCount;
+    private int arrivalTakeAwayCount;
+    private int exitCustomerCount;
+    private int exitTakeAwayCount;
 
     public MyEngine(IControllerForModel controller) {
         super(controller);
-        arrivalProcess = new ArrivalProcess(DistributionType.UNIFORM, eventList);
-        orderRandomizer = new OrderRandomizer(new RandomGenerator());
+        arrivalProcess = new ArrivalProcess(eventList);
+        orderRandomizer = new OrderRandomizer(new Uniform(0.0, 1.0));
         finance = new Finance();
     }
 
@@ -102,6 +107,7 @@ public class MyEngine extends Engine {
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
+                arrivalCustomerCount++;
                 // Adds customer to first free table
                 currentQueue = servicePoints[2][0].getQueueSize();
                 for (int i = 2; i < servicePoints.length; i++) {
@@ -122,6 +128,7 @@ public class MyEngine extends Engine {
                 }
                 break;
             case ARR2:
+                arrivalTakeAwayCount++;
                 servicePoints[1][0].addToQueue(new TakeAway());
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
@@ -178,6 +185,7 @@ public class MyEngine extends Engine {
                 servicePoints[tableEventId][4].addToQueue(c);
                 break;
             case PAY:
+                exitCustomerCount++;
                 tableEventId = e.getId();
                 c = servicePoints[tableEventId][4].pullFromQueue();
                 o = c.getOrder();
@@ -194,6 +202,7 @@ public class MyEngine extends Engine {
                 servicePoints[1][2].addToQueue(c);
                 break;
             case READY:
+                exitTakeAwayCount++;
                 c = servicePoints[1][2].pullFromQueue();
                 o = c.getOrder();
                 finance.addOrderRev(o);

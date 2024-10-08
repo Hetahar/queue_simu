@@ -66,10 +66,6 @@ public abstract class AbstractCustomer {
         return (long) (exitTime - arrivalTime);
     }
 
-    public static long getTotalResponseTime() {
-        return Customer.getTotalResponseTime() + TakeAway.getTotalResponseTime();
-    }
-
     public static long getLastResponseTime() {
         return lastResponseTime;
     }

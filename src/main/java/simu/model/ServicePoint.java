@@ -23,12 +23,10 @@ public class ServicePoint {
 	private boolean occupied = false;
 	private static int i = 0;
 	private final int id;
+	private static double totalBusyTime = 0.0;
 
 	// queue strategy; // order of the customers in the queue
 
-	// variables to track performance metrics
-	private int arrivalCount = 0; // A, arrived clients count (counted once)
-	private int completedCount = 0; // C, clients serviced count (counted once, might already be accounted for)
 	private double busyTime = 0.0; // B, active time in service point (unique time for each service point)
 
 	public ServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
@@ -41,7 +39,6 @@ public class ServicePoint {
 	// add a customer to the queue
 	public void addToQueue(AbstractCustomer c) { // first customer from the queue is in service
 		queue.add(c);
-		arrivalCount++; // Increment arrival count when a customer arrives
 	}
 
 	// remove the customer who was being served
@@ -64,9 +61,10 @@ public class ServicePoint {
 		if (j != 3) { // j is 3 if customer event is eat.
 			assignWaiter();
 		}
-		double servicetime = generator.sample();
-        busyTime += servicetime; // add service time to busy time
-        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
+		double serviceTime = generator.sample();
+        busyTime += serviceTime; // add service time to busy time
+		totalBusyTime += busyTime; // update total busy time
+        eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+serviceTime, i));
 	}
 
     // check if the service point is occupied
@@ -110,22 +108,12 @@ public class ServicePoint {
 		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Should be done before polling the customer
 	}
 
-	// track service completion
-	public void trackCompletion(double serviceTime) {
-		completedCount++;
-		busyTime += serviceTime;
-	}
-
-	public int getArrivalCount() {
-		return arrivalCount;
-	}
-
-	public int getCompletedCount() {
-		return completedCount;
-	}
-
 	public double getBusyTime() {
 		return busyTime;
+	}
+
+	public static double getTotalBusyTime() {
+		return totalBusyTime;
 	}
 
 	// additional methods for handling pizza orders if needed

@@ -7,6 +7,7 @@ public class Customer extends AbstractCustomer {
 	private static long totalResponseTime = 0;
 	private final String type;
 	private final int table;
+	private double averageThroughput;
 
 	public Customer(int table) {
 		super();
@@ -25,8 +26,8 @@ public class Customer extends AbstractCustomer {
 		Trace.out(Trace.Level.INFO, "Customer " + id + " stayed for: " + getResponseTime());
 		lastResponseTime = getResponseTime();
 		totalResponseTime += lastResponseTime;
-		double average = (double) totalResponseTime / customerAmount;
-		System.out.println("The average throughput time of customers so far: " + average);
+		averageThroughput = (double) totalResponseTime / customerAmount;
+		System.out.println("Customer throughput average time: " + averageThroughput);
 	}
 
 	public String getType() {

@@ -16,6 +16,7 @@ import simu.model.*;
 import view.*;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 
 public class Controller implements IControllerForModel, IControllerForView {
 
@@ -61,7 +62,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void startSimu() {
 		engine = new MyEngine(this);
 		setEngineParameters();
-		((Thread) engine).start();
 		((Thread) engine).start();
 	}
 
@@ -248,6 +248,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@Override
 	public void toggleDiscountDay() {
 		Pizza.setDiscountDay(!Pizza.isDiscountDay());
+		ArrivalProcess.setDiscountDay(!ArrivalProcess.isDiscountDay());
 		//errorLabel.setText("Discount day: " + Pizza.isDiscountDay());
 	}
 }

@@ -1,14 +1,15 @@
 package simu.model;
 
-import eduni.distributions.RandomGenerator;
+import eduni.distributions.ContinuousGenerator;
+import eduni.distributions.Uniform;
 import simu.model.customerTypes.AbstractCustomer;
 
 public class OrderRandomizer {
-    private final RandomGenerator randomGen;
+    private final ContinuousGenerator randomGen;
 
     // adjustable probability variables
-    private double margheritaProbability = 0.6;
-    private double meatLoverProbability = 0.3;
+    private double margheritaProbability = 0.1;
+    private double meatLoverProbability = 0.5;
     // private double veganProbability = 0.1;
 
     private double sodaProbability = 0.5;
@@ -19,7 +20,7 @@ public class OrderRandomizer {
     private double mediumSizeProbability = 0.55;
     // private double largeSizeProbability = 0.2;
 
-    public OrderRandomizer(RandomGenerator randomGen) {
+    public OrderRandomizer(ContinuousGenerator randomGen) {
         this.randomGen = randomGen;
     }
 
@@ -41,6 +42,7 @@ public class OrderRandomizer {
         this.waterProbability = water;
         // this.beerProbability = 1 - (soda + water);
     }
+
 
     public void setSizeProbabilities(double small, double medium) {
         if (small + medium <= 0 || small + medium >= 1) {
