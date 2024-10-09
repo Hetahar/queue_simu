@@ -50,6 +50,7 @@ public class SimulatorGUI extends Application {
             Scene scene = new Scene(root);
 
         Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+        primaryStage.getIcons().add(new Image(getClass().getResourceAsStream("/pizza-shop.png")));
         ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
         scene.setCursor(pizzaCursor);
 

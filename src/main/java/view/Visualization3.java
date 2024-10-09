@@ -37,7 +37,7 @@ public class Visualization3 extends Canvas implements IVisualization {
             j -= imageHeight;  //adjust vertical position to stay at the last row
         }
 
-        Image image = new Image("file:src/main/resources/unisex.png");
+        Image image = new Image("human.png");
         gc.drawImage(image, i, j, imageWidth, imageHeight);
         System.out.println("customer image drawn");
 

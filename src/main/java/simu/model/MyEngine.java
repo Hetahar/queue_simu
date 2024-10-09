@@ -41,7 +41,7 @@ public class MyEngine extends Engine {
             specs = defaultSpecs.setDefaultSpecs(specs);
         }
         finance = new Finance(specs, discountDay);
-        orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
+        orderRandomizer = new OrderRandomizer(new Uniform(0, 1), specs);
         arrivalProcess = new ArrivalProcess(specs.get("meanAmount"), specs.get("varianceAmount"), eventList, discountDay);
         aCustomerDao = new ACustomerDao();
         orderDao = new OrderDao();

@@ -1,15 +1,16 @@
 package simu.model;
 
 import eduni.distributions.RandomGenerator;
+import eduni.distributions.Uniform;
 import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.HashMap;
 
 public class OrderRandomizer {
-    private final RandomGenerator randomGen;
+    private final Uniform randomGen;
     private final HashMap<String, Double> specs;
 
-    public OrderRandomizer(RandomGenerator randomGen, HashMap<String, Double> specs) {
+    public OrderRandomizer(Uniform randomGen, HashMap<String, Double> specs) {
         this.randomGen = randomGen;
         this.specs = specs;
     }
