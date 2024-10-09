@@ -70,7 +70,7 @@ public class SpecsController {
                 return fieldValues; // return the hashmap (called specs in the model)
             }
 
-        } catch (NegativeValueException e) {
+        } catch (NegativeValueException | NumberFormatException e) {
             errorLabel.setText(e.getMessage());
         }
         return null;
@@ -79,7 +79,7 @@ public class SpecsController {
         // --------- text field value getters and value adding to hashmap ---------
 
     // gets the values from the text fields and puts them into a hashmap
-        private boolean getFieldValues () {
+        private boolean getFieldValues () throws NegativeValueException {
 
             String[] fieldNames = getFieldNames();
 
@@ -98,10 +98,10 @@ public class SpecsController {
                 }
                 return true;
             } catch (NumberFormatException e) { // handle non-numeric input
-                errorLabel.setText("Input must be a number.");
+                throw new NumberFormatException("Input must be a number.");
             } catch (NegativeValueException e) { // handle negative values
-                errorLabel.setText(e.getMessage());
-            } return false;
+               throw new NegativeValueException(e.getMessage());
+            }
         }
 
         // adds a spec to the hashmap
