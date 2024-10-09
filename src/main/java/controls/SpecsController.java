@@ -4,10 +4,36 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import simu.model.DefaultSpecs;
+import simu.model.NegativeValueException;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 
 public class SpecsController {
+
+    final double DIVISOR = 100.0; // divisor for probability fields
+
+    // --------- static initializations ---------
+    private static HashMap<String, DefaultSpecs.Spec> fieldValues = new HashMap<>();
+    private static final HashSet<String> PROBABILITY_FIELDS = new HashSet<>();
+
+    // adds the probability fields to the hashset
+    static {
+        // initialize the set of probability fields
+        PROBABILITY_FIELDS.add("margProb");
+        PROBABILITY_FIELDS.add("meatProb");
+        PROBABILITY_FIELDS.add("vegProb");
+        PROBABILITY_FIELDS.add("smallProb");
+        PROBABILITY_FIELDS.add("medProb");
+        PROBABILITY_FIELDS.add("largeProb");
+        PROBABILITY_FIELDS.add("waterProb");
+        PROBABILITY_FIELDS.add("sodaProb");
+        PROBABILITY_FIELDS.add("beerProb");
+    }
+
+    // --------- FXML variables ---------
 
     @FXML
     private TextField margRev, meatRev, vegRev,
@@ -21,74 +47,81 @@ public class SpecsController {
     @FXML
     private Label errorLabel;
 
-    // method that is called when the save button is pressed
-    @FXML
-    public HashMap<String, Double> handleSave() {
-        HashMap<String, Double> fieldValues = new HashMap<>();
-        errorLabel.setText("");
+    // --------- initialization ---------
 
-        if (!getFieldValues(fieldValues)) {
-            return null;
-        }
-        if (!validateProbabilities(fieldValues)) {
-            return null;
-        }
-        if (!validateVariance(fieldValues)) {
-            return null;
-        }
-
-        Stage stage = (Stage) errorLabel.getScene().getWindow();
-        stage.close();
-
-        return fieldValues;
+    // called when the fxml file is loaded, sets the field values based on the hashmap
+    public void initialize() {
+        setFieldValues();
     }
+
+    // --------- event handler  ---------
+
+    // called when the save button is pressed
+    @FXML
+    public HashMap<String, DefaultSpecs.Spec> handleSave() {
+        try {
+            errorLabel.setText(""); // clear previous error message
+
+            if (getFieldValues() || validateProbabilities() || validateVariance()) {
+                // close the window
+                Stage stage = (Stage) errorLabel.getScene().getWindow();
+                stage.close();
+
+                return fieldValues; // return the hashmap (called specs in the model)
+            }
+
+        } catch (NegativeValueException e) {
+            errorLabel.setText(e.getMessage());
+        }
+        return null;
+    }
+
+        // --------- text field value getters and value adding to hashmap ---------
 
     // gets the values from the text fields and puts them into a hashmap
-    private boolean getFieldValues(HashMap<String, Double> fieldValues) {
-        final double DIVISOR = 100.0;
-        try {
-            // revenues and expenses
-            fieldValues.put("margRev", Double.valueOf(margRev.getText()));
-            fieldValues.put("margExp", Double.valueOf(margExp.getText()));
-            fieldValues.put("meatRev", Double.valueOf(meatRev.getText()));
-            fieldValues.put("meatExp", Double.valueOf(meatExp.getText()));
-            fieldValues.put("vegRev", Double.valueOf(vegRev.getText()));
-            fieldValues.put("vegExp", Double.valueOf(vegExp.getText()));
-            fieldValues.put("waterRev", Double.valueOf(waterRev.getText()));
-            fieldValues.put("sodaRev", Double.valueOf(sodaRev.getText()));
-            fieldValues.put("beerRev", Double.valueOf(beerRev.getText()));
-            fieldValues.put("waterExp", Double.valueOf(waterExp.getText()));
-            fieldValues.put("sodaExp", Double.valueOf(sodaExp.getText()));
-            fieldValues.put("beerExp", Double.valueOf(beerExp.getText()));
+        private boolean getFieldValues () {
 
-            // probabilities, divided by 100 to convert to decimal
-            fieldValues.put("margProb", Double.parseDouble(margProb.getText()) / DIVISOR);
-            fieldValues.put("meatProb", Double.parseDouble(meatProb.getText()) / DIVISOR);
-            fieldValues.put("vegProb", Double.parseDouble(vegProb.getText()) / DIVISOR);
-            fieldValues.put("smallProb", Double.parseDouble(smallProb.getText()) / DIVISOR);
-            fieldValues.put("medProb", Double.parseDouble(medProb.getText()) / DIVISOR);
-            fieldValues.put("largeProb", Double.parseDouble(largeProb.getText()) / DIVISOR);
-            fieldValues.put("waterProb", Double.parseDouble(waterProb.getText()) / DIVISOR);
-            fieldValues.put("sodaProb", Double.parseDouble(sodaProb.getText()) / DIVISOR);
-            fieldValues.put("beerProb", Double.parseDouble(beerProb.getText()) / DIVISOR);
+            String[] fieldNames = getFieldNames();
 
-            // mean and variance
-            fieldValues.put("meanAmount", Double.parseDouble(meanAmount.getText()));
-            fieldValues.put("varianceAmount", Double.parseDouble(varianceAmount.getText()));
-        } catch (NumberFormatException e) { // if any of the values are not numbers
-            errorLabel.setText("Invalid input. Please enter a number.");
-            return false;
+            try {
+                // loop through the field names and adds their values to the hashmap
+                for (String fieldName : fieldNames) {
+                    TextField field = getTextFieldByName(fieldName);
+                    if (field != null) {
+                        String value = field.getText(); // get the value from the text field
+                        double doubleValue = Double.parseDouble(value); // convert to double
+
+                        validatePositiveValue(doubleValue);
+
+                        addSpec(fieldName, doubleValue); // add the spec to the hashmap
+                    }
+                }
+                return true;
+            } catch (NumberFormatException e) { // handle non-numeric input
+                errorLabel.setText("Input must be a number.");
+            } catch (NegativeValueException e) { // handle negative values
+                errorLabel.setText(e.getMessage());
+            } return false;
         }
-        return true;
-    }
 
-    // checks that the probabilities add up to 100%
-    private boolean validateProbabilities(HashMap<String, Double> fieldValues) {
+        // adds a spec to the hashmap
+        private void addSpec (String key, double value) throws NegativeValueException {
+            if (PROBABILITY_FIELDS.contains(key)) {
+                fieldValues.put(key, new DefaultSpecs.Spec(key, value/DIVISOR));
+            } else {
+                fieldValues.put(key, new DefaultSpecs.Spec(key, value));
+            }
+        }
+
+        // --------- validation methods ---------
+
+        // checks that the probabilities sum up to 100%
+        private boolean validateProbabilities (){
         final double TOLERANCE = 0.001; // allowed tolerance for rounding errors
         // sum of probabilities for each category
-        double totalPizzaProb = fieldValues.get("margProb") + fieldValues.get("meatProb") + fieldValues.get("vegProb");
-        double totalSizeProb = fieldValues.get("smallProb") + fieldValues.get("medProb") + fieldValues.get("largeProb");
-        double totalDrinkProb = fieldValues.get("waterProb") + fieldValues.get("sodaProb") + fieldValues.get("beerProb");
+            double totalPizzaProb = sumProbabilities("margProb", "meatProb", "vegProb");
+            double totalSizeProb = sumProbabilities("smallProb", "medProb", "largeProb");
+            double totalDrinkProb = sumProbabilities("waterProb", "sodaProb", "beerProb");
 
         // check that the probabilities add up to approximately 100%
         if (Math.abs(totalPizzaProb - 1.0) > TOLERANCE ||
@@ -101,12 +134,98 @@ public class SpecsController {
         }
     }
 
-    private boolean validateVariance(HashMap<String, Double> fieldValues) {
-        if (fieldValues.get("varianceAmount") <= 0) {
-            errorLabel.setText("Variance must be greater than 0.");
-            return false;
-        } else {
-            return true;
+        // sum the probabilities of the fields
+        private double sumProbabilities (String...fields){
+            double sum = 0;
+            for (String field : fields) {
+                sum += fieldValues.get(field).getValue();
         }
+            return sum;
+        }
+
+        // validate that the variance is greater than 0
+        private boolean validateVariance () throws NegativeValueException {
+            if (fieldValues.get("varianceAmount").getValue() <= 0) {
+                throw new NegativeValueException("Variance must be greater than 0.");
+            }
+            return true;
     }
+
+        // validate that the value is positive
+        private void validatePositiveValue (double value) throws NegativeValueException {
+            if (value < 0) {
+                throw new NegativeValueException("Input must be positive.");
+            }
+        }
+
+        // --------- text field setup methods ---------
+
+        // sets the text field values to the values in the hashmap
+        private void setFieldValues () {
+            // use default values when the program is run for the first time
+            if (fieldValues == null || fieldValues.isEmpty()) {
+                fieldValues = DefaultSpecs.setDefaultSpecs();
+            }
+
+            // loop through all the text field names and set the corresponding text field values
+            for (String fieldName : getFieldNames()) {
+                DefaultSpecs.Spec spec = fieldValues.get(fieldName);
+
+                if (spec != null) {
+                    double value = spec.getValue();
+                    // multiply by 100 if it's a probability field (to convert back to percentage)
+                    if (PROBABILITY_FIELDS.contains(fieldName)) {
+                        value *= 100;
+                    }
+                    setField(getTextFieldByName(fieldName), value);
+                }
+            }
+        }
+
+        // sets the text field value
+        private void setField (TextField field,double value){
+            field.setText(String.format(Locale.US, "%.2f", value));
+        }
+
+        // --------- helper methods ---------
+
+        // returns the field names for looping
+        private String[] getFieldNames () {
+            return new String[]{
+                    "margRev", "margExp", "meatRev", "meatExp", "vegRev", "vegExp",
+                    "waterRev", "sodaRev", "beerRev", "waterExp", "sodaExp", "beerExp",
+                    "margProb", "meatProb", "vegProb", "smallProb", "medProb", "largeProb", "waterProb", "sodaProb", "beerProb",
+                    "meanAmount", "varianceAmount"
+            };
+        }
+
+        // returns the textField object based on the field name
+        private TextField getTextFieldByName (String fieldName){
+            return switch (fieldName) {
+                case "margRev" -> margRev;
+                case "margExp" -> margExp;
+                case "meatRev" -> meatRev;
+                case "meatExp" -> meatExp;
+                case "vegRev" -> vegRev;
+                case "vegExp" -> vegExp;
+                case "waterRev" -> waterRev;
+                case "sodaRev" -> sodaRev;
+                case "beerRev" -> beerRev;
+                case "waterExp" -> waterExp;
+                case "sodaExp" -> sodaExp;
+                case "beerExp" -> beerExp;
+                case "margProb" -> margProb;
+                case "meatProb" -> meatProb;
+                case "vegProb" -> vegProb;
+                case "smallProb" -> smallProb;
+                case "medProb" -> medProb;
+                case "largeProb" -> largeProb;
+                case "waterProb" -> waterProb;
+                case "sodaProb" -> sodaProb;
+                case "beerProb" -> beerProb;
+                case "meanAmount" -> meanAmount;
+                case "varianceAmount" -> varianceAmount;
+                default -> throw new IllegalStateException("Unexpected value: " + fieldName);
+            };
+        }
 }

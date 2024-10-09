@@ -36,21 +36,17 @@ public class MyEngine extends Engine {
 
 
     // constructor with custom specifications
-    public MyEngine(IControllerForModel controller, HashMap<String, Double> specs, boolean discountDay) {
+    public MyEngine(IControllerForModel controller, HashMap<String, DefaultSpecs.Spec> specs, boolean discountDay) {
         super(controller);
-        if (specs.isEmpty()) {
-            DefaultSpecs defaultSpecs = new DefaultSpecs();
-            specs = defaultSpecs.setDefaultSpecs(specs);
-        }
         finance = new Finance(specs, discountDay);
         orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
-        arrivalProcess = new ArrivalProcess(specs.get("meanAmount"), specs.get("varianceAmount"), eventList, discountDay);
+        arrivalProcess = new ArrivalProcess(specs.get("meanAmount").getValue(), specs.get("varianceAmount").getValue(), eventList, discountDay);
         aCustomerDao = new ACustomerDao();
         orderDao = new OrderDao();
     }
 
     public MyEngine(IControllerForModel controller, boolean discountDay) {
-        this(controller, new DefaultSpecs().setDefaultSpecs(new HashMap<>()), discountDay);
+        this(controller, DefaultSpecs.setDefaultSpecs(), discountDay);
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points

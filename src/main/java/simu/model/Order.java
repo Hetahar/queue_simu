@@ -32,7 +32,7 @@ public class Order {
         printOrder();
     }
 
-    public void printOrder() {
+    private void printOrder() {
         System.out.println("Order ID: " + id);
         System.out.println("Pizza: " + pizza.getName() + " " + pizza.getSize());
         System.out.println("Drink: " + drinkType);
