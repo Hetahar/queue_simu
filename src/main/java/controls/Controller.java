@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 
@@ -36,6 +37,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private ImageView pizzaImageView;
 
 	//fxml elements
+	@FXML
+	private AnchorPane base;
 	@FXML
 	private Button startButton, addSpeedButton, slowDownButton, resetButton;
 	@FXML
@@ -77,6 +80,7 @@ public class Controller implements IControllerForModel, IControllerForView {
         screen2.emptyScreen(); // clear the order visualization
 		errorLabel.setText(""); // clear the error label
 		setButtons(false, true, true, true); // set the button states
+		setDinoImage(); // set the dino image
 	}
 
 	// --------- engine control methods ------------
@@ -331,6 +335,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 		setDouble(takeAwayWaitTime, 0);
 		setDouble(responseTime, 0);
 		setDouble(queueLength, 0);
+	}
+
+	public void setDinoImage() {
+		double imageWidth = 265;
+		double imageHeight = 236;
+		Image dinoImage = new Image(getClass().getResourceAsStream("/dino_eitaustaa.png"), imageWidth, imageHeight, true, true);
+		ImageView dinoImageView = new ImageView(dinoImage);
+		base.getChildren().add(dinoImageView);
+		AnchorPane.setBottomAnchor(dinoImageView, 0.0);
+		AnchorPane.setLeftAnchor(dinoImageView, 0.0);
 	}
 
 	// --------- order specifications ------------

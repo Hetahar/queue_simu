@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.text.DecimalFormat;
+
 import controls.Controller;
 import controls.IControllerForView;
 import javafx.application.Application;
@@ -27,7 +28,6 @@ import javafx.scene.layout.*;
 import javafx.scene.text.*;
 
 
-
 public class SimulatorGUI extends Application {
 
     //Kontrollerin esittely (tarvitaan käyttöliittymässä)
@@ -49,9 +49,9 @@ public class SimulatorGUI extends Application {
             primaryStage.setTitle("Simulator");
             Scene scene = new Scene(root);
 
-        Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
-        ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
-        scene.setCursor(pizzaCursor);
+            Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+            ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
+            scene.setCursor(pizzaCursor);
 
             primaryStage.setScene(scene);
             primaryStage.show();
@@ -59,6 +59,7 @@ public class SimulatorGUI extends Application {
             e.printStackTrace();
         }
     }
+
     public static void main(String[] args) {
         launch(args);
     }

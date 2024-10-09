@@ -6,20 +6,20 @@
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane stylesheets="@style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
+<AnchorPane fx:id="base" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="798.0" prefWidth="1004.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
     <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="20.0">
-        <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0" prefWidth="350.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+        <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="718.0" prefWidth="350.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
            <children>
               <Label text="Pizza Rex">
                  <font>
@@ -72,7 +72,7 @@
                  <children>
                     <Label text="Top Pizza of the Day:" />
                     <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" GridPane.columnIndex="1" />
-                   <CheckBox fx:id="discountDay" mnemonicParsing="false" GridPane.columnIndex="1" GridPane.rowIndex="1" onAction="#toggleDiscountDay" />
+                   <CheckBox fx:id="discountDay" mnemonicParsing="false" onAction="#toggleDiscountDay" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                    <Label text="Discount Day:" GridPane.rowIndex="1" />
                  </children>
                  <VBox.margin>
@@ -99,6 +99,11 @@
                  </children>
               </HBox>
               <Button fx:id="resetButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#resetSimu" prefHeight="25.0" prefWidth="90.0" text="Reset" />
+            <ImageView fitHeight="200.0" fitWidth="241.0" pickOnBounds="true" preserveRatio="true">
+               <VBox.margin>
+                  <Insets left="55.0" />
+               </VBox.margin>
+            </ImageView>
            </children>
         </VBox>
        <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="10.0">
