@@ -17,9 +17,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="base" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="798.0" prefWidth="1004.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
-    <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="20.0">
-        <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="718.0" prefWidth="350.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane fx:id="base" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="790.0" prefWidth="965.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controls.Controller">
+    <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="790.0" prefWidth="965.0" spacing="20.0">
+        <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="718.0" prefWidth="320.0" spacing="10.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
            <children>
               <Label text="Pizza Rex">
                  <font>
@@ -71,7 +71,7 @@
                 </rowConstraints>
                  <children>
                     <Label text="Top Pizza of the Day:" />
-                    <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" GridPane.columnIndex="1" value="None" />
+                    <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" value="None" GridPane.columnIndex="1" />
                    <CheckBox mnemonicParsing="false" onAction="#toggleDiscountDay" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                    <Label text="Discount Day:" GridPane.rowIndex="1" />
                  </children>
@@ -151,9 +151,9 @@
                          <Label fx:id="expensesAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                          <Label fx:id="netProfitAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                          <Label text="Customers arrived (A):" GridPane.rowIndex="6" />
-                         <Label fx:id="totalTimeLabel" text="Simulation time (T):" GridPane.rowIndex="4" />
+                         <Label fx:id="totalTimeLabel" text="Simulation time (T) (ms):" GridPane.rowIndex="4" />
                          <Label fx:id="readyCustomersLabel" text="Customers served (C):" GridPane.rowIndex="9" />
-                         <Label text="Active time (B):" GridPane.rowIndex="15" />
+                         <Label text="Active time (B) (ms):" GridPane.rowIndex="15" />
                          <Label fx:id="totalTimeAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                          <Label fx:id="readyCustomersAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
                          <Label fx:id="activeTimeAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
@@ -168,11 +168,11 @@
                          <Label fx:id="takeAwayAvgThroughput" text="0" GridPane.columnIndex="1" GridPane.rowIndex="13" />
                       </children>
                    </GridPane>
-                   <StackPane alignment="TOP_LEFT" prefHeight="280.0" prefWidth="250.0">
+                   <StackPane alignment="TOP_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="225.0" prefWidth="275.0">
                       <children>
                          <GridPane fx:id="resultPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="grid-pane">
                            <columnConstraints>
-                             <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0" />
+                             <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="160.0" />
                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="75.0" />
                            </columnConstraints>
                            <rowConstraints>
@@ -187,9 +187,9 @@
                                <Label text="Service throughput (X):" />
                                <Label text="Utilization (U):" GridPane.rowIndex="1" />
                                <Label GridPane.rowIndex="2" />
-                               <Label text="Customer wait time (W):" GridPane.rowIndex="2" />
-                               <Label text="Takeaway wait time (W):" GridPane.rowIndex="3" />
-                               <Label text="Response time (R):" GridPane.rowIndex="4" />
+                               <Label text="Customer wait time (W) (ms):" GridPane.rowIndex="2" />
+                               <Label text="Takeaway wait time (W) (ms):" GridPane.rowIndex="3" />
+                               <Label text="Response time (R) (ms):" GridPane.rowIndex="4" />
                                <Label text="Avg queue length (N):" GridPane.rowIndex="5" />
                                <Label fx:id="serviceThroughput" text="0" GridPane.columnIndex="1" />
                                <Label fx:id="utilization" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
@@ -199,7 +199,10 @@
                                <Label fx:id="queueLength" text="0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                             </children>
                          </GridPane>
-                         <Pane fx:id="pizzaCharger" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="200.0" StackPane.alignment="CENTER" />
+                         <Pane fx:id="pizzaCharger" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="100.0" prefWidth="100.0" StackPane.alignment="CENTER">
+                           <StackPane.margin>
+                              <Insets />
+                           </StackPane.margin></Pane>
                       </children>
                    </StackPane>
                 </children>
@@ -210,7 +213,7 @@
           </children>
        </VBox>
        <padding>
-          <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+          <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
        </padding>
     </HBox>
 </AnchorPane>
