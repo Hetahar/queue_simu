@@ -7,7 +7,7 @@ import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.List;
 
-public class ACustomerDao {
+public class ACustomerDao implements IDao<AbstractCustomer> {
 
     public void persist(AbstractCustomer abstractCustomer) {
         EntityManager em = MariaDbJpaConnection.getInstance();
