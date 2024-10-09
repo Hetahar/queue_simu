@@ -1,5 +1,7 @@
 package simu.framework;
 
+import javafx.scene.control.Label;
+
 import java.util.HashMap;
 
 public interface IEngine {
