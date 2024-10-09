@@ -5,12 +5,12 @@ import simu.model.Order;
 public interface IControllerForView {
 
     // interface for the ui
-    void handleStartSimu();
-    void startSimu();
-    void resetSimu();
-    void addSpeed();
-    void slowDown();
-    void handleOrderCompletion(Order order);
     void updateFinanceUI();
-    void toggleDiscountDay();
+    void updateUI();
+    void showEndResults();
+    void visualizeCustomer();
+    void visualizeOrder();
+    void deleteOrderImage();
+    void updatePizzaCharger(int quarter);
+    void openSpecWindow();
 }
