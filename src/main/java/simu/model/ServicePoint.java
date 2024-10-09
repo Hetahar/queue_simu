@@ -7,7 +7,7 @@ import eduni.distributions.ContinuousGenerator;
 import simu.model.customerTypes.AbstractCustomer;
 
 // TODO:
-// Palvelupistekohtaiset toiminnallisuudet, laskutoimitukset (+ tarvittavat muuttujat) ja raportointi koodattava
+// Implement service point-specific functionalities, calculations (+ necessary variables), and reporting.
 public class ServicePoint {
 	/* Lopullisessa versiossa voi olla useampia samoja servicepointteja (koska monta pöytää)
 	* Aina, kun servicepointin (joka vaatii tarjoilijan) käyttö aloitetaan, niin siihen liitetään tarjoilija.
@@ -23,9 +23,9 @@ public class ServicePoint {
 	private static int i = 0;
 	private final int id;
 	private static double totalBusyTime = 0;
-	private double busyTime;
+	private double busyTime = 0;
 	protected double serviceStartTime;
-	
+
 	//JonoStartegia strategia; //optio: asiakkaiden järjestys
 
 
@@ -64,10 +64,12 @@ public class ServicePoint {
 		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
 	}
 
+    // check if the service point is occupied
 	public boolean isOccupied(){
         return !isWaiterAvailable() || occupied;
     }
 
+	// check if there are customers in the queue
 	public boolean isInQueue() {
 		return !queue.isEmpty();
 	}
@@ -96,7 +98,7 @@ public class ServicePoint {
 		}
 	}
 
-
+	// report the exit of a customer from the system
 	public void report() {
 		Trace.out(Trace.Level.INFO, "Customer " + queue.peek().getId() + " exits system."); // Tehtävä ennen asiakkaan pollaamista(?)
 	}
@@ -117,11 +119,15 @@ public class ServicePoint {
 	}
 
 	public void updateBusyTime(double serviceStopTime) {
-		this.busyTime += serviceStopTime - serviceStartTime;
+		busyTime += serviceStopTime - serviceStartTime;
 		totalBusyTime += busyTime;
 	}
 
 	public static double getTotalBusyTime() {
 		return totalBusyTime;
+	}
+
+	public static void setTotalBusyTime(double totalBusyTime) {
+		ServicePoint.totalBusyTime = totalBusyTime;
 	}
 }

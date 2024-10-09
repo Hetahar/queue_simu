@@ -10,8 +10,8 @@ import simu.framework.Trace;
 public class TakeAway extends AbstractCustomer {
     private static int takeAwayAmount = 0;
     private static int takeAwaysServed = 0;
-    private static double averageThroughputTime;
-    private static double totalThroughputTime;
+    private static double averageThroughputTime = 0;
+    private static double totalThroughputTime = 0;
     private final String type;
 
     public TakeAway() {
@@ -48,6 +48,15 @@ public class TakeAway extends AbstractCustomer {
         return takeAwaysServed;
     }
 
+    public static void setTakeAwayAmount(int takeAwayAmount) {
+        TakeAway.takeAwayAmount = takeAwayAmount;
+        System.out.println("Takeaway amount: "+takeAwayAmount);
+    }
+
+    public static void setTakeAwaysServed(int takeAwaysServed) {
+        TakeAway.takeAwaysServed = takeAwaysServed;
+    }
+
     public static void updateTakeAwaysServed() {
         takeAwaysServed++;
     }
@@ -59,4 +68,9 @@ public class TakeAway extends AbstractCustomer {
     public static double getTotalThroughputTime() {
         return totalThroughputTime;
     }
+
+    public static void setTotalThroughputTime(double totalThroughputTime) {
+        TakeAway.totalThroughputTime = totalThroughputTime;
+    }
+
 }

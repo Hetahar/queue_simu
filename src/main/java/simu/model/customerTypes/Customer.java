@@ -2,14 +2,15 @@ package simu.model.customerTypes;
 
 import jakarta.persistence.*;
 import simu.framework.*;
+import simu.model.customerTypes.AbstractCustomer;
 
 @Entity
 @Table(name = "customers")
 public class Customer extends AbstractCustomer {
 	private static int customerAmount = 0;
 	private static int customersServed = 0;
-	private static double averageThroughputTime;
-	private static double totalThroughputTime;
+	private static double averageThroughputTime = 0;
+	private static double totalThroughputTime = 0;
 	private String type;
 
 	public Customer(int table){
@@ -64,8 +65,16 @@ public class Customer extends AbstractCustomer {
 		return customerAmount;
 	}
 
+	public static void setCustomerAmount(int customerAmount) {
+		Customer.customerAmount = customerAmount;
+	}
+
 	public static int getCustomersServed() {
 		return customersServed;
+	}
+
+	public static void setCustomersServed(int customersServed) {
+		Customer.customersServed = customersServed;
 	}
 
 	public static void updateCustomersServed() {
@@ -78,5 +87,9 @@ public class Customer extends AbstractCustomer {
 
 	public static double getTotalThroughputTime() {
 		return totalThroughputTime;
+	}
+
+	public static void setTotalThroughputTime(double totalThroughputTime) {
+		Customer.totalThroughputTime = totalThroughputTime;
 	}
 }
