@@ -2,6 +2,7 @@ package simu.model;
 
 import controls.IControllerForModel;
 import dao.ACustomerDao;
+import dao.IDao;
 import dao.OrderDao;
 import eduni.distributions.Uniform;
 import simu.framework.*;
@@ -18,8 +19,8 @@ public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
-    private final ACustomerDao aCustomerDao;
-    private final OrderDao orderDao;
+    private final IDao<AbstractCustomer> aCustomerDao;
+    private final IDao<Order> orderDao;
     private final Finance finance;
     private final Clock clock = Clock.getInstance();
     private ServicePoint[][] servicePoints;
