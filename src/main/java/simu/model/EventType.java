@@ -5,6 +5,7 @@ import simu.framework.IEventType;
 public enum EventType implements IEventType {
 	ARR1, // customer arrives
 	ARR2, // pickup order arrives
+	DOOR, // Customer waits to be seated
 	SEAT, // customer moves to the table
 	ORDER, // customer being serviced (food and drinks)
 	READ, // pickup order is forwarded to the kitchen

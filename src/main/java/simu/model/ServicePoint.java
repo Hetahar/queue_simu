@@ -60,8 +60,8 @@ public class ServicePoint {
 		if (j != 3) { // j is 3 if customer event is eat.
 			assignWaiter();
 		}
-		double servicetime = generator.sample();
-		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+servicetime, i));
+		double serviceTime = generator.sample();
+		eventList.add(new Event(typeToBeScheduled,Clock.getInstance().getTime()+serviceTime, i));
 	}
 
     // check if the service point is occupied
