@@ -127,6 +127,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	public void handleStartSimu() {
 		try {
+			errorLabel.setText("");
 			initializeEngine();
 			setVisibility(false, true);
 			setButtons(true, false, false, false, true);
@@ -303,16 +304,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	private double getDoubleFromField(TextField field) throws NegativeValueException {
 		double value = Double.parseDouble(field.getText());
-		if (value < 0) {
-			throw new NegativeValueException("Input cannot be negative.");
+		if (value <= 0) {
+			throw new NegativeValueException("Input cannot be negative or zero.");
 		}
 		return value;
 	}
 
 	private int getIntFromField(TextField field) throws NegativeValueException {
 		int value = Integer.parseInt(field.getText());
-		if (value < 0) {
-			throw new NegativeValueException("Input cannot be negative.");
+		if (value <= 0) {
+			throw new NegativeValueException("Input cannot be negative or zero.");
 		}
 		return value;
 	}
