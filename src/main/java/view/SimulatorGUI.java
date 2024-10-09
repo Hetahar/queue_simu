@@ -1,32 +1,17 @@
 package view;
 
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.PrintStream;
-import java.text.DecimalFormat;
 
-import controls.Controller;
 import controls.IControllerForView;
-import javafx.application.Application;
-import javafx.application.Platform;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 import simu.framework.Trace;
 import simu.framework.Trace.Level;
-import javafx.scene.*;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import javafx.scene.text.*;
 
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.image.Image;
+import javafx.stage.Stage;
+import javafx.scene.*;
 
 public class SimulatorGUI extends Application {
 
@@ -45,8 +30,9 @@ public class SimulatorGUI extends Application {
                 Platform.exit();
                 System.exit(0);
             });
+            primaryStage.setResizable(false);
 
-            primaryStage.setTitle("Simulator");
+            primaryStage.setTitle("Pizza Rex Simulator");
             Scene scene = new Scene(root);
 
             Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
