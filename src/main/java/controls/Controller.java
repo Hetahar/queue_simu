@@ -25,6 +25,7 @@ import simu.model.customerTypes.TakeAway;
 import view.*;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 public class Controller implements IControllerForModel, IControllerForView {
 
@@ -246,7 +247,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		int imageWidth = 100;
 		int imageHeight = 100;
 
-		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
+		Image pizzaImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath)), imageWidth, imageHeight, true, true);
 		pizzaImageView.setImage(pizzaImage);
 	}
 
@@ -358,7 +359,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void setDinoImage() {
 		double imageWidth = 265;
 		double imageHeight = 236;
-		Image dinoImage = new Image(getClass().getResourceAsStream("/dino_eitaustaa.png"), imageWidth, imageHeight, true, true);
+		Image dinoImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/dino_eitaustaa.png")), imageWidth, imageHeight, true, true);
 		ImageView dinoImageView = new ImageView(dinoImage);
 		base.getChildren().add(dinoImageView);
 		AnchorPane.setBottomAnchor(dinoImageView, 0.0);
@@ -379,7 +380,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 			newStage.setTitle("Order Specifications");
 			newStage.setScene(new Scene(root));
 
-			Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+			Image pizzaImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/cursor.png")));
 			ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
 			newStage.getScene().setCursor(pizzaCursor);
 

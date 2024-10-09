@@ -1,8 +1,7 @@
 package view;
 
-import java.io.IOException;
+import java.util.Objects;
 
-import controls.IControllerForView;
 import simu.framework.Trace;
 import simu.framework.Trace.Level;
 
@@ -15,12 +14,8 @@ import javafx.scene.*;
 
 public class SimulatorGUI extends Application {
 
-    //Kontrollerin esittely (tarvitaan käyttöliittymässä)
-    private IControllerForView controller;
-
     @Override
-    public void start(Stage primaryStage) throws IOException {
-        // Käyttöliittymän rakentaminen
+    public void start(Stage primaryStage) {
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/pizza_rex_visualization.fxml"));
             Parent root = fxmlLoader.load();
@@ -35,14 +30,14 @@ public class SimulatorGUI extends Application {
             primaryStage.setTitle("Pizza Rex Simulator");
             Scene scene = new Scene(root);
 
-            Image pizzaImage = new Image(getClass().getResourceAsStream("/cursor.png"));
+            Image pizzaImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/cursor.png")));
             ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
             scene.setCursor(pizzaCursor);
 
             primaryStage.setScene(scene);
             primaryStage.show();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Error: " + e.getMessage());
         }
     }
 
