@@ -36,7 +36,7 @@ public class Visualization4 extends Canvas implements IVisualization {
             j -= imageHeight;  //adjust vertical position to stay at the last row
         }
 
-        Image image = new Image("file:src/main/resources/pizzaicon.png");
+        Image image = new Image("pizza.png");
         gc.drawImage(image, i, j, imageWidth, imageHeight);
         orders.add(new OrderImage(i, j, image));
 
