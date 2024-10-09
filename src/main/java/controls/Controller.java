@@ -124,7 +124,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// handle the start button press
 	@FXML
-	@Override
 	public void handleStartSimu() {
 		try {
 			initializeEngine();
@@ -152,20 +151,18 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// adjust delay to slow down the simulation
 	@FXML
-	@Override
 	public void slowDown() { // hidastetaan moottorisäiettä
 		adjustDelay(1.1);
 	}
 
 	// adjust delay to speed up the simulation
 	@FXML
-	@Override
 	public void addSpeed() { // nopeutetaan moottorisäiettä
 		adjustDelay(0.9);
 	}
 
 	// method to adjust the delay by a factor
-	public void adjustDelay(double factor) {
+	private void adjustDelay(double factor) {
 		engine.setDelay((long) (engine.getDelay() * factor));
 	}
 
@@ -181,7 +178,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 			});
 	}
 
-	@Override
+	@FXML
 	public void toggleDiscountDay() {
 		discountDay = !discountDay;
 	}
@@ -272,11 +269,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// --------- setters ------------
 
-	public void setDouble(Label label, double value) {
+	private void setDouble(Label label, double value) {
 		label.setText(String.format("%.2f", value));
 	}
 
-	public void setInt(Label label, int value) {
+	private void setInt(Label label, int value) {
 		label.setText(String.valueOf(value));
 	}
 
@@ -338,7 +335,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		setButtons(false, true, true, true, false);
 	}
 
-	public void resetResults() {
+	private void resetResults() {
 		setInt(arrivedCustomersAmount, 0);
 		setInt(readyCustomersAmount, 0);
 		setInt(arrivedTakeAwaysAmount, 0);
