@@ -4,6 +4,7 @@ import controls.IControllerForModel;
 import dao.ACustomerDao;
 import dao.IDao;
 import dao.OrderDao;
+import eduni.distributions.ContinuousGenerator;
 import eduni.distributions.Uniform;
 import simu.framework.*;
 import eduni.distributions.Normal;
@@ -25,7 +26,8 @@ public class MyEngine extends Engine {
     private final Clock clock = Clock.getInstance();
     private ServicePoint[][] servicePoints;
     private ServicePoint doorService;
-    private AbstractCustomer[] tableList;
+    private ServicePoint eating;
+    private AbstractCustomer[][] tableList;
     private double totalTimeInQueue;
     private double averageThroughput;
     private double utilization;
@@ -33,6 +35,7 @@ public class MyEngine extends Engine {
     private double takeAwayWaitTime;
     private double responseTime;
     private double avgQueueLength;
+
 
 
     // constructor with custom specifications
@@ -56,7 +59,7 @@ public class MyEngine extends Engine {
         int tables = getTableAmount();
         int waiters = getWaiterAmount();
         int chefs = getChefAmount();
-        tableList = new AbstractCustomer[tables];
+        tableList = new AbstractCustomer[tables][];
 
         servicePoints = new ServicePoint[tables + 2][];
         ServicePoint[] kitchenServicePoints = new ServicePoint[chefs + 1];
@@ -64,12 +67,11 @@ public class MyEngine extends Engine {
         servicePoints[0] = kitchenServicePoints;
         servicePoints[1] = takeAwayServicePoints;
         for (int i = 0; i < tables; i++) {
-            ServicePoint[] tableServicePoints = new ServicePoint[5];
-            tableServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään ovipalvelun jälkeen
-            tableServicePoints[1] = new ServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
+            ServicePoint[] tableServicePoints = new ServicePoint[4];
+            tableServicePoints[0] = new CustomerServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään ovipalvelun jälkeen
+            tableServicePoints[1] = new CustomerServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
             tableServicePoints[2] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); // Pizza tarjoillaan
-            tableServicePoints[3] = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
-            tableServicePoints[4] = new ServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); // Asiakas maksaa ja poistuu
+            tableServicePoints[3] = new CustomerServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); // Asiakas maksaa ja poistuu
             servicePoints[i+2] = tableServicePoints;
         }
 
@@ -87,7 +89,8 @@ public class MyEngine extends Engine {
             Waiter.addToWaiterList(waiter);
         }
 
-        doorService = new ServicePoint(new Normal(1, 0.5), eventList, EventType.DOOR); // Tarkastaa, onko vapaita pöytiä
+        doorService = new CustomerServicePoint(new Normal(1, 0.5), eventList, EventType.DOOR); // Tarkastaa, onko vapaita pöytiä
+        eating = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
         // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
@@ -120,17 +123,31 @@ public class MyEngine extends Engine {
 	@Override
 	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
 		AbstractCustomer c;
+        AbstractCustomer[] customerGroup;
         Order o;
         ServicePoint s;
         int tableEventId;
         int chefEventId;
+        ContinuousGenerator groupSizeGen;
+        int groupSize;
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                Customer customer = new Customer();
-                doorService.addToQueue(customer, clock.getTime());
-                aCustomerDao.persist(customer);
-                controller.visualizeCustomer();
+                groupSizeGen = new Normal(2, 1);
+                groupSize = (int) Math.round(groupSizeGen.sample());
+                if (groupSize < 1) {
+                    groupSize = 1;
+                } else if (groupSize > 4) {
+                    groupSize = 4;
+                }
+                customerGroup = new AbstractCustomer[groupSize];
+                for (int i = 0; i < groupSize; i++) {
+                    AbstractCustomer customer = new Customer();
+                    customerGroup[i] = customer;
+                    aCustomerDao.persist(customer);
+                    controller.visualizeCustomer();
+                }
+                doorService.addGroupToQueue(customerGroup, clock.getTime());
                 arrivalProcess.generateNext();
                 break;
             case ARR2:
@@ -141,34 +158,37 @@ public class MyEngine extends Engine {
                 controller.visualizeCustomer();
                 break;
             case DOOR:
-                tableEventId = e.getId();
-                c = doorService.pullFromQueue();
+                customerGroup = doorService.pullGroupFromQueue();
                 doorService.updateBusyTime(clock.getTime());
-                tableList[tableEventId] = c;
-                c.setTable(tableEventId);
-                servicePoints[tableEventId + 2][0].addToQueue(c, clock.getTime());
+                tableList[e.getId()] = customerGroup;
+                for (AbstractCustomer customer : customerGroup) {
+                    customer.setTable(e.getId());
+                }
+                servicePoints[e.getId() + 2][0].addGroupToQueue(customerGroup, clock.getTime());
                 break;
             // Customer sits down
             case SEAT:
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][0];
-                c = s.pullFromQueue();
+                customerGroup = s.pullGroupFromQueue();
                 s.updateBusyTime(clock.getTime());
-                servicePoints[tableEventId][1].addToQueue(c, clock.getTime());
+                servicePoints[tableEventId][1].addGroupToQueue(customerGroup, clock.getTime());
                 break;
             // Waiter takes order from customer
             case ORDER: // Tässä luodaan uusi tilaus
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][1];
-                c = s.pullFromQueue();
+                customerGroup = s.pullGroupFromQueue();
                 s.updateBusyTime(clock.getTime());
-                servicePoints[tableEventId][2].addToQueue(c, clock.getTime());
-                o = orderRandomizer.createOrder(c);
-                controller.visualizeOrder();
-                c.setOrder(o);
-                setToKitchenQueue(o);
-                orderDao.persist(o);
-                aCustomerDao.update(aCustomerDao.find(c.getId()));
+                for (AbstractCustomer customer: customerGroup) {
+                    servicePoints[tableEventId][2].addToQueue(customer, clock.getTime());
+                    o = orderRandomizer.createOrder(customer);
+                    controller.visualizeOrder();
+                    customer.setOrder(o);
+                    setToKitchenQueue(o);
+                    orderDao.persist(o);
+                    aCustomerDao.update(aCustomerDao.find(customer.getId()));
+                }
                 break;
             // Waiter reads takeaway order
             case READ: // Tässäkin luodaan uusi tilaus
@@ -195,6 +215,7 @@ public class MyEngine extends Engine {
             case OVEN:
                 s = servicePoints[0][0];
                 o = s.pullOrderFromQueue();
+                PizzaServicePoint.removePizzaFromOven();
                 s.updateBusyTime(clock.getTime());
                 if (o.getCustomer().getType().equals("Customer")) {
                     servicePoints[o.getCustomer().getTable() + 2][2].addOrderToQueue(o);
@@ -206,37 +227,46 @@ public class MyEngine extends Engine {
             case SERVE: // Tässä poistuu order järjestelmästä
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][2];
-                o = s.pullOrderFromQueue();
+                s.pullOrderFromQueue();
                 c = s.pullFromQueue();
                 controller.deleteOrderImage();
                 s.updateBusyTime(clock.getTime());
-                servicePoints[tableEventId][3].addToQueue(c, clock.getTime());
+                eating.startEating(c);
                 break;
             // Customer eats followed by payment
             case EAT:
-                tableEventId = e.getId();
-                s = servicePoints[tableEventId][3];
-                c = s.pullFromQueue();
-                s.updateBusyTime(clock.getTime());
-                servicePoints[tableEventId][4].addToQueue(c, clock.getTime());
+                c = eating.finishEating();
+                c.setHasEaten(true);
+                customerGroup = tableList[c.getTable()];
+                int readyToPay = 0;
+                for (AbstractCustomer customer : customerGroup) {
+                    if (customer.isHasEaten()) {
+                        readyToPay++;
+                    }
+                }
+                if (readyToPay == customerGroup.length) {
+                    servicePoints[c.getTable() + 2][3].addGroupToQueue(customerGroup, clock.getTime());
+                }
                 break;
             case PAY:
                 tableEventId = e.getId();
-                s = servicePoints[tableEventId][4];
-                c = s.pullFromQueue();
+                s = servicePoints[tableEventId][3];
+                customerGroup = s.pullGroupFromQueue();
                 s.updateBusyTime(clock.getTime());
-                o = c.getOrder();
-                finance.addOrderRev(o);
-                c.setExitTime(Clock.getInstance().getTime());
-                c.report();
-                tableList[c.getTable()] = null;
-                Customer.updateCustomersServed();
-                AbstractCustomer.updateBothServed();
+                for (AbstractCustomer customer : customerGroup) {
+                    o = customer.getOrder();
+                    finance.addOrderRev(o);
+                    customer.setExitTime(Clock.getInstance().getTime());
+                    customer.report();
+                    Customer.updateCustomersServed();
+                    AbstractCustomer.updateBothServed();
+                }
+                tableList[customerGroup[0].getTable()] = null;
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
                 s = servicePoints[1][1];
-                o = s.pullOrderFromQueue();
+                s.pullOrderFromQueue();
                 c = s.pullFromQueue();
                 s.updateBusyTime(clock.getTime());
                 servicePoints[1][2].addToQueue(c, clock.getTime());
@@ -260,27 +290,33 @@ public class MyEngine extends Engine {
     }
 
 	protected void tryCEvents(){
-        for (int i = 0; i < servicePoints[0].length; i++) {
+        for (int i = 1; i < servicePoints[0].length; i++) { // Only goes through chefs
             if (!servicePoints[0][i].isOccupied() && servicePoints[0][i].isInQueue()) {
-                servicePoints[0][i].startService(i, -1, clock.getTime());
+                servicePoints[0][i].startService(i, clock.getTime());
             }
         }
-        for (int i = 0; i < servicePoints[1].length; i++) {
+        for (boolean o : PizzaServicePoint.getOvenList()) { // Pizza oven
+            if (!servicePoints[0][0].isOccupied() && servicePoints[0][0].isInQueue() && !o) {
+                servicePoints[0][0].startService(0, clock.getTime());
+                PizzaServicePoint.putPizzaInOven();
+            }
+        }
+        for (int i = 0; i < servicePoints[1].length; i++) { // Takeaway service points
             if (!servicePoints[1][i].isOccupied() && servicePoints[1][i].isInQueue()) {
-                servicePoints[1][i].startService(i, -1, clock.getTime());
+                servicePoints[1][i].startService(i, clock.getTime());
             }
         }
         for (int i = 2; i < servicePoints.length; i++) {
-            for (int j = 0; j < servicePoints[i].length; j++) {
-                if (!servicePoints[i][j].isOccupied() && servicePoints[i][j].isInQueue()) {
-                    servicePoints[i][j].startService(i, j, clock.getTime());
+            for (int j = 0; j < servicePoints[i].length; j++) { // Customer group service points
+                if (servicePoints[i][j].isInQueue() && !servicePoints[i][j].isOccupied()) {
+                    servicePoints[i][j].startService(i, clock.getTime());
                 }
             }
         }
-        for (int i = 0; i < tableList.length; i++) {
+        for (int i = 0; i < tableList.length; i++) { // Door service only
             if (tableList[i] == null) {
                 if (!doorService.isOccupied() && doorService.isInQueue()) {
-                    doorService.startService(i, -1, clock.getTime());
+                    doorService.startService(i, clock.getTime());
                 }
                 break;
             }
@@ -339,4 +375,6 @@ public class MyEngine extends Engine {
     public double getUtilization() {
         return utilization;
     }
+
+
 }

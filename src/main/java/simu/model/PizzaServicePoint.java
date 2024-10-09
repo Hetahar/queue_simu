@@ -12,18 +12,13 @@ public class PizzaServicePoint extends ServicePoint{
     private final ContinuousGenerator generator;
     private final EventList eventList;
     private final EventType typeToBeScheduled;
-    private static final ArrayList<Waiter> waiterList = Waiter.getWaiterList();
-    private Waiter waiter;
-    private boolean occupied = false;
-    private static int i = 0;
-    private final int id;
+    private static final boolean[] ovenList = new boolean[3];
 
     public PizzaServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
         super(generator, eventList, type);
         this.generator = generator;
         this.eventList = eventList;
         this.typeToBeScheduled = type;
-        id = i++;
     }
 
     @Override
@@ -38,12 +33,7 @@ public class PizzaServicePoint extends ServicePoint{
     }
 
     @Override
-    public int getId() {
-        return id;
-    }
-
-    @Override
-    public void startService(int i, int j, double exit){ //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+    public void startService(int i, double exit){ //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
         serviceStartTime = exit;
         assert queue.peek() != null;
         occupied = true;
@@ -59,6 +49,28 @@ public class PizzaServicePoint extends ServicePoint{
     @Override
     public boolean isInQueue(){
         return !queue.isEmpty();
+    }
+
+    public static boolean[] getOvenList() {
+        return ovenList;
+    }
+
+    public static void putPizzaInOven() { // True if slot is reserved, false if available
+        for (boolean order : ovenList) {
+            if (!order) {
+                order = true;
+                break;
+            }
+        }
+    }
+
+    public static void removePizzaFromOven() { // True if slot is reserved, false if available
+        for (boolean order : ovenList) {
+            if (order) {
+                order = false;
+                break;
+            }
+        }
     }
 
 }

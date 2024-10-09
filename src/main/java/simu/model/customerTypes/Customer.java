@@ -88,4 +88,6 @@ public class Customer extends AbstractCustomer {
 	public static void setTotalThroughputTime(double totalThroughputTime) {
 		Customer.totalThroughputTime = totalThroughputTime;
 	}
+
+
 }

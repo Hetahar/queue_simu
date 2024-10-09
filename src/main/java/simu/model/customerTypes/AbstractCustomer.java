@@ -23,11 +23,13 @@ public abstract class AbstractCustomer {
     private static double AllCustomerQueueTime = 0;
     private static int customersArrived = 0;
     private static int customersServed = 0;
+    private boolean hasEaten;
 
     public AbstractCustomer(){
         arrivalTime = Clock.getInstance().getTime();
         id = i++;
         customersArrived++;
+        hasEaten = false;
     }
 
     public double getExitTime() {
@@ -53,6 +55,14 @@ public abstract class AbstractCustomer {
     public abstract void report();
 
     public abstract String getType();
+
+    public void setHasEaten(boolean hasEaten) {
+        this.hasEaten = hasEaten;
+    }
+
+    public boolean isHasEaten() {
+        return hasEaten;
+    }
 
     public int getTable() {
         return table;
