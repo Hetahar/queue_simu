@@ -61,11 +61,15 @@ public class Visualization4 extends Canvas implements IVisualization {
             }
 
             //adjust position for the next image addition
-            if (i == 0) {
-                j -= imageHeight;
-                i = this.getWidth() - imageWidth;
-            } else {
-                i -= imageWidth;
+            i = 0;
+            j = 10;
+            for (OrderImage order : orders) {
+                gc.drawImage(order.image, order.x, order.y, imageWidth, imageHeight);
+                i += imageWidth;
+                if (i >= (this.getWidth() - imageWidth)) {
+                    i = 0;
+                    j += imageHeight;  //move to the next row when reaching the end of the current row
+                }
             }
         }
     }

@@ -15,6 +15,7 @@ public class Finance {
 
     private boolean discountDay = true;
     private final double DISCOUNT_FACTOR = 0.8;
+    private double previousTime = 0;
 
     private final HashMap<String, Double> specs;
 
@@ -89,6 +90,10 @@ public class Finance {
         totalExpenses += amount;
     }
 
+    public void addOtherExpense(int numWaiters, int numChefs, double time) {
+        totalExpenses += updateOtherExpenses(numWaiters, numChefs, time);
+    }
+
     public double getNetProfit() {
         return totalRevenue - totalExpenses;
     }
@@ -111,8 +116,13 @@ public class Finance {
         addExpense(expense);
     }
 
-    public double calculateOtherExpenses(int numWaiters, int numChefs, double time) {
-        return time * (PROPERTY_EXP / 720 + (WAITER_WAGE * numWaiters + CHEF_WAGE * numChefs) / 60);
+    public void setPreviousTime(double time) {
+        previousTime = time;
+    }
+    private double updateOtherExpenses(int numWaiters, int numChefs, double time) {
+        double result = (time - previousTime) * (PROPERTY_EXP / 720 + (WAITER_WAGE * numWaiters + CHEF_WAGE * numChefs) / 60);
+        setPreviousTime(time);
+        return result;
     }
 
     public void reset() {

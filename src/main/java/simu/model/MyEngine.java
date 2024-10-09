@@ -2,6 +2,7 @@ package simu.model;
 
 import controls.IControllerForModel;
 import dao.ACustomerDao;
+import dao.IDao;
 import dao.OrderDao;
 import eduni.distributions.Uniform;
 import simu.framework.*;
@@ -18,8 +19,8 @@ public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
     private final OrderRandomizer orderRandomizer;
-    private final ACustomerDao aCustomerDao;
-    private final OrderDao orderDao;
+    private final IDao<AbstractCustomer> aCustomerDao;
+    private final IDao<Order> orderDao;
     private final Finance finance;
     private final Clock clock = Clock.getInstance();
     private ServicePoint[][] servicePoints;
@@ -32,7 +33,6 @@ public class MyEngine extends Engine {
     private double takeAwayWaitTime;
     private double responseTime;
     private double avgQueueLength;
-    private double totalOtherExpenses = 0;
 
 
     // constructor with custom specifications
@@ -194,7 +194,6 @@ public class MyEngine extends Engine {
                 o = s.pullOrderFromQueue();
                 s.updateBusyTime(clock.getTime());
                 finance.addOrderExp(o);
-                controller.updateFinanceUI();
                 servicePoints[0][0].addOrderToQueue(o);
                 break;
             case OVEN:
@@ -232,7 +231,6 @@ public class MyEngine extends Engine {
                 s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
-                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 tableList[c.getTable()] = null;
@@ -254,13 +252,14 @@ public class MyEngine extends Engine {
                 s.updateBusyTime(clock.getTime());
                 o = c.getOrder();
                 finance.addOrderRev(o);
-                controller.updateFinanceUI();
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 TakeAway.updateTakeAwaysServed();
                 AbstractCustomer.updateBothServed();
                 break;
         }
+        finance.addOtherExpense(getWaiterAmount(), getChefAmount(), clock.getTime());
+        controller.updateFinanceUI();
         controller.updateUI();
     }
 
@@ -305,7 +304,6 @@ public class MyEngine extends Engine {
         utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
         responseTime = totalTimeInQueue / AbstractCustomer.getBothServed();
         avgQueueLength = totalTimeInQueue / clock.getTime();
-        totalOtherExpenses = finance.calculateOtherExpenses(waiterAmount, chefAmount, clock.getTime());
         controller.showEndResults();
         System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
         System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
@@ -319,6 +317,7 @@ public class MyEngine extends Engine {
         TakeAway.setTakeAwayAmount(0);
         TakeAway.setTotalThroughputTime(0);
         ServicePoint.setTotalBusyTime(0);
+        finance.setPreviousTime(0);
     }
 
     public double getAverageThroughput() {
@@ -343,9 +342,5 @@ public class MyEngine extends Engine {
 
     public double getUtilization() {
         return utilization;
-    }
-
-    public double getTotalOtherExpenses() {
-        return totalOtherExpenses;
     }
 }
