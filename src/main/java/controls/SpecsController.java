@@ -1,12 +1,11 @@
 package controls;
 
 import javafx.fxml.FXML;
-import javafx.scene.ImageCursor;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import simu.model.DefaultSpecs;
+import simu.model.NegativeValueException;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,7 +16,7 @@ public class SpecsController {
     final double DIVISOR = 100.0; // divisor for probability fields
 
     // --------- static initializations ---------
-    private static final HashMap<String, DefaultSpecs.Spec> fieldValues = new HashMap<>();
+    private static HashMap<String, DefaultSpecs.Spec> fieldValues = new HashMap<>();
     private static final HashSet<String> PROBABILITY_FIELDS = new HashSet<>();
 
     // adds the probability fields to the hashset
@@ -52,7 +51,7 @@ public class SpecsController {
 
     // called when the fxml file is loaded, sets the field values based on the hashmap
     public void initialize() {
-        setFieldValues(fieldValues);
+        setFieldValues();
     }
 
     // --------- event handler  ---------
@@ -63,7 +62,7 @@ public class SpecsController {
         try {
             errorLabel.setText(""); // clear previous error message
 
-            if (getFieldValues(fieldValues) || validateProbabilities(fieldValues) || validateVariance(fieldValues)) {
+            if (getFieldValues() || validateProbabilities() || validateVariance()) {
                 // close the window
                 Stage stage = (Stage) errorLabel.getScene().getWindow();
                 stage.close();
@@ -80,7 +79,7 @@ public class SpecsController {
         // --------- text field value getters and value adding to hashmap ---------
 
     // gets the values from the text fields and puts them into a hashmap
-        private boolean getFieldValues (HashMap < String, DefaultSpecs.Spec > fieldValues) {
+        private boolean getFieldValues () {
 
             String[] fieldNames = getFieldNames();
 
@@ -94,7 +93,7 @@ public class SpecsController {
 
                         validatePositiveValue(doubleValue);
 
-                        addSpec(fieldValues, fieldName, doubleValue); // add the spec to the hashmap
+                        addSpec(fieldName, doubleValue); // add the spec to the hashmap
                     }
                 }
                 return true;
@@ -106,7 +105,7 @@ public class SpecsController {
         }
 
         // adds a spec to the hashmap
-        private void addSpec (HashMap < String, DefaultSpecs.Spec > fieldValues, String key, double value) throws NegativeValueException {
+        private void addSpec (String key, double value) throws NegativeValueException {
             if (PROBABILITY_FIELDS.contains(key)) {
                 fieldValues.put(key, new DefaultSpecs.Spec(key, value/DIVISOR));
             } else {
@@ -117,7 +116,7 @@ public class SpecsController {
         // --------- validation methods ---------
 
         // checks that the probabilities sum up to 100%
-        private boolean validateProbabilities (HashMap < String, DefaultSpecs.Spec > fieldValues){
+        private boolean validateProbabilities (){
         final double TOLERANCE = 0.001; // allowed tolerance for rounding errors
         // sum of probabilities for each category
             double totalPizzaProb = sumProbabilities("margProb", "meatProb", "vegProb");
@@ -145,7 +144,7 @@ public class SpecsController {
         }
 
         // validate that the variance is greater than 0
-        private boolean validateVariance (HashMap < String, DefaultSpecs.Spec > fieldValues) throws NegativeValueException {
+        private boolean validateVariance () throws NegativeValueException {
             if (fieldValues.get("varianceAmount").getValue() <= 0) {
                 throw new NegativeValueException("Variance must be greater than 0.");
             }
@@ -162,7 +161,7 @@ public class SpecsController {
         // --------- text field setup methods ---------
 
         // sets the text field values to the values in the hashmap
-        private void setFieldValues (HashMap < String, DefaultSpecs.Spec > fieldValues){
+        private void setFieldValues () {
             // use default values when the program is run for the first time
             if (fieldValues == null || fieldValues.isEmpty()) {
                 fieldValues = DefaultSpecs.setDefaultSpecs();
@@ -226,7 +225,7 @@ public class SpecsController {
                 case "beerProb" -> beerProb;
                 case "meanAmount" -> meanAmount;
                 case "varianceAmount" -> varianceAmount;
-                default -> null;
+                default -> throw new IllegalStateException("Unexpected value: " + fieldName);
             };
         }
 }
