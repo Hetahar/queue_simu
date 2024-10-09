@@ -119,6 +119,7 @@
     <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="400.0" spacing="20.0">
         <children>
             <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave" text="Save and return" />
+         <Button mnemonicParsing="false" onAction="#resetValues" text="Reset" />
             <Label fx:id="errorLabel" textFill="#b3001b" />
         </children>
     </HBox>

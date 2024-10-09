@@ -187,6 +187,13 @@ public class SpecsController {
             field.setText(String.format(Locale.US, "%.2f", value));
         }
 
+        // resets the values to the default values
+        @FXML
+        public void resetValues() {
+            fieldValues = DefaultSpecs.setDefaultSpecs();
+            setFieldValues();
+        }
+
         // --------- helper methods ---------
 
         // returns the field names for looping
