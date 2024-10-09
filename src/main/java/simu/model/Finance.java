@@ -1,20 +1,23 @@
 package simu.model;
 
+import simu.framework.Clock;
+
 import java.util.HashMap;
 
 public class Finance {
     // average hourly wage
     private final double WAITER_WAGE = 12.0;
     private final double CHEF_WAGE = 12.0;
-    private final double PROPERTY_EXP = 55; // daily expense
+    private final double PROPERTY_EXP = 30; // daily expense
 
     private static double totalRevenue = 0;
     private static double totalExpenses = 0;
 
     private boolean discountDay = true;
     private final double DISCOUNT_FACTOR = 0.8;
+    private double previousTime = 0;
 
-    private final HashMap<String, Double> specs;
+    private final HashMap<String, DefaultSpecs.Spec> specs;
 
     // revenue and expense maps
     public static HashMap<PizzaNames, Double> pizzaTypeRev = new HashMap<>();
@@ -25,14 +28,14 @@ public class Finance {
     public static HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>();
     public static HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>();
 
-    public Finance(HashMap<String, Double> specs, boolean discountDay) {
+    public Finance(HashMap<String, DefaultSpecs.Spec> specs, boolean discountDay) {
         this.specs = specs;
         this.discountDay = discountDay;
         initializeMaps();
     }
 
     public Finance() {
-        this.specs = new DefaultSpecs().setDefaultSpecs(new HashMap<>());
+        this.specs = DefaultSpecs.setDefaultSpecs();
         initializeMaps();
     }
 
@@ -43,13 +46,13 @@ public class Finance {
 
     // cost of customer order (revenue for restaurant)
     private void initializeRevenues() {
-        pizzaTypeRev.put(PizzaNames.MARGHERITA, specs.get("margRev"));
-        pizzaTypeRev.put(PizzaNames.MEATLOVER, specs.get("meatRev"));
-        pizzaTypeRev.put(PizzaNames.VEGAN, specs.get("vegRev"));
+        pizzaTypeRev.put(PizzaNames.MARGHERITA, specs.get("margRev").getValue());
+        pizzaTypeRev.put(PizzaNames.MEATLOVER, specs.get("meatRev").getValue());
+        pizzaTypeRev.put(PizzaNames.VEGAN, specs.get("vegRev").getValue());
 
-        drinkTypeRev.put(DrinkNames.SODA, specs.get("sodaRev"));
-        drinkTypeRev.put(DrinkNames.WATER, specs.get("waterRev"));
-        drinkTypeRev.put(DrinkNames.BEER, specs.get("beerRev"));
+        drinkTypeRev.put(DrinkNames.SODA, specs.get("sodaRev").getValue());
+        drinkTypeRev.put(DrinkNames.WATER, specs.get("waterRev").getValue());
+        drinkTypeRev.put(DrinkNames.BEER, specs.get("beerRev").getValue());
 
         // hard coded at the moment
         if (discountDay) {
@@ -65,13 +68,13 @@ public class Finance {
 
     // cost of preparing the pizza (expense for restaurant)
     private void initializeExpenses() {
-        pizzaTypeExp.put(PizzaNames.MARGHERITA, specs.get("margExp"));
-        pizzaTypeExp.put(PizzaNames.MEATLOVER, specs.get("meatExp"));
-        pizzaTypeExp.put(PizzaNames.VEGAN, specs.get("vegExp"));
+        pizzaTypeExp.put(PizzaNames.MARGHERITA, specs.get("margExp").getValue());
+        pizzaTypeExp.put(PizzaNames.MEATLOVER, specs.get("meatExp").getValue());
+        pizzaTypeExp.put(PizzaNames.VEGAN, specs.get("vegExp").getValue());
 
-        drinkTypeExp.put(DrinkNames.SODA, specs.get("sodaExp"));
-        drinkTypeExp.put(DrinkNames.WATER, specs.get("waterExp"));
-        drinkTypeExp.put(DrinkNames.BEER, specs.get("beerExp"));
+        drinkTypeExp.put(DrinkNames.SODA, specs.get("sodaExp").getValue());
+        drinkTypeExp.put(DrinkNames.WATER, specs.get("waterExp").getValue());
+        drinkTypeExp.put(DrinkNames.BEER, specs.get("beerExp").getValue());
 
         // hard coded at the moment
         pizzaSizeExp.put(PizzaSizes.SMALL, 0.7);
@@ -85,6 +88,10 @@ public class Finance {
 
     public void addExpense(double amount) {
         totalExpenses += amount;
+    }
+
+    public void addOtherExpense(int numWaiters, int numChefs, double time) {
+        totalExpenses += updateOtherExpenses(numWaiters, numChefs, time);
     }
 
     public double getNetProfit() {
@@ -107,6 +114,15 @@ public class Finance {
     public void addOrderExp(Order order) {
         double expense = order.getOrderExpense();
         addExpense(expense);
+    }
+
+    public void setPreviousTime(double time) {
+        previousTime = time;
+    }
+    private double updateOtherExpenses(int numWaiters, int numChefs, double time) {
+        double result = (time - previousTime) * (PROPERTY_EXP / 720 + (WAITER_WAGE * numWaiters + CHEF_WAGE * numChefs) / 60);
+        setPreviousTime(time);
+        return result;
     }
 
     public void reset() {

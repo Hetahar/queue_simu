@@ -7,7 +7,7 @@ import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.List;
 
-public class OrderDao {
+public class OrderDao implements IDao<Order> {
 
     public void persist(Order order) {
         EntityManager em = MariaDbJpaConnection.getInstance();
@@ -16,15 +16,9 @@ public class OrderDao {
         em.getTransaction().commit();
     }
 
-    public Order findByCustomer(AbstractCustomer abstractCustomer) {
+    public Order find(int id) {
         EntityManager em = MariaDbJpaConnection.getInstance();
-        return em.find(Order.class, abstractCustomer);
-    }
-
-    public Order findByCustomerId(int id) {
-        EntityManager em = MariaDbJpaConnection.getInstance();
-        AbstractCustomer abstractCustomer = em.find(AbstractCustomer.class, id);
-        return em.find(Order.class, abstractCustomer);
+        return em.find(Order.class, id);
     }
 
     public List<Order> findAll() {

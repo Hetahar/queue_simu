@@ -47,36 +47,36 @@
         <children>
             <Label text="Margherita revenue:" GridPane.rowIndex="1" />
             <Label text="Margherita probability (%):" GridPane.rowIndex="3" />
-            <TextField fx:id="margRev" text="9" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <TextField fx:id="margProb" text="60" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <TextField fx:id="margRev" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <TextField fx:id="margProb" GridPane.columnIndex="1" GridPane.rowIndex="3" />
             <Label text="Meatlover revenue:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
             <Label text="Meatlover probability (%):" GridPane.columnIndex="2" GridPane.rowIndex="3" />
-            <TextField fx:id="meatRev" text="12" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-            <TextField fx:id="meatProb" text="30" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+            <TextField fx:id="meatRev" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+            <TextField fx:id="meatProb" GridPane.columnIndex="3" GridPane.rowIndex="3" />
             <Label text="Vegan revenue:" GridPane.columnIndex="4" GridPane.rowIndex="1" />
             <Label text="Vegan probability (%):" GridPane.columnIndex="4" GridPane.rowIndex="3" />
-            <TextField fx:id="vegRev" text="10" GridPane.columnIndex="5" GridPane.rowIndex="1" />
-            <TextField fx:id="vegProb" text="10" GridPane.columnIndex="5" GridPane.rowIndex="3" />
+            <TextField fx:id="vegRev" GridPane.columnIndex="5" GridPane.rowIndex="1" />
+            <TextField fx:id="vegProb" GridPane.columnIndex="5" GridPane.rowIndex="3" />
             <Label text="Small probability (%):" GridPane.rowIndex="5" />
-            <TextField fx:id="smallProb" text="25" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <TextField fx:id="smallProb" GridPane.columnIndex="1" GridPane.rowIndex="5" />
             <Label text="Medium probability (%):" GridPane.columnIndex="2" GridPane.rowIndex="5" />
             <Label text="Pizza types" textFill="#579467">
                 <font>
                     <Font name="Cooper Black" size="18.0" />
                 </font>
             </Label>
-            <TextField fx:id="medProb" text="55" GridPane.columnIndex="3" GridPane.rowIndex="5" />
+            <TextField fx:id="medProb" GridPane.columnIndex="3" GridPane.rowIndex="5" />
             <Label text="Large probability (%):" GridPane.columnIndex="4" GridPane.rowIndex="5" />
-            <TextField fx:id="largeProb" text="20" GridPane.columnIndex="5" GridPane.rowIndex="5" />
+            <TextField fx:id="largeProb" GridPane.columnIndex="5" GridPane.rowIndex="5" />
             <Label text="Water revenue:" GridPane.rowIndex="7" />
-            <TextField fx:id="waterRev" text="0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
-            <TextField fx:id="sodaRev" text="4" GridPane.columnIndex="3" GridPane.rowIndex="7" />
-            <TextField fx:id="beerRev" text="6" GridPane.columnIndex="5" GridPane.rowIndex="7" />
+            <TextField fx:id="waterRev" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+            <TextField fx:id="sodaRev" GridPane.columnIndex="3" GridPane.rowIndex="7" />
+            <TextField fx:id="beerRev" GridPane.columnIndex="5" GridPane.rowIndex="7" />
             <Label text="Soda revenue:" GridPane.columnIndex="2" GridPane.rowIndex="7" />
             <Label text="Beer revenue:" GridPane.columnIndex="4" GridPane.rowIndex="7" />
-            <TextField fx:id="waterProb" text="30" GridPane.columnIndex="1" GridPane.rowIndex="9" />
-            <TextField fx:id="sodaProb" text="50" GridPane.columnIndex="3" GridPane.rowIndex="9" />
-            <TextField fx:id="beerProb" text="20" GridPane.columnIndex="5" GridPane.rowIndex="9" />
+            <TextField fx:id="waterProb" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+            <TextField fx:id="sodaProb" GridPane.columnIndex="3" GridPane.rowIndex="9" />
+            <TextField fx:id="beerProb" GridPane.columnIndex="5" GridPane.rowIndex="9" />
             <Label text="Water probability (%)" GridPane.rowIndex="9" />
             <Label text="Soda probability (%):" GridPane.columnIndex="2" GridPane.rowIndex="9" />
             <Label text="Beer probability (%):" GridPane.columnIndex="4" GridPane.rowIndex="9" />
@@ -93,15 +93,15 @@
             <Label text="Margherita expense:" GridPane.rowIndex="2" />
             <Label text="Meatlover expense:" GridPane.columnIndex="2" GridPane.rowIndex="2" />
             <Label text="Vegan expense:" GridPane.columnIndex="4" GridPane.rowIndex="2" />
-            <TextField fx:id="margExp" text="4" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <TextField fx:id="meatExp" text="5" GridPane.columnIndex="3" GridPane.rowIndex="2" />
-            <TextField fx:id="vegExp" text="4.5" GridPane.columnIndex="5" GridPane.rowIndex="2" />
+            <TextField fx:id="margExp" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <TextField fx:id="meatExp" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+            <TextField fx:id="vegExp" GridPane.columnIndex="5" GridPane.rowIndex="2" />
             <Label text="Water expense:" GridPane.rowIndex="8" />
             <Label text="Soda expense:" GridPane.columnIndex="2" GridPane.rowIndex="8" />
             <Label text="Beer expense:" GridPane.columnIndex="4" GridPane.rowIndex="8" />
-            <TextField fx:id="waterExp" text="0.1" GridPane.columnIndex="1" GridPane.rowIndex="8" />
-            <TextField fx:id="sodaExp" text="1.5" GridPane.columnIndex="3" GridPane.rowIndex="8" />
-            <TextField fx:id="beerExp" text="3" GridPane.columnIndex="5" GridPane.rowIndex="8" />
+            <TextField fx:id="waterExp" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+            <TextField fx:id="sodaExp" GridPane.columnIndex="3" GridPane.rowIndex="8" />
+            <TextField fx:id="beerExp" GridPane.columnIndex="5" GridPane.rowIndex="8" />
          <Label text="Distributions" textFill="#579467" GridPane.rowIndex="10">
             <font>
                <Font name="Cooper Black" size="18.0" />
@@ -109,8 +109,8 @@
          </Label>
          <Label text="Mean" GridPane.rowIndex="11" />
          <Label text="Variance" GridPane.columnIndex="2" GridPane.rowIndex="11" />
-         <TextField fx:id="meanAmount" text="30" GridPane.columnIndex="1" GridPane.rowIndex="11" />
-         <TextField fx:id="varianceAmount" text="0.5" GridPane.columnIndex="3" GridPane.rowIndex="11" />
+         <TextField fx:id="meanAmount" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+         <TextField fx:id="varianceAmount" GridPane.columnIndex="3" GridPane.rowIndex="11" />
         </children>
         <padding>
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
@@ -119,6 +119,7 @@
     <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="400.0" spacing="20.0">
         <children>
             <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave" text="Save and return" />
+         <Button mnemonicParsing="false" onAction="#resetValues" text="Reset" />
             <Label fx:id="errorLabel" textFill="#b3001b" />
         </children>
     </HBox>

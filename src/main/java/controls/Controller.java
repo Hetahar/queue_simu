@@ -3,14 +3,17 @@ package controls;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.ImageCursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 
@@ -21,8 +24,8 @@ import simu.model.customerTypes.Customer;
 import simu.model.customerTypes.TakeAway;
 import view.*;
 
-import java.text.DecimalFormat;
 import java.util.HashMap;
+import java.util.Objects;
 
 public class Controller implements IControllerForModel, IControllerForView {
 
@@ -37,7 +40,9 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	//fxml elements
 	@FXML
-	private Button startButton, addSpeedButton, slowDownButton, resetButton;
+	private AnchorPane base;
+	@FXML
+	private Button startButton, addSpeedButton, slowDownButton, resetButton, specButton;
 	@FXML
 	private TextField simuTime, delay, tableAmount, waiterAmount, chefAmount;
 	@FXML
@@ -49,10 +54,12 @@ public class Controller implements IControllerForModel, IControllerForView {
 	private Pane customerArrival, pizzaQueue, pizzaCharger;
 	@FXML
 	private GridPane resultPane;
+	@FXML
+	private ChoiceBox<String> topPizzaBox;
 
 	private boolean discountDay = false;
 	private boolean specsGiven = false;
-	private HashMap<String, Double> specs;
+	private HashMap<String, DefaultSpecs.Spec> specs;
 
 	// --------- initialization ------------
 
@@ -66,17 +73,23 @@ public class Controller implements IControllerForModel, IControllerForView {
 		// pizza charger
 		pizzaImageView = new ImageView();
 		pizzaCharger.getChildren().add(pizzaImageView);
-
 		initLayout();
+		initChoiceBox();
 	}
 
 	// method to initialize the layout elements
 	private void initLayout() {
 		setVisibility(false, true); // hide the result pane and show the pizza charger
+		setButtons(false, true, true, true, false); // set the button states
         screen.emptyScreen(); // clear the customer visualization
         screen2.emptyScreen(); // clear the order visualization
 		errorLabel.setText(""); // clear the error label
-		setButtons(false, true, true, true); // set the button states
+		setDinoImage(); // set the dino image
+	}
+
+	// method to initialize the choice box
+	private void initChoiceBox() {
+		topPizzaBox.getItems().addAll("None", "Margherita", "Meatlover", "Vegan");
 	}
 
 	// --------- engine control methods ------------
@@ -98,24 +111,26 @@ public class Controller implements IControllerForModel, IControllerForView {
 				engine = new MyEngine(this, discountDay);
 				this.finance = new Finance();
 			}
-			engine.setSimuTime(getTime());
-			engine.setDelay(getDelay());
+			engine.setDelay(getLongFromField(delay));
+			engine.setSimuTime(getDoubleFromField(simuTime));
 			engine.setTableAmount(getIntFromField(tableAmount));
 			engine.setWaiterAmount(getIntFromField(waiterAmount));
 			engine.setChefAmount(getIntFromField(chefAmount));
 		} catch (NumberFormatException e) {
-			throw new IllegalArgumentException("Input must be a number");
+			throw new IllegalArgumentException("Input must be a number.");
+		} catch (NegativeValueException e) {
+			throw new IllegalArgumentException(e.getMessage());
 		}
 	}
 
 	// handle the start button press
 	@FXML
-	@Override
 	public void handleStartSimu() {
 		try {
+			errorLabel.setText("");
 			initializeEngine();
 			setVisibility(false, true);
-			setButtons(true, false, false, false);
+			setButtons(true, false, false, false, true);
 			startSimu();
 		} catch (Exception e) {
 			errorLabel.setText(e.getMessage());
@@ -138,20 +153,18 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// adjust delay to slow down the simulation
 	@FXML
-	@Override
 	public void slowDown() { // hidastetaan moottorisäiettä
 		adjustDelay(1.1);
 	}
 
 	// adjust delay to speed up the simulation
 	@FXML
-	@Override
 	public void addSpeed() { // nopeutetaan moottorisäiettä
 		adjustDelay(0.9);
 	}
 
 	// method to adjust the delay by a factor
-	public void adjustDelay(double factor) {
+	private void adjustDelay(double factor) {
 		engine.setDelay((long) (engine.getDelay() * factor));
 	}
 
@@ -167,7 +180,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 			});
 	}
 
-	@Override
+	@FXML
 	public void toggleDiscountDay() {
 		discountDay = !discountDay;
 	}
@@ -235,7 +248,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		int imageWidth = 100;
 		int imageHeight = 100;
 
-		Image pizzaImage = new Image(getClass().getResourceAsStream(imagePath), imageWidth, imageHeight, true, true);
+		Image pizzaImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath)), imageWidth, imageHeight, true, true);
 		pizzaImageView.setImage(pizzaImage);
 	}
 
@@ -246,8 +259,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void showEndResults() {
 		Platform.runLater(() -> {
 			setVisibility(true, false);
-			System.out.println("reslt pane visible" + resultPane.isVisible());
-			setButtons(true, true, true, false);
+			setButtons(true, true, true, false, true);
 			setDouble(serviceThroughput, engine.getAverageThroughput());
 			setDouble(utilization, engine.getUtilization());
 			setDouble(customerWaitTime, engine.getCustomerWaitTime());
@@ -259,38 +271,51 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// --------- setters ------------
 
-	public void setDouble(Label label, double value) {
+	private void setDouble(Label label, double value) {
 		label.setText(String.format("%.2f", value));
 	}
 
-	public void setInt(Label label, int value) {
+	private void setInt(Label label, int value) {
 		label.setText(String.valueOf(value));
 	}
 
 	// --------- helpers ------------
 
-	public void setButtons(boolean start, boolean addSpeed, boolean slowDown, boolean reset) {
+	private void setButtons(boolean start, boolean addSpeed, boolean slowDown, boolean reset, boolean spec) {
 		startButton.setDisable(start);
 		addSpeedButton.setDisable(addSpeed);
 		slowDownButton.setDisable(slowDown);
 		resetButton.setDisable(reset);
+		specButton.setDisable(spec);
 	}
 
-	public void setVisibility(boolean resultVisibility, boolean chargerVisibility) {
+	private void setVisibility(boolean resultVisibility, boolean chargerVisibility) {
 		resultPane.setVisible(resultVisibility);
 		pizzaCharger.setVisible(chargerVisibility);
 	}
 
-	public double getTime() throws NumberFormatException {
-		return Double.parseDouble(simuTime.getText());
+	private long getLongFromField(TextField field) throws NegativeValueException {
+		long value = Long.parseLong(field.getText());
+		if (value < 0) {
+			throw new NegativeValueException("Input cannot be negative.");
+		}
+		return value;
 	}
 
-	public long getDelay() throws NumberFormatException {
-		return Long.parseLong(delay.getText());
+	private double getDoubleFromField(TextField field) throws NegativeValueException {
+		double value = Double.parseDouble(field.getText());
+		if (value <= 0) {
+			throw new NegativeValueException("Input cannot be negative or zero.");
+		}
+		return value;
 	}
 
-	public int getIntFromField(TextField field) throws NumberFormatException {
-		return Integer.parseInt(field.getText());
+	private int getIntFromField(TextField field) throws NegativeValueException {
+		int value = Integer.parseInt(field.getText());
+		if (value <= 0) {
+			throw new NegativeValueException("Input cannot be negative or zero.");
+		}
+		return value;
 	}
 
 	public IVisualization getVisu() {
@@ -301,7 +326,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 		return screen2;
 	}
 
-	public void resetLayout() {
+	private void resetLayout() {
 		getVisu().emptyScreen(); // clear the customer visualization
 		getVisu2().emptyScreen(); // clear the order visualization
 		getVisu().resetCustomerCount(); // reset the customer count
@@ -309,10 +334,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 		setVisibility(false, true);
 		updatePizzaCharger(0);
 		resetResults();
-		setButtons(false, true, true, true);
+		setButtons(false, true, true, true, false);
 	}
 
-	public void resetResults() {
+	private void resetResults() {
 		setInt(arrivedCustomersAmount, 0);
 		setInt(readyCustomersAmount, 0);
 		setInt(arrivedTakeAwaysAmount, 0);
@@ -332,6 +357,16 @@ public class Controller implements IControllerForModel, IControllerForView {
 		setDouble(queueLength, 0);
 	}
 
+	public void setDinoImage() {
+		double imageWidth = 265;
+		double imageHeight = 236;
+		Image dinoImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/dino_eitaustaa.png")), imageWidth, imageHeight, true, true);
+		ImageView dinoImageView = new ImageView(dinoImage);
+		base.getChildren().add(dinoImageView);
+		AnchorPane.setBottomAnchor(dinoImageView, 0.0);
+		AnchorPane.setLeftAnchor(dinoImageView, 0.0);
+	}
+
 	// --------- order specifications ------------
 
 	// opens the order specifications window when the specification button is pressed
@@ -342,8 +377,14 @@ public class Controller implements IControllerForModel, IControllerForView {
 			Parent root = loader.load();
 
 			Stage newStage = new Stage();
+			newStage.setResizable(false);
 			newStage.setTitle("Order Specifications");
 			newStage.setScene(new Scene(root));
+
+			Image pizzaImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/cursor.png")));
+			ImageCursor pizzaCursor = new ImageCursor(pizzaImage);
+			newStage.getScene().setCursor(pizzaCursor);
+
 			newStage.showAndWait();
 
 			SpecsController specsController = loader.getController();

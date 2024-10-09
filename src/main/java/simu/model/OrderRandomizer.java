@@ -2,23 +2,24 @@ package simu.model;
 
 import eduni.distributions.RandomGenerator;
 import eduni.distributions.Uniform;
+import eduni.distributions.Uniform;
 import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.HashMap;
 
 public class OrderRandomizer {
     private final Uniform randomGen;
-    private final HashMap<String, Double> specs;
+    private final HashMap<String, DefaultSpecs.Spec> specs;
 
-    public OrderRandomizer(Uniform randomGen, HashMap<String, Double> specs) {
+    public OrderRandomizer(Uniform randomGen, HashMap<String, DefaultSpecs.Spec> specs) {
         this.randomGen = randomGen;
         this.specs = specs;
     }
 
     public PizzaNames generateRandomPizza() {
         double rand = randomGen.sample();
-        double margProb = specs.get("margProb");
-        double meatProb = specs.get("meatProb");
+        double margProb = specs.get("margProb").getValue();
+        double meatProb = specs.get("meatProb").getValue();
 
         if (rand < margProb) { // probability for margherita
             return PizzaNames.MARGHERITA;
@@ -31,10 +32,8 @@ public class OrderRandomizer {
 
     public DrinkNames generateRandomDrink() {
         double rand = randomGen.sample();
-        double sodaProb = specs.get("sodaProb");
-        System.out.println("sodaProb: " + sodaProb);
-        double waterProb = specs.get("waterProb");
-        System.out.println("waterProb: " + waterProb);
+        double sodaProb = specs.get("sodaProb").getValue();
+        double waterProb = specs.get("waterProb").getValue();
 
         if (rand < sodaProb) { // probability for soda
             return DrinkNames.SODA;
@@ -47,8 +46,8 @@ public class OrderRandomizer {
 
     public PizzaSizes generateRandomSize() {
         double rand = randomGen.sample();
-        double smallProb = specs.get("smallProb");
-        double medProb = specs.get("medProb");
+        double smallProb = specs.get("smallProb").getValue();
+        double medProb = specs.get("medProb").getValue();
 
         if (rand < smallProb) { // Probability for small
             return PizzaSizes.SMALL;

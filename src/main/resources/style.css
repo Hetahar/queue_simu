@@ -28,3 +28,7 @@
     -fx-padding: 20px;
 }
 
+.pane {
+    -fx-background-color: #f2dfc2;
+}
+

@@ -16,23 +16,24 @@ public class Order {
     @Id
     @OneToOne
     private AbstractCustomer aC;
+    @OneToOne(cascade = CascadeType.ALL)
     private Pizza pizza;
 
 
     public Order (PizzaNames pizzaType, PizzaSizes pizzaSize, DrinkNames drinkType, AbstractCustomer c) {
+        counter++;
+        id = counter;
         this.drinkType = drinkType;
         this.drinkPrice = Finance.drinkTypeRev.get(this.drinkType);
         this.drinkExpense = Finance.drinkTypeExp.get(this.drinkType);
-        this.pizza = new Pizza(pizzaType, pizzaSize);
-        counter++;
-        id = counter;
+        this.pizza = new Pizza(pizzaType, pizzaSize,id);
         this.aC = c;
         this.orderRevenue = pizza.getPrice() + drinkPrice;
         this.orderExpense = pizza.getExpense() + drinkExpense;
         printOrder();
     }
 
-    public void printOrder() {
+    private void printOrder() {
         System.out.println("Order ID: " + id);
         System.out.println("Pizza: " + pizza.getName() + " " + pizza.getSize());
         System.out.println("Drink: " + drinkType);

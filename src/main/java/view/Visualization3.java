@@ -30,7 +30,6 @@ public class Visualization3 extends Canvas implements IVisualization {
 
     @Override
     public void newCustomerImage() {
-        System.out.println("new customer image called");
         //if the pane is full (the next row would go out of bounds), clear the first row and shift others up
         if (j >= this.getHeight() - imageHeight) {
             shiftCustomersUp();
@@ -39,7 +38,6 @@ public class Visualization3 extends Canvas implements IVisualization {
 
         Image image = new Image("human.png");
         gc.drawImage(image, i, j, imageWidth, imageHeight);
-        System.out.println("customer image drawn");
 
         customers.add(new CustomerImage(i, j, image));
 
