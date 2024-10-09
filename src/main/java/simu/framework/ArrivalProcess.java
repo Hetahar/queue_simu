@@ -7,12 +7,14 @@ public class ArrivalProcess {
 
 	private ContinuousGenerator generator;
 	private final EventList eventList;
-	private double mean = 30;
-	private double variance = 0.5;
-	private static boolean discountDay = false;
+	private double mean;
+	private double variance;
+	private boolean discountDay;
 
-	public ArrivalProcess(EventList el) {
-		this.generator = new Normal(mean, variance);
+	public ArrivalProcess(double mean, double variance, EventList el, boolean discountDay) {
+		this.mean = mean;
+		this.variance = variance;
+		this.discountDay = discountDay;
 		this.eventList = el;
 	}
 
@@ -24,11 +26,7 @@ public class ArrivalProcess {
 		this.variance = variance;
 	}
 
-	public static void setDiscountDay(boolean discountDay) {
-		ArrivalProcess.discountDay = discountDay;
-	}
-
-	public static boolean isDiscountDay() {
+	public boolean isDiscountDay() {
 		return discountDay;
 	}
 

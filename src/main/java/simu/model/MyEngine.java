@@ -34,21 +34,21 @@ public class MyEngine extends Engine {
 
 
     // constructor with custom specifications
-    public MyEngine(IControllerForModel controller, HashMap<String, Double> specs) {
+    public MyEngine(IControllerForModel controller, HashMap<String, Double> specs, boolean discountDay) {
         super(controller);
         if (specs.isEmpty()) {
             DefaultSpecs defaultSpecs = new DefaultSpecs();
             specs = defaultSpecs.setDefaultSpecs(specs);
         }
-        finance = new Finance(specs);
+        finance = new Finance(specs, discountDay);
         orderRandomizer = new OrderRandomizer(new RandomGenerator(), specs);
-        arrivalProcess = new ArrivalProcess(new Normal(specs.get("meanAmount"), specs.get("varianceAmount")), eventList);
+        arrivalProcess = new ArrivalProcess(specs.get("meanAmount"), specs.get("varianceAmount"), eventList, discountDay);
         aCustomerDao = new ACustomerDao();
         orderDao = new OrderDao();
     }
 
-    public MyEngine(IControllerForModel controller) {
-        this(controller, new DefaultSpecs().setDefaultSpecs(new HashMap<>()));
+    public MyEngine(IControllerForModel controller, boolean discountDay) {
+        this(controller, new DefaultSpecs().setDefaultSpecs(new HashMap<>()), discountDay);
     }
 
     // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
@@ -233,7 +233,7 @@ public class MyEngine extends Engine {
                 c.report();
                 tableList[c.getTable()] = null;
                 Customer.updateCustomersServed();
-                AbstractCustomer.updateCustomersServed();
+                AbstractCustomer.updateBothServed();
                 break;
             // Takeaway order packing and readying
             case PACK: // Tässä poistuu order järjestelmästä
@@ -254,7 +254,7 @@ public class MyEngine extends Engine {
                 c.setExitTime(Clock.getInstance().getTime());
                 c.report();
                 TakeAway.updateTakeAwaysServed();
-                AbstractCustomer.updateCustomersServed();
+                AbstractCustomer.updateBothServed();
                 break;
         }
         controller.updateUI();
@@ -289,14 +289,24 @@ public class MyEngine extends Engine {
                 takeAwayWaitTime += abstractCustomer.getTotalTimeInQueue();
             }
         }
-        averageThroughput = AbstractCustomer.getCustomersServed() / clock.getTime();
+        averageThroughput = AbstractCustomer.getBothServed() / clock.getTime();
         utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
-        responseTime = totalTimeInQueue / AbstractCustomer.getCustomersServed();
+        responseTime = totalTimeInQueue / AbstractCustomer.getBothServed();
         avgQueueLength = totalTimeInQueue / clock.getTime();
         controller.showEndResults();
         System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
         System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
 	}
+
+    public void resetValues() {
+        Customer.setCustomersServed(0);
+        Customer.setCustomerAmount(0);
+        Customer.setTotalThroughputTime(0);
+        TakeAway.setTakeAwaysServed(0);
+        TakeAway.setTakeAwayAmount(0);
+        TakeAway.setTotalThroughputTime(0);
+        ServicePoint.setTotalBusyTime(0);
+    }
 
     public double getAverageThroughput() {
         return averageThroughput;

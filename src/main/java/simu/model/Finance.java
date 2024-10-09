@@ -11,6 +11,9 @@ public class Finance {
     private static double totalRevenue = 0;
     private static double totalExpenses = 0;
 
+    private boolean discountDay = true;
+    private final double DISCOUNT_FACTOR = 0.8;
+
     private final HashMap<String, Double> specs;
 
     // revenue and expense maps
@@ -22,8 +25,9 @@ public class Finance {
     public static HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>();
     public static HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>();
 
-    public Finance(HashMap<String, Double> specs) {
+    public Finance(HashMap<String, Double> specs, boolean discountDay) {
         this.specs = specs;
+        this.discountDay = discountDay;
         initializeMaps();
     }
 
@@ -48,9 +52,15 @@ public class Finance {
         drinkTypeRev.put(DrinkNames.BEER, specs.get("beerRev"));
 
         // hard coded at the moment
-        pizzaSizeRev.put(PizzaSizes.SMALL, 0.7);
-        pizzaSizeRev.put(PizzaSizes.MEDIUM, 1.0);
-        pizzaSizeRev.put(PizzaSizes.LARGE, 1.5);
+        if (discountDay) {
+            pizzaSizeRev.put(PizzaSizes.SMALL, 0.7 * DISCOUNT_FACTOR);
+            pizzaSizeRev.put(PizzaSizes.MEDIUM, 1.0 * DISCOUNT_FACTOR);
+            pizzaSizeRev.put(PizzaSizes.LARGE, 1.5 * DISCOUNT_FACTOR);
+        } else {
+            pizzaSizeRev.put(PizzaSizes.SMALL, 0.7);
+            pizzaSizeRev.put(PizzaSizes.MEDIUM, 1.0);
+            pizzaSizeRev.put(PizzaSizes.LARGE, 1.5);
+        }
     }
 
     // cost of preparing the pizza (expense for restaurant)

@@ -50,6 +50,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 	@FXML
 	private GridPane resultPane;
 
+	private boolean discountDay = false;
 	private boolean specsGiven = false;
 	private HashMap<String, Double> specs;
 
@@ -91,10 +92,10 @@ public class Controller implements IControllerForModel, IControllerForView {
 	public void initializeEngine() {
 		try {
 			if (specsGiven) {
-				engine = new MyEngine(this, specs);
-				this.finance = new Finance(specs);
+				engine = new MyEngine(this, specs, discountDay);
+				this.finance = new Finance(specs, discountDay);
 			} else {
-				engine = new MyEngine(this);
+				engine = new MyEngine(this, discountDay);
 				this.finance = new Finance();
 			}
 			engine.setSimuTime(getTime());
@@ -154,12 +155,6 @@ public class Controller implements IControllerForModel, IControllerForView {
 		engine.setDelay((long) (engine.getDelay() * factor));
 	}
 
-    @Override
-    public void toggleDiscountDay() {
-        Pizza.setDiscountDay(!Pizza.isDiscountDay());
-        ArrivalProcess.setDiscountDay(!ArrivalProcess.isDiscountDay());
-    }
-
 	// --------- UI update methods ------------
 
 	// updates the finance values in the UI
@@ -170,6 +165,11 @@ public class Controller implements IControllerForModel, IControllerForView {
 			setDouble(expensesAmount, finance.getTotalExpenses());
 			setDouble(netProfitAmount, finance.getNetProfit());
 			});
+	}
+
+	@Override
+	public void toggleDiscountDay() {
+		discountDay = !discountDay;
 	}
 
 	// calculate revenue and expenses for the order
@@ -186,8 +186,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> {
             setInt(arrivedCustomersAmount, Customer.getCustomerAmount());
             setInt(readyCustomersAmount, Customer.getCustomersServed());
-            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwaysServed());
-            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwaysServed());
 			setDouble(totalTimeAmount, clock.getTime());
             setDouble(customerAvgThroughput, Customer.getAverageThroughputTime());
             setDouble(takeAwayAvgThroughput, TakeAway.getAverageThroughputTime());

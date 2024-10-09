@@ -23,7 +23,7 @@ public class ServicePoint {
 	private static int i = 0;
 	private final int id;
 	private static double totalBusyTime = 0;
-	private double busyTime;
+	private double busyTime = 0;
 	protected double serviceStartTime;
 
 	//JonoStartegia strategia; //optio: asiakkaiden järjestys
@@ -119,11 +119,15 @@ public class ServicePoint {
 	}
 
 	public void updateBusyTime(double serviceStopTime) {
-		this.busyTime += serviceStopTime - serviceStartTime;
+		busyTime += serviceStopTime - serviceStartTime;
 		totalBusyTime += busyTime;
 	}
 
 	public static double getTotalBusyTime() {
 		return totalBusyTime;
+	}
+
+	public static void setTotalBusyTime(double totalBusyTime) {
+		ServicePoint.totalBusyTime = totalBusyTime;
 	}
 }

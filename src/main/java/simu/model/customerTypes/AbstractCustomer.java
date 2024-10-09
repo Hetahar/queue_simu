@@ -88,15 +88,15 @@ public abstract class AbstractCustomer {
         return totalTimeInQueue;
     }
 
-    public static int getCustomersArrived() {
+    public static int getBothArrived() {
         return customersArrived;
     }
 
-    public static int getCustomersServed() {
+    public static int getBothServed() {
         return customersServed;
     }
 
-    public static void updateCustomersServed() {
+    public static void updateBothServed() {
         customersServed++;
     }
 }

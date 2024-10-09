@@ -12,6 +12,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -71,7 +72,7 @@
                  <children>
                     <Label text="Top Pizza of the Day:" />
                     <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" GridPane.columnIndex="1" />
-                   <CheckBox fx:id="discountDay" mnemonicParsing="false" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                   <CheckBox fx:id="discountDay" mnemonicParsing="false" GridPane.columnIndex="1" GridPane.rowIndex="1" onAction="#toggleDiscountDay" />
                    <Label text="Discount Day:" GridPane.rowIndex="1" />
                  </children>
                  <VBox.margin>

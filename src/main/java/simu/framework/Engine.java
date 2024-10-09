@@ -131,6 +131,7 @@ public abstract class Engine extends Thread implements IEngine{
 		clock.setTime(0);
 		AbstractCustomer.setI(1);
 		eventList = null;
+		resetValues();
 		ACustomerDao.truncateTables();
 	};
 
@@ -162,5 +163,6 @@ public abstract class Engine extends Thread implements IEngine{
 	protected abstract void tryCEvents();
 	protected abstract void presets();
 	protected abstract void results();
+	protected abstract void resetValues();
 	protected abstract void setupServicePoints();
 }
