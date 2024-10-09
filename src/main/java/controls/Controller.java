@@ -254,6 +254,7 @@ public class Controller implements IControllerForModel, IControllerForView {
 			setDouble(takeAwayWaitTime, engine.getTakeAwayWaitTime());
 			setDouble(responseTime, engine.getResponseTime());
 			setDouble(queueLength, engine.getAvgQueueLength());
+			// update other expenses with engine.getTotalOtherExpenses()
 		});
 	}
 

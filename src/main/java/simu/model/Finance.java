@@ -1,12 +1,14 @@
 package simu.model;
 
+import simu.framework.Clock;
+
 import java.util.HashMap;
 
 public class Finance {
     // average hourly wage
     private final double WAITER_WAGE = 12.0;
     private final double CHEF_WAGE = 12.0;
-    private final double PROPERTY_EXP = 55; // daily expense
+    private final double PROPERTY_EXP = 30; // daily expense
 
     private static double totalRevenue = 0;
     private static double totalExpenses = 0;
@@ -107,6 +109,10 @@ public class Finance {
     public void addOrderExp(Order order) {
         double expense = order.getOrderExpense();
         addExpense(expense);
+    }
+
+    public double calculateOtherExpenses(int numWaiters, int numChefs, double time) {
+        return time * (PROPERTY_EXP / 720 + (WAITER_WAGE * numWaiters + CHEF_WAGE * numChefs) / 60);
     }
 
     public void reset() {

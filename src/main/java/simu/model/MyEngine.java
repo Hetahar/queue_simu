@@ -32,6 +32,7 @@ public class MyEngine extends Engine {
     private double takeAwayWaitTime;
     private double responseTime;
     private double avgQueueLength;
+    private double totalOtherExpenses = 0;
 
 
     // constructor with custom specifications
@@ -304,6 +305,7 @@ public class MyEngine extends Engine {
         utilization = ServicePoint.getTotalBusyTime() / clock.getTime();
         responseTime = totalTimeInQueue / AbstractCustomer.getBothServed();
         avgQueueLength = totalTimeInQueue / clock.getTime();
+        totalOtherExpenses = finance.calculateOtherExpenses(waiterAmount, chefAmount, clock.getTime());
         controller.showEndResults();
         System.out.println("Customer wait time: " + customerWaitTime + " Take away wait time: " + takeAwayWaitTime);
         System.out.println("Throughput: " + averageThroughput + "\n utilization: " + utilization + "\n response time: " + responseTime + "\n avg queue length: " + avgQueueLength);
@@ -341,5 +343,9 @@ public class MyEngine extends Engine {
 
     public double getUtilization() {
         return utilization;
+    }
+
+    public double getTotalOtherExpenses() {
+        return totalOtherExpenses;
     }
 }
