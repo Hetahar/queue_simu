@@ -71,8 +71,8 @@
                 </rowConstraints>
                  <children>
                     <Label text="Top Pizza of the Day:" />
-                    <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" GridPane.columnIndex="1" />
-                   <CheckBox fx:id="discountDay" mnemonicParsing="false" onAction="#toggleDiscountDay" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <ChoiceBox fx:id="topPizzaBox" prefWidth="150.0" GridPane.columnIndex="1" value="None" />
+                   <CheckBox mnemonicParsing="false" onAction="#toggleDiscountDay" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                    <Label text="Discount Day:" GridPane.rowIndex="1" />
                  </children>
                  <VBox.margin>
