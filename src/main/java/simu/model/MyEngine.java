@@ -217,7 +217,6 @@ public class MyEngine extends Engine {
                 s = servicePoints[tableEventId][3];
                 c = s.pullFromQueue();
                 s.updateBusyTime(clock.getTime());
-                c.exitQueue(clock.getTime());
                 servicePoints[tableEventId][4].addToQueue(c, clock.getTime());
                 break;
             case PAY:

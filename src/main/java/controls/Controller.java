@@ -180,8 +180,8 @@ public class Controller implements IControllerForModel, IControllerForView {
 		Platform.runLater(() -> {
             setInt(arrivedCustomersAmount, Customer.getCustomerAmount());
             setInt(readyCustomersAmount, Customer.getCustomersServed());
-            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwaysServed());
-            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+            setInt(arrivedTakeAwaysAmount, TakeAway.getTakeAwayAmount());
+            setInt(readyTakeAwaysAmount, TakeAway.getTakeAwaysServed());
 			setDouble(totalTimeAmount, clock.getTime());
             setDouble(customerAvgThroughput, Customer.getAverageThroughputTime());
             setDouble(takeAwayAvgThroughput, TakeAway.getAverageThroughputTime());
