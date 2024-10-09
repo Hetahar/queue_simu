@@ -13,16 +13,12 @@ public class Customer extends AbstractCustomer {
 	private static double totalThroughputTime = 0;
 	private String type;
 
-	public Customer(int table){
+	public Customer(){
 		super();
-		setTable(table);
 		type = "Customer";
 		customerAmount++;
 		arrivalTime = Clock.getInstance().getTime();
 		Trace.out(Trace.Level.INFO, "New customer " + id + " arrived at "+arrivalTime);
-	}
-
-	public Customer() {
 	}
 
 	@Override

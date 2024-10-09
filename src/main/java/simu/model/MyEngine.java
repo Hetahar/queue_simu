@@ -23,6 +23,7 @@ public class MyEngine extends Engine {
     private final Finance finance;
     private final Clock clock = Clock.getInstance();
     private ServicePoint[][] servicePoints;
+    private ServicePoint doorService;
     private AbstractCustomer[] tableList;
     private double totalTimeInQueue;
     private double averageThroughput;
@@ -67,7 +68,7 @@ public class MyEngine extends Engine {
         servicePoints[1] = takeAwayServicePoints;
         for (int i = 0; i < tables; i++) {
             ServicePoint[] tableServicePoints = new ServicePoint[5];
-            tableServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään saapumisen jälkeen
+            tableServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään ovipalvelun jälkeen
             tableServicePoints[1] = new ServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
             tableServicePoints[2] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); // Pizza tarjoillaan
             tableServicePoints[3] = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
@@ -88,6 +89,8 @@ public class MyEngine extends Engine {
             Waiter waiter = new Waiter();
             Waiter.addToWaiterList(waiter);
         }
+
+        doorService = new ServicePoint(new Normal(1, 0.5), eventList, EventType.DOOR); // Tarkastaa, onko vapaita pöytiä
         // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
@@ -127,25 +130,26 @@ public class MyEngine extends Engine {
 		switch ((EventType)e.getType()){
             // Customer arrivals
             case ARR1:
-                // Adds customer to first free table. If no free tables, customer gets turned around
-                    for (int i = 0; i < tableList.length; i++) {
-                        if (tableList[i] == null) {
-                            AbstractCustomer customer = new Customer(i);
-                            tableList[i] = customer;
-                            servicePoints[i + 2][0].addToQueue(customer, clock.getTime());
-                            aCustomerDao.persist(customer);
-                            controller.visualizeCustomer();
-                            break;
-                        }
-                    }
-                    arrivalProcess.generateNext(); // generates next customer regardless of previous outcome
-                    break;
+                Customer customer = new Customer();
+                doorService.addToQueue(customer, clock.getTime());
+                aCustomerDao.persist(customer);
+                controller.visualizeCustomer();
+                arrivalProcess.generateNext();
+                break;
             case ARR2:
                 AbstractCustomer takeAway = new TakeAway();
                 servicePoints[1][0].addToQueue(takeAway, clock.getTime());
                 aCustomerDao.persist(takeAway);
                 arrivalProcess.generateNext();
                 controller.visualizeCustomer();
+                break;
+            case DOOR:
+                tableEventId = e.getId();
+                c = doorService.pullFromQueue();
+                doorService.updateBusyTime(clock.getTime());
+                tableList[tableEventId] = c;
+                c.setTable(tableEventId);
+                servicePoints[tableEventId + 2][0].addToQueue(c, clock.getTime());
                 break;
             // Customer sits down
             case SEAT:
@@ -275,6 +279,14 @@ public class MyEngine extends Engine {
                 if (!servicePoints[i][j].isOccupied() && servicePoints[i][j].isInQueue()) {
                     servicePoints[i][j].startService(i, j, clock.getTime());
                 }
+            }
+        }
+        for (int i = 0; i < tableList.length; i++) {
+            if (tableList[i] == null) {
+                if (!doorService.isOccupied() && doorService.isInQueue()) {
+                    doorService.startService(i, -1, clock.getTime());
+                }
+                break;
             }
         }
 	}
