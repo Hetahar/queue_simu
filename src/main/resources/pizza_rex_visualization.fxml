@@ -151,9 +151,9 @@
                          <Label fx:id="expensesAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                          <Label fx:id="netProfitAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                          <Label text="Customers arrived (A):" GridPane.rowIndex="6" />
-                         <Label fx:id="totalTimeLabel" text="Simulation time (T) (ms):" GridPane.rowIndex="4" />
+                         <Label fx:id="totalTimeLabel" text="Simulation time (T) (min):" GridPane.rowIndex="4" />
                          <Label fx:id="readyCustomersLabel" text="Customers served (C):" GridPane.rowIndex="9" />
-                         <Label text="Active time (B) (ms):" GridPane.rowIndex="15" />
+                         <Label text="Active time (B) (min):" GridPane.rowIndex="15" />
                          <Label fx:id="totalTimeAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                          <Label fx:id="readyCustomersAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
                          <Label fx:id="activeTimeAmount" text="0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
@@ -172,7 +172,7 @@
                       <children>
                          <GridPane fx:id="resultPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="grid-pane">
                            <columnConstraints>
-                             <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="160.0" />
+                             <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="165.0" />
                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="75.0" />
                            </columnConstraints>
                            <rowConstraints>
@@ -187,9 +187,9 @@
                                <Label text="Service throughput (X):" />
                                <Label text="Utilization (U):" GridPane.rowIndex="1" />
                                <Label GridPane.rowIndex="2" />
-                               <Label text="Customer wait time (W) (ms):" GridPane.rowIndex="2" />
-                               <Label text="Takeaway wait time (W) (ms):" GridPane.rowIndex="3" />
-                               <Label text="Response time (R) (ms):" GridPane.rowIndex="4" />
+                               <Label text="Customer wait time (W) (min):" GridPane.rowIndex="2" />
+                               <Label text="Takeaway wait time (W) (min):" GridPane.rowIndex="3" />
+                               <Label text="Response time (R) (min):" GridPane.rowIndex="4" />
                                <Label text="Avg queue length (N):" GridPane.rowIndex="5" />
                                <Label fx:id="serviceThroughput" text="0" GridPane.columnIndex="1" />
                                <Label fx:id="utilization" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
