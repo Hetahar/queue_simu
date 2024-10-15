@@ -27,6 +27,12 @@ import view.*;
 import java.util.HashMap;
 import java.util.Objects;
 
+
+/**
+ * The Controller class handles the main interaction between the simulation view and model.
+ * It manages user inputs, controls the simulation engine, and updates the UI elements such as
+ * customer visualization, financial data, and simulation results.
+ */
 public class Controller implements IControllerForModel, IControllerForView {
 
 	private IEngine engine;
@@ -151,13 +157,17 @@ public class Controller implements IControllerForModel, IControllerForView {
 
 	// --------- speed control methods ------------
 
-	// adjust delay to slow down the simulation
+	/**
+	 * Slows down the simulation by increasing the delay between steps.
+	 */
 	@FXML
 	public void slowDown() { // hidastetaan moottorisäiettä
 		adjustDelay(1.1);
 	}
 
-	// adjust delay to speed up the simulation
+	/**
+	 * Speeds up the simulation by reducing the delay between steps.
+	 */
 	@FXML
 	public void addSpeed() { // nopeutetaan moottorisäiettä
 		adjustDelay(0.9);

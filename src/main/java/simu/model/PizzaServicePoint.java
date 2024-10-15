@@ -6,6 +6,12 @@ import simu.framework.*;
 import java.util.ArrayList;
 import java.util.LinkedList;
 
+/**
+ * The PizzaServicePoint class represents a service point where pizzas are processed,
+ * including being placed in the oven and taken out after preparation. It handles the queue
+ * of pizza orders and tracks the availability of oven slots.
+ */
+
 public class PizzaServicePoint extends ServicePoint{
 
     private final LinkedList<Order> queue = new LinkedList<>();
@@ -14,6 +20,13 @@ public class PizzaServicePoint extends ServicePoint{
     private final EventType typeToBeScheduled;
     private static final boolean[] ovenList = new boolean[3];
 
+    /**
+     * Constructs a PizzaServicePoint with the given generator, event list, and event type.
+     *
+     * @param generator The service time generator.
+     * @param eventList The event list to add new events after service.
+     * @param type The event type to be scheduled after service completion.
+     */
     public PizzaServicePoint(ContinuousGenerator generator, EventList eventList, EventType type) {
         super(generator, eventList, type);
         this.generator = generator;
@@ -32,8 +45,16 @@ public class PizzaServicePoint extends ServicePoint{
         return queue.poll();
     }
 
+
+    /**
+     * Starts the service for the next pizza in the queue and schedules a new event
+     * for when the service is completed.
+     *
+     * @param i The identifier for the service point.
+     * @param exit The time when the service starts.
+     */
     @Override
-    public void startService(int i, double exit){ //Aloitetaan uusi palvelu, asiakas on jonossa palvelun aikana
+    public void startService(int i, double exit){
         serviceStartTime = exit;
         assert queue.peek() != null;
         occupied = true;
@@ -55,7 +76,7 @@ public class PizzaServicePoint extends ServicePoint{
         return ovenList;
     }
 
-    public static void putPizzaInOven() { // True if slot is reserved, false if available
+    public static void putPizzaInOven() { //true if slot is reserved, false if available
         for (boolean order : ovenList) {
             if (!order) {
                 order = true;
@@ -64,7 +85,7 @@ public class PizzaServicePoint extends ServicePoint{
         }
     }
 
-    public static void removePizzaFromOven() { // True if slot is reserved, false if available
+    public static void removePizzaFromOven() { //true if slot is reserved, false if available
         for (boolean order : ovenList) {
             if (order) {
                 order = false;

@@ -4,6 +4,11 @@ import simu.framework.Clock;
 
 import java.util.HashMap;
 
+/**
+ * The Finance class handles the financial aspects of the restaurant simulation,
+ * including revenues, expenses, and net profit. It manages both the cost of orders
+ * and the operational expenses of the restaurant, such as staff wages and property costs.
+ */
 public class Finance {
     // average hourly wage
     private final double WAITER_WAGE = 12.0;
@@ -28,6 +33,12 @@ public class Finance {
     public static HashMap<PizzaSizes, Double> pizzaSizeExp = new HashMap<>();
     public static HashMap<DrinkNames, Double> drinkTypeExp = new HashMap<>();
 
+    /**
+     * Constructs a Finance object with a set of specifications and a discount day flag.
+     *
+     * @param specs       A HashMap of specifications that affect financial calculations.
+     * @param discountDay A flag indicating whether it is a discount day.
+     */
     public Finance(HashMap<String, DefaultSpecs.Spec> specs, boolean discountDay) {
         this.specs = specs;
         this.discountDay = discountDay;

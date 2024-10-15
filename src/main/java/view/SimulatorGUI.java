@@ -12,6 +12,10 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import javafx.scene.*;
 
+/*
+ * The SimulatorGUI class represents the graphical user interface (GUI) for the Pizza Rex simulation.
+ * It initializes the JavaFX application, loads the main scene, and sets up the stage for the simulation.
+ */
 public class SimulatorGUI extends Application {
 
     @Override
