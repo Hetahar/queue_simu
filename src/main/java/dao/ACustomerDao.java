@@ -47,6 +47,8 @@ public class ACustomerDao implements IDao<AbstractCustomer> {
         query1.executeUpdate();
         Query query2 = em.createNativeQuery("TRUNCATE TABLE orders");
         query2.executeUpdate();
+        Query query3 = em.createNativeQuery("TRUNCATE TABLE pizzas");
+        query3.executeUpdate();
         em.getTransaction().commit();
         em.clear();
         em.getEntityManagerFactory().getCache().evictAll();
