@@ -4,6 +4,10 @@ import jakarta.persistence.*;
 import simu.framework.Clock;
 import simu.model.Order;
 
+/**
+ * Represents an abstract customer in the simulation system.
+ * This class uses inheritance to allow different types of customers.
+ */
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @Table(name = "Customers")
@@ -25,6 +29,9 @@ public abstract class AbstractCustomer {
     private static int customersServed = 0;
     private boolean hasEaten;
 
+    /**
+     * Constructor to initialize the arrival time and assign a unique ID to the customer.
+     */
     public AbstractCustomer(){
         arrivalTime = Clock.getInstance().getTime();
         id = i++;
@@ -84,10 +91,20 @@ public abstract class AbstractCustomer {
         AbstractCustomer.i = i;
     }
 
+    /**
+     * Records the start time of queuing for the customer.
+     *
+     * @param start the start time of the queue
+     */
     public void enterQueue(double start) {
         queueStartTime = start;
     }
 
+    /**
+     * Records the exit time of the queue and updates the total time spent in queue.
+     *
+     * @param end the end time of the queue
+     */
     public void exitQueue(double end) {
         double queueTime = end - queueStartTime;
         totalTimeInQueue += queueTime;
@@ -98,6 +115,12 @@ public abstract class AbstractCustomer {
         return totalTimeInQueue;
     }
 
+    /**
+     * Gets the total number of customers that have arrived,
+     * both takeaway and local.
+     *
+     * @return the total number of customers that have arrived
+     */
     public static int getBothArrived() {
         return customersArrived;
     }

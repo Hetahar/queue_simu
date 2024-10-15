@@ -4,6 +4,10 @@ import jakarta.persistence.*;
 import simu.framework.*;
 import simu.model.customerTypes.AbstractCustomer;
 
+/**
+ * Represents a customer in the simulation system.
+ * Extends the AbstractCustomer class to provide specific customer behavior.
+ */
 @Entity
 @Table(name = "customers")
 public class Customer extends AbstractCustomer {
@@ -13,6 +17,10 @@ public class Customer extends AbstractCustomer {
 	private static double totalThroughputTime = 0;
 	private String type;
 
+	/**
+	 * Constructor to initialize a new customer, assign an ID,
+	 * and record their arrival time.
+	 */
 	public Customer(){
 		super();
 		type = "Customer";
