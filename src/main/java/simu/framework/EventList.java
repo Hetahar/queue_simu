@@ -22,4 +22,12 @@ public class EventList {
 	public double getNextTime(){
 		return list.peek().getTime();
 	}
+
+	public Event getNextEvent() {
+		return list.peek();
+	}
+
+	public boolean isEmpty() {
+		return list.isEmpty();
+	}
 }
