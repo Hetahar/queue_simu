@@ -56,18 +56,18 @@ public class PizzaServicePoint extends ServicePoint{
     }
 
     public static void putPizzaInOven() { // True if slot is reserved, false if available
-        for (boolean order : ovenList) {
-            if (!order) {
-                order = true;
+        for (int i = 0; i < ovenList.length; i++) {
+            if (!ovenList[i]) {
+                ovenList[i] = true;
                 break;
             }
         }
     }
 
     public static void removePizzaFromOven() { // True if slot is reserved, false if available
-        for (boolean order : ovenList) {
-            if (order) {
-                order = false;
+        for (int i = 0; i < ovenList.length; i++) {
+            if (ovenList[i]) {
+                ovenList[i] = false;
                 break;
             }
         }
