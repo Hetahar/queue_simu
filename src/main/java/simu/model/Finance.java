@@ -129,4 +129,8 @@ public class Finance {
         totalRevenue = 0;
         totalExpenses = 0;
     }
+
+    public double getPreviousTime() {
+        return previousTime;
+    }
 }
