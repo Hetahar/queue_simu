@@ -76,4 +76,16 @@ public class Order {
     public double getOrderExpense() {
         return orderExpense;
     }
+
+    public Object getSize() {
+        return pizza.getSize();
+    }
+
+    public void setOrderRevenue(double value) {
+        orderRevenue = value;
+    }
+
+    public void setOrderExpense(double value) {
+        orderExpense = value;
+    }
 }
