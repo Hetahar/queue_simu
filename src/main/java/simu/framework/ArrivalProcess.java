@@ -31,7 +31,7 @@ public class ArrivalProcess {
 	}
 
 	// get adjusted mean for the arrival process based on discount day boolean
-	private double getAdjustedMean() {
+    protected double getAdjustedMean() {
 		if (discountDay) {
 			return mean / 2; // mean is halved during discount day
 		} else {
@@ -40,7 +40,7 @@ public class ArrivalProcess {
 	}
 
 	// The pizzeria is open from 10 AM to 10 PM. Rush hours are from 11 AM to 2 PM and from 6 PM to 8 PM. The clock unit is a minute.
-	private double rushHour() {
+    protected double rushHour() {
 		double time = Clock.getInstance().getTime();
 		if (time % 720 >= 60 && time % 720 <= 240) {
 			return 0.33;
