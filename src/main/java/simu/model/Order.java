@@ -3,6 +3,11 @@ package simu.model;
 import jakarta.persistence.*;
 import simu.model.customerTypes.AbstractCustomer;
 
+/**
+ * The Order class represents a customer's order in the simulation.
+ * It includes details about the pizza, drink, and associated revenue and expenses.
+ * Each order is tied to a customer and contains a unique ID.
+ */
 @Entity
 @Table(name = "orders")
 public class Order {
@@ -19,7 +24,15 @@ public class Order {
     @OneToOne(cascade = CascadeType.ALL)
     private Pizza pizza;
 
-
+    /**
+     * Constructs an Order object with the specified pizza, drink, and customer details.
+     * The order revenue and expenses are calculated based on the prices of the items.
+     *
+     * @param pizzaType The type of pizza ordered.
+     * @param pizzaSize The size of the pizza ordered.
+     * @param drinkType The type of drink ordered.
+     * @param c The customer who placed the order.
+     */
     public Order (PizzaNames pizzaType, PizzaSizes pizzaSize, DrinkNames drinkType, AbstractCustomer c) {
         counter++;
         id = counter;

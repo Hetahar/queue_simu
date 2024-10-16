@@ -3,6 +3,12 @@ package simu.framework;
 import eduni.distributions.*;
 import simu.model.EventType;
 
+
+/**
+ * The ArrivalProcess class manages the generation of customer arrivals
+ * at a pizzeria based on a normal distribution. The arrival rate is adjusted
+ * based on whether it is a discount day and during rush hours.
+ */
 public class ArrivalProcess {
 
 	private ContinuousGenerator generator;
@@ -11,6 +17,14 @@ public class ArrivalProcess {
 	private double variance;
 	private boolean discountDay;
 
+	/**
+	 * Constructs an ArrivalProcess with the specified parameters.
+	 *
+	 * @param mean         The mean time between arrivals.
+	 * @param variance     The variance in the time between arrivals.
+	 * @param el           The event list to which generated events are added.
+	 * @param discountDay  Flag indicating if it is a discount day.
+	 */
 	public ArrivalProcess(double mean, double variance, EventList el, boolean discountDay) {
 		this.mean = mean;
 		this.variance = variance;
@@ -39,6 +53,13 @@ public class ArrivalProcess {
 		}
 	}
 
+	/**
+	 * Determines if the current time is during rush hours.
+	 * The rush hours are from 11 AM to 2 PM and from 6 PM to 8 PM.
+	 *
+	 * @return  A multiplier for adjusting arrival frequency during rush hours (0.33).
+	 *          Returns 1.0 during non-rush hours.
+	 */
 	// The pizzeria is open from 10 AM to 10 PM. Rush hours are from 11 AM to 2 PM and from 6 PM to 8 PM. The clock unit is a minute.
     protected double rushHour() {
 		double time = Clock.getInstance().getTime();
@@ -51,6 +72,10 @@ public class ArrivalProcess {
 		}
 	}
 
+	/**
+	 * Generates the next arrival event. The type of event and the time between arrivals
+	 * is influenced by whether it is a discount day or rush hour.
+	 */
 	public void generateNext() {
 		// mean is adjusted on discount day
 		generator = new Normal(getAdjustedMean(), variance); // generator is recreated with adjusted mean

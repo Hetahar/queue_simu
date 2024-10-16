@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Generated;
 import org.hibernate.id.factory.spi.GenerationTypeStrategy;
 
+/**
+ * The Pizza class represents a pizza in the simulation. It contains details
+ * about the pizza's name, size, price, and associated expenses. Each pizza
+ * is tied to an order with a unique ID.
+ */
 @Entity
 @Table(name = "pizzas")
 public class Pizza {
@@ -15,6 +20,14 @@ public class Pizza {
     private double price;
     private double expense;
 
+    /**
+     * Constructs a Pizza object with the specified name, size, and ID.
+     * The price and expense of the pizza are calculated based on the specifications.
+     *
+     * @param name The name of the pizza.
+     * @param size The size of the pizza.
+     * @param i The ID of the pizza, typically corresponding to the order ID.
+     */
     public Pizza(PizzaNames name, PizzaSizes size, int i) {
         this.name = name;
         this.size = size;

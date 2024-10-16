@@ -1,5 +1,10 @@
 package simu.framework;
 
+/**
+ * The Event class represents an event in the simulation, containing the event type,
+ * the time at which the event occurs, and a unique identifier for the event.
+ * It implements the Comparable interface to allow sorting events based on time.
+ */
 public class Event implements Comparable<Event> {
 	private IEventType type;
 	private double time;

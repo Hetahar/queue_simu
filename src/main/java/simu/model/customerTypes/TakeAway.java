@@ -5,6 +5,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import simu.framework.Trace;
 
+/**
+ * The TakeAway class represents a takeaway order in the simulation.
+ * It extends the AbstractCustomer class and tracks statistics related to takeaways,
+ * such as the total number of takeaways, the number of takeaways served, and the average throughput time.
+ */
 @Entity
 @Table(name = "takeaways")
 public class TakeAway extends AbstractCustomer {
@@ -21,6 +26,10 @@ public class TakeAway extends AbstractCustomer {
         Trace.out(Trace.Level.INFO, "New takeaway order" + id + " arrived at " + arrivalTime);
     }
 
+    /**
+     * Generates a report for the takeaway order, including its ID, arrival time, exit time, and total processing time.
+     * Updates the total and average throughput times.
+     */
     @Override
     public void report(){
         Trace.out(Trace.Level.INFO, "\nTakeaway "+ id + " ready! ");

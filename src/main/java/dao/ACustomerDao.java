@@ -7,6 +7,10 @@ import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.List;
 
+/**
+ * The ACustomerDao class provides data access operations for the AbstractCustomer entity.
+ * It handles the persistence, retrieval, updating, and deletion of customer data in the database.
+ */
 public class ACustomerDao implements IDao<AbstractCustomer> {
 
     public void persist(AbstractCustomer abstractCustomer) {
@@ -47,6 +51,8 @@ public class ACustomerDao implements IDao<AbstractCustomer> {
         query1.executeUpdate();
         Query query2 = em.createNativeQuery("TRUNCATE TABLE orders");
         query2.executeUpdate();
+        Query query3 = em.createNativeQuery("TRUNCATE TABLE pizzas");
+        query3.executeUpdate();
         em.getTransaction().commit();
         em.clear();
         em.getEntityManagerFactory().getCache().evictAll();

@@ -2,6 +2,11 @@ package simu.model;
 
 import java.util.HashMap;
 
+/**
+ * The DefaultSpecs class provides default specification values for various products
+ * and probabilities in the simulation, such as revenue, expenses, and probabilities
+ * for different types of items. These specifications are stored in a HashMap.
+ */
 public class DefaultSpecs {
 
     private static final HashMap<String, Spec> specs = new HashMap<>();

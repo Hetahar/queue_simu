@@ -11,6 +11,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 
+/**
+ * The SpecsController class manages the user input for setting and saving
+ * simulation specifications. It handles loading default values, validating inputs,
+ * and saving changes to a HashMap for use in the simulation.
+ */
 public class SpecsController {
 
     final double DIVISOR = 100.0; // divisor for probability fields
@@ -56,7 +61,12 @@ public class SpecsController {
 
     // --------- event handler  ---------
 
-    // called when the save button is pressed
+    /**
+     * Handles the save button press event. Validates and saves the field values
+     * to the specifications HashMap and closes the window if successful.
+     *
+     * @return The updated HashMap of specifications or null if an error occurs.
+     */
     @FXML
     public HashMap<String, DefaultSpecs.Spec> handleSave() {
         try {
@@ -78,7 +88,12 @@ public class SpecsController {
 
         // --------- text field value getters and value adding to hashmap ---------
 
-    // gets the values from the text fields and puts them into a hashmap
+    /**
+     * Retrieves the values from the input fields, validates them, and stores them in the HashMap.
+     *
+     * @return True if all values are successfully retrieved and validated.
+     * @throws NegativeValueException If a value is negative.
+     */
         private boolean getFieldValues () throws NegativeValueException {
 
             String[] fieldNames = getFieldNames();
@@ -104,7 +119,13 @@ public class SpecsController {
             }
         }
 
-        // adds a spec to the hashmap
+    /**
+     * Adds a specification to the HashMap, converting probability fields to fractions.
+     *
+     * @param key The key (field name) to add.
+     * @param value The value to store.
+     * @throws NegativeValueException If the value is negative.
+     */
         private void addSpec (String key, double value) throws NegativeValueException {
             if (PROBABILITY_FIELDS.contains(key)) {
                 fieldValues.put(key, new DefaultSpecs.Spec(key, value/DIVISOR));

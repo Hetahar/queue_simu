@@ -8,6 +8,12 @@ import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.HashMap;
 
+/**
+ * The Engine class is an abstract base class that represents the core simulation engine.
+ * It extends the Thread class to allow the simulation to run concurrently.
+ * Subclasses must provide implementations for handling events, simulation presets,
+ * and results processing.
+ */
 public abstract class Engine extends Thread implements IEngine{
 	private static final int MINUTES_IN_DAY = 720; // for converting the days (restaurant opening hours) to minutes
 	// simulation parameters
@@ -24,7 +30,11 @@ public abstract class Engine extends Thread implements IEngine{
 	protected EventList eventList;
 	protected IControllerForModel controller;
 
-	// constructor
+	/**
+	 * Constructs the simulation engine with a given controller.
+	 *
+	 * @param controller The controller interface used to interact with the simulation model.
+	 */
 	public Engine(IControllerForModel controller) {
 		this.controller = controller;
 		clock = Clock.getInstance();

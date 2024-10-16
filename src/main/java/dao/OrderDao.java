@@ -7,6 +7,10 @@ import simu.model.customerTypes.AbstractCustomer;
 
 import java.util.List;
 
+/**
+ * The OrderDao class provides data access operations for the Order entity.
+ * It handles the persistence, retrieval, updating, and deletion of order data in the database.
+ */
 public class OrderDao implements IDao<Order> {
 
     public void persist(Order order) {

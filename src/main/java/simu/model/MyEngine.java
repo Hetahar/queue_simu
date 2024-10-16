@@ -16,6 +16,11 @@ import simu.model.customerTypes.TakeAway;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * The MyEngine class is a specific implementation of the Engine class,
+ * managing the simulation of a pizzeria. It sets up service points, handles
+ * events like customer arrivals and service, and tracks financial and performance metrics.
+ */
 public class MyEngine extends Engine {
 
     private final ArrivalProcess arrivalProcess;
@@ -38,7 +43,13 @@ public class MyEngine extends Engine {
 
 
 
-    // constructor with custom specifications
+    /**
+     * Constructs a MyEngine object with a controller, specifications, and a discount day flag.
+     *
+     * @param controller The controller interface to communicate with the simulation.
+     * @param specs The default specifications for the simulation.
+     * @param discountDay Flag indicating whether it is a discount day.
+     */
     public MyEngine(IControllerForModel controller, HashMap<String, DefaultSpecs.Spec> specs, boolean discountDay) {
         super(controller);
         finance = new Finance(specs, discountDay);
@@ -48,11 +59,21 @@ public class MyEngine extends Engine {
         orderDao = new OrderDao();
     }
 
+    /**
+     * Constructs a MyEngine object with a controller and a discount day flag,
+     * using default specifications.
+     *
+     * @param controller The controller interface to communicate with the simulation.
+     * @param discountDay Flag indicating whether it is a discount day.
+     */
     public MyEngine(IControllerForModel controller, boolean discountDay) {
         this(controller, DefaultSpecs.setDefaultSpecs(), discountDay);
     }
 
-    // Creates service points for the simulation, created because the amounts of tables, waiters and chefs need to be set before creating the service points
+    /**
+     * Sets up the service points (tables, kitchen, takeaway points) for the simulation.
+     * These points are where customers are processed through the restaurant.
+     */
     @Override
     public void setupServicePoints() {
         // gets the amount of tables, waiters and chefs from the super class
@@ -68,20 +89,20 @@ public class MyEngine extends Engine {
         servicePoints[1] = takeAwayServicePoints;
         for (int i = 0; i < tables; i++) {
             ServicePoint[] tableServicePoints = new ServicePoint[4];
-            tableServicePoints[0] = new CustomerServicePoint(new Normal(1, 2), eventList, EventType.SEAT); // Asiakas pöytään ovipalvelun jälkeen
-            tableServicePoints[1] = new CustomerServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); // Asiakkaan tilaus luetaan pöytiin siirtymisen jälkeen
-            tableServicePoints[2] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); // Pizza tarjoillaan
-            tableServicePoints[3] = new CustomerServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); // Asiakas maksaa ja poistuu
+            tableServicePoints[0] = new CustomerServicePoint(new Normal(1, 2), eventList, EventType.SEAT); //customer sits down
+            tableServicePoints[1] = new CustomerServicePoint(new Normal(4, 0.5), eventList, EventType.ORDER); //waiter takes order
+            tableServicePoints[2] = new PizzaServicePoint(new Normal(1, 2), eventList, EventType.SERVE); //pizza served to customer
+            tableServicePoints[3] = new CustomerServicePoint(new Normal(2, 0.2), eventList, EventType.PAY); //customer pays and leaves
             servicePoints[i+2] = tableServicePoints;
         }
 
-        takeAwayServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.READ); // Noutotilaus luetaan saapumisen jälkeen
-        takeAwayServicePoints[1] = new PizzaServicePoint(new Normal(2, 2), eventList, EventType.PACK); // Pizza pakataan noutotilaukseen
-        takeAwayServicePoints[2] = new ServicePoint(new Normal(1, 1), eventList, EventType.READY); // Noutotilaus valmis noudettavaksi (poistuu simusta)
+        takeAwayServicePoints[0] = new ServicePoint(new Normal(1, 2), eventList, EventType.READ); //takeaway order read
+        takeAwayServicePoints[1] = new PizzaServicePoint(new Normal(2, 2), eventList, EventType.PACK); //pizza packed for takeaway
+        takeAwayServicePoints[2] = new ServicePoint(new Normal(1, 1), eventList, EventType.READY); //takeaway order ready
 
-        kitchenServicePoints[0] = new PizzaServicePoint(new Normal(3, 2), eventList, EventType.OVEN); // Pizza siirtyy uuniin
+        kitchenServicePoints[0] = new PizzaServicePoint(new Normal(3, 2), eventList, EventType.OVEN); //pizza in oven
         for (int i = 0; i < chefs; i++) {
-            kitchenServicePoints[i+1] = new PizzaServicePoint(new Normal(5, 3), eventList, EventType.PREP); // Pizzatilaus siirtyy keittiön käsittelyyn
+            kitchenServicePoints[i+1] = new PizzaServicePoint(new Normal(5, 3), eventList, EventType.PREP); //pizza preparation
         }
 
         for (int i = 0; i < waiters; i++) {
@@ -89,8 +110,8 @@ public class MyEngine extends Engine {
             Waiter.addToWaiterList(waiter);
         }
 
-        doorService = new CustomerServicePoint(new Normal(1, 0.5), eventList, EventType.DOOR); // Tarkastaa, onko vapaita pöytiä
-        eating = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); // Asiakas syö tilauksensa
+        doorService = new CustomerServicePoint(new Normal(1, 0.5), eventList, EventType.DOOR); //checks for available tables
+        eating = new ServicePoint(new Normal(20, 2), eventList, EventType.EAT); //customer eats
         // error handling needed for the amount of tables, waiters and chefs if they are set to 0
     }
 
@@ -98,7 +119,7 @@ public class MyEngine extends Engine {
 	@Override
 	protected void presets() {
 		setupServicePoints();
-        arrivalProcess.generateNext(); // Ensimmäinen saapuminen järjestelmään
+        arrivalProcess.generateNext(); //first customer arrives
 	}
 
     private void setToKitchenQueue(Order o) {
@@ -121,7 +142,7 @@ public class MyEngine extends Engine {
     }
 
 	@Override
-	protected void executeEvent(Event e){  // B-vaiheen tapahtumat
+	protected void executeEvent(Event e){  //B-type events
 		AbstractCustomer c;
         AbstractCustomer[] customerGroup;
         Order o;
@@ -175,7 +196,7 @@ public class MyEngine extends Engine {
                 servicePoints[tableEventId][1].addGroupToQueue(customerGroup, clock.getTime());
                 break;
             // Waiter takes order from customer
-            case ORDER: // Tässä luodaan uusi tilaus
+            case ORDER:
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][1];
                 customerGroup = s.pullGroupFromQueue();
@@ -191,7 +212,7 @@ public class MyEngine extends Engine {
                 }
                 break;
             // Waiter reads takeaway order
-            case READ: // Tässäkin luodaan uusi tilaus
+            case READ:
                 s = servicePoints[1][0];
                 c = s.pullFromQueue();
                 s.updateBusyTime(clock.getTime());
@@ -224,7 +245,7 @@ public class MyEngine extends Engine {
                 }
                 break;
             // Waiter serves pizza to customer
-            case SERVE: // Tässä poistuu order järjestelmästä
+            case SERVE:
                 tableEventId = e.getId();
                 s = servicePoints[tableEventId][2];
                 s.pullOrderFromQueue();
@@ -264,7 +285,7 @@ public class MyEngine extends Engine {
                 tableList[customerGroup[0].getTable()] = null;
                 break;
             // Takeaway order packing and readying
-            case PACK: // Tässä poistuu order järjestelmästä
+            case PACK:
                 s = servicePoints[1][1];
                 s.pullOrderFromQueue();
                 c = s.pullFromQueue();
@@ -323,6 +344,10 @@ public class MyEngine extends Engine {
         }
 	}
 
+    /**
+     * Calculates the results of the simulation, including performance metrics such as
+     * average throughput, queue lengths, wait times, and utilization.
+     */
 	public void results() {
         for (AbstractCustomer abstractCustomer: aCustomerDao.findAll()) {
            totalTimeInQueue += abstractCustomer.getTotalTimeInQueue();
