@@ -72,7 +72,8 @@ public class SpecsController {
         try {
             errorLabel.setText(""); // clear previous error message
 
-            if (getFieldValues() || validateProbabilities() || validateVariance()) {
+            if (getFieldValues() && validateProbabilities() && validateVariance()) {
+                System.out.println("Validation Passed! Closing window...");
                 // close the window
                 Stage stage = (Stage) errorLabel.getScene().getWindow();
                 stage.close();
@@ -138,29 +139,29 @@ public class SpecsController {
 
         // checks that the probabilities sum up to 100%
         private boolean validateProbabilities (){
-        final double TOLERANCE = 0.001; // allowed tolerance for rounding errors
-        // sum of probabilities for each category
+            final double TOLERANCE = 0.001; // allowed tolerance for rounding errors
+            // sum of probabilities for each category
             double totalPizzaProb = sumProbabilities("margProb", "meatProb", "vegProb");
             double totalSizeProb = sumProbabilities("smallProb", "medProb", "largeProb");
             double totalDrinkProb = sumProbabilities("waterProb", "sodaProb", "beerProb");
 
-        // check that the probabilities add up to approximately 100%
-        if (Math.abs(totalPizzaProb - 1.0) > TOLERANCE ||
-                Math.abs(totalSizeProb - 1.0) > TOLERANCE ||
-                Math.abs(totalDrinkProb - 1.0) > TOLERANCE) {
-            errorLabel.setText("Probabilities must add up to 100%.");
-            return false;
-        } else {
-            return true;
+            // check that the probabilities add up to approximately 100%
+            if (Math.abs(totalPizzaProb - 1.0) > TOLERANCE ||
+                    Math.abs(totalSizeProb - 1.0) > TOLERANCE ||
+                    Math.abs(totalDrinkProb - 1.0) > TOLERANCE) {
+                errorLabel.setText("Probabilities must add up to 100%.");
+                return false;
+            } else {
+                return true;
+            }
         }
-    }
 
         // sum the probabilities of the fields
         private double sumProbabilities (String...fields){
             double sum = 0;
             for (String field : fields) {
                 sum += fieldValues.get(field).getValue();
-        }
+            }
             return sum;
         }
 
@@ -170,7 +171,7 @@ public class SpecsController {
                 throw new NegativeValueException("Variance must be greater than 0.");
             }
             return true;
-    }
+        }
 
         // validate that the value is positive
         private void validatePositiveValue (double value) throws NegativeValueException {
