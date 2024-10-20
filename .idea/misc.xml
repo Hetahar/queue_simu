@@ -2,7 +2,9 @@
 <project version="4">
   <component name="ExternalStorageConfigurationManager" enabled="true" />
   <component name="JavadocGenerationManager">
-    <option name="OUTPUT_DIRECTORY" value="$USER_HOME$/Documents" />
+    <option name="OUTPUT_DIRECTORY" value="$USER_HOME$/Documents/Metropolia/javadoc" />
+    <option name="OPTION_SCOPE" value="public" />
+    <option name="OPEN_IN_BROWSER" value="false" />
   </component>
   <component name="MavenProjectsManager">
     <option name="originalFiles">
